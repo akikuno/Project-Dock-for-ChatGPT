@@ -38,8 +38,6 @@ export async function localizePage() {
     const value = n.nodeValue?.trim();
     if (value && Object.hasOwn(messages, value)) n.nodeValue = tr(value);
   }
-  const backup = document.querySelector("input[type=file]");
-  if (backup) backup.ariaLabel = tr("バックアップ");
   const select = document.querySelector<HTMLSelectElement>("#locale");
   if (select) {
     select.value = preference;

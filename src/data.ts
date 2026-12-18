@@ -13,6 +13,7 @@ export type Folder = {
 };
 export type State = {
   aliases?: Record<string, string>;
+  projectIds?: Record<string, string | null>;
   hidden?: Record<string, string>;
   pinsTime?: number;
   pendingPins?: string[];
@@ -46,6 +47,13 @@ export const chatId = (url: string) =>
 export function check(x: State) {
   for (const t of [x.orderTime, x.starsTime, x.pinsTime])
     if (t !== undefined && (!Number.isSafeInteger(t) || t < 0)) throw Error();
+  if (
+    x.projectIds !== undefined &&
+    (!x.projectIds || typeof x.projectIds !== "object" ||
+      Array.isArray(x.projectIds) ||
+      Object.entries(x.projectIds).some(([name, id]) =>
+        !/^n:.+$/.test(name) || (id !== null && (typeof id !== "string" || !/^p:[\w-]+$/.test(id)))))
+  ) throw Error("Invalid project identity");
   for (const map of [x.aliases, x.hidden])
     if (
       map !== undefined &&

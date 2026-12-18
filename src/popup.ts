@@ -31,7 +31,7 @@ function setupOpen() {
     });
   };
   document.getElementById("import")!.onclick = () => {
-    void chrome.tabs.create({ url: chrome.runtime.getURL("restore.html") });
+    void chrome.tabs.create({ url: chrome.runtime.getURL("restore.html#backup") });
   };
   async function status() {
     const el = document.querySelector("#cloud")!;
@@ -40,7 +40,7 @@ function setupOpen() {
       el.textContent =
         count === -2
           ? tr(
-              "このPCだけで利用中です。別のPCでも使う場合は「同期・JSON保存」から設定してください。",
+              "このPCだけで利用中です。別のPCでも使う場合は「同期設定」を開いてください。",
             )
           : typeof count === "number" && count >= 0
             ? tr("Chrome同期用の保存領域にフォルダー") +

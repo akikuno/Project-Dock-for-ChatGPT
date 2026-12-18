@@ -26,7 +26,7 @@ Folders and pins belong to Project Dock. Organizing a project here leaves the or
 
 ## Use another computer
 
-Install the same edition on both computers. Sign in to Chrome with the same Google account and turn on extension sync. Open the Project Dock toolbar icon and choose **Sync & JSON**.
+Install the same edition on both computers. Sign in to Chrome with the same Google account and turn on extension sync. Open the Project Dock toolbar icon and choose **Sync settings**.
 
 1. On the first computer, enter a new sync passphrase twice and click **Start sync on this PC**.
 2. On the other computer, enter the same passphrase twice and click **Connect to existing sync**. If data has not arrived, wait and retry. Start sync only once.
@@ -39,7 +39,7 @@ Expand the project in ChatGPT and load more items. Project Dock can only recogni
 
 ## Installation and backups
 
-You need desktop Chrome and a ChatGPT account with Projects. The [manual installation guide](INSTALL.md) covers the source version on GitHub. Before switching editions, save and verify an encrypted backup in **Sync & JSON**. Keep the old installation until you have checked the restored settings. Backups do not include the full local history.
+Use desktop Chrome with a ChatGPT account that supports Projects. The [manual installation guide](INSTALL.md) covers the GitHub source edition. Starting with v1.4.2, settings JSON import and export are removed. Use Chrome sync with the same extension ID for other computers; use **Backup & restore** for up to 30 local recovery snapshots. Do not uninstall the old edition before verifying recovery: different extension IDs cannot share Chrome sync.
 
 ## Privacy
 

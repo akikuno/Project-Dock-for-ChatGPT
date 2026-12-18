@@ -5,6 +5,10 @@ export type Row = {
   section?: number;
   kind?: string;
   entry?: Entry;
+  nameKey?: string;
+  fallbackKey?: string;
+  owner?: Row;
+  nativeParent?: HTMLElement | null;
 };
 export const rootSelector =
   '#stage-slideover-sidebar,#sidebar,[data-testid="sidebar"],[data-testid="sidebar-container"],nav,aside,[role=navigation],[aria-label*="サイドバー"],[aria-label*="sidebar" i],[aria-label*="侧边栏"],[aria-label*="側邊欄"],[aria-label*="사이드바"]';
@@ -187,7 +191,11 @@ export function findRows() {
         marks[section]?.kind ||
         (marks.some((m) => m.kind !== "other") ? "before" : "unknown");
       const key = header(el, kind);
-      if (key) heads.push({ el, key, section, kind });
+      if (key) heads.push({
+        el, key, section, kind, nativeParent: el.parentElement,
+        nameKey: "n:" + label(el),
+        fallbackKey: key.startsWith("n:") ? key : undefined,
+      });
     }
     rows.push(...heads);
     const boundaries = all(root, "h2,h3,[role=heading],hr");
@@ -234,13 +242,14 @@ export function findRows() {
           branch(c, group).matches("ul,ol,[role=group]");
         if (
           !boundary &&
-          (isolated || indented || adjacent) &&
+          (isolated || adjacent || (indented && !(fromUrl && prev.key.startsWith("n:")))) &&
           (!fromUrl || prev.key.startsWith("n:") || prev.key === "p:" + fromUrl)
         )
           key = fromUrl ? "p:" + fromUrl : prev.key;
       }
       if (!key && fromUrl && !marks.length) key = "p:" + fromUrl;
-      if (key) rows.push({ el: c, key, entry, section: sectionOf(c) });
+      if (key) rows.push({ el: c, key, entry, section: sectionOf(c),
+        owner: prev && prev.section === sectionOf(c) ? prev : undefined });
     }
     // An ID in a nested chat URL is stronger than a display name.
     for (const h of heads) {
@@ -249,6 +258,7 @@ export function findRows() {
       const members = rows.filter(
         (r) =>
           r.entry &&
+          r.owner === h &&
           root.contains(r.el) &&
           r.section === h.section &&
           h.el.compareDocumentPosition(r.el) & 4 &&

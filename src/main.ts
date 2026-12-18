@@ -1,3 +1,5 @@
+import { resolveIdentities } from "./identity";
+import { extraOwners } from "./tools";
 import { tr, initLanguage } from "./i18n";
 import { local, request } from "./local";
 import { matchPins } from "./pinMatch";
@@ -16,6 +18,8 @@ import {
 import { syncPositions } from "./position";
 import { load, State, Entry, chatId, project, check } from "./data";
 import { findRows, Row, branch, common, all, rootSelector } from "./discover";
+// Comparison data must stay inside the isolated content script.
+const signatures = new WeakMap<Element, string>();
 let state: State,
   rows: Row[] = [],
   frame = 0,
@@ -60,7 +64,7 @@ function button(
   b.onclick = (e) => {
     e.stopPropagation();
     e.preventDefault();
-    fn();
+    if (e.isTrusted) fn();
   };
   return b;
 }
@@ -176,10 +180,10 @@ function control(r: Row) {
   const on = entry ? pinned(key, entry) : state.stars.includes(key);
   const signature = JSON.stringify([key, entry, on, state.locations[key]]);
   const old = el.querySelector<HTMLElement>(":scope>pd-control");
-  if (old?.dataset.pdSig === signature) return;
+  if (old && signatures.get(old) === signature) return;
   old?.remove();
   const box = document.createElement("pd-control");
-  box.dataset.pdSig = signature;
+  signatures.set(box, signature);
   const b = entry
     ? roundPin(on, () => like(r))
     : button(
@@ -194,7 +198,7 @@ function control(r: Row) {
     b.oncontextmenu = (e) => {
       e.preventDefault();
       stop(e);
-      edit();
+      if (e.isTrusted) edit();
     };
     const h = button(tr("フォルダーに移動"), edit, grip);
     h.dataset.pdDrag = "";
@@ -375,10 +379,10 @@ function tabs() {
     return;
   }
   const sig = JSON.stringify([key, panel, state.pins[key], state.links[key]]);
-  if (existing?.dataset.sig === sig) return;
+  if (existing && signatures.get(existing) === sig) return;
   existing?.remove();
   const box = document.createElement("pd-tabs");
-  box.dataset.sig = sig;
+  signatures.set(box, sig);
   for (const [type, name, items] of [
     ["pins", tr("上部に固定"), state.pins[key] || []],
     ["links", tr("リンク"), state.links[key] || []],
@@ -522,11 +526,12 @@ function missing() {
         continue;
       const sig = JSON.stringify([h.key, item]);
       let extra = all(list, ":scope>pd-extra").find(
-        (x) => x.dataset.sig === sig,
+        (x) => signatures.get(x) === sig,
       );
       if (!extra) {
         extra = document.createElement("pd-extra");
-        extra.dataset.sig = sig;
+        signatures.set(extra, sig);
+        extraOwners.set(extra, h.key);
         const a = document.createElement("a");
         a.href = item.url;
         a.textContent = item.name;
@@ -549,7 +554,11 @@ function render() {
     diag.renders++;
     resetView();
     resetFolders();
+    const previousRows = rows;
     rows = findRows();
+    const migrated = convertLegacy(rows, state);
+    const identified = resolveIdentities(rows, state, previousRows);
+    if (migrated || identified) save(false);
     if (state.pendingPins?.length) {
       const original = state,
         copy = structuredClone(state);
@@ -565,7 +574,6 @@ function render() {
         }
       });
     }
-    if (convertLegacy(rows, state)) save();
     const live = new Set(rows.map((r) => r.el));
     for (const el of all(document, "[data-pd-row]"))
       if (!live.has(el)) {

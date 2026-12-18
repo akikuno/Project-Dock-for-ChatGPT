@@ -3,17 +3,15 @@ import { local, request } from "./local";
 import {
   derive,
   salt,
-  seal,
-  unseal,
   keyStore,
   openSync,
   oldKeys,
   envelope,
 } from "./vault";
 import { Snapshot, renew } from "./history";
-import { load, check, migrate, State } from "./data";
+import { load, check, State } from "./data";
 function setupOpen() {
-  const pick = document.querySelector<HTMLInputElement>("input[type=file]")!;
+  const historyMenu = document.querySelector<HTMLSelectElement>("#history")!;
   const message = document.getElementById("msg")!;
   const preview = document.getElementById("preview")!;
   const apply = document.querySelector<HTMLButtonElement>("#apply")!;
@@ -41,45 +39,20 @@ function setupOpen() {
   function reset() {
     pending = undefined;
     preview.hidden = true;
-    pick.value = "";
+    historyMenu.value = "";
     message.textContent = "";
   }
   document.getElementById("cancel")!.onclick = reset;
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !pick.disabled) reset();
+    if (e.key === "Escape" && !apply.disabled) reset();
   });
   load()
     .then((s) => show("now", s))
     .catch(() => (message.textContent = tr("現在の設定を読み込めません。")));
-  pick.onchange = async () => {
-    const f = pick.files?.[0];
-    reset();
-    if (!f) return;
-    pick.disabled = true;
-    try {
-      if (f.size > 16000000) throw Error();
-      const rawFile = JSON.parse(await f.text());
-      const pw = field("unlock").value;
-      field("unlock").value = "";
-      const raw =
-        rawFile?.format !== undefined
-          ? await unseal(rawFile, await derive(pw, rawFile.salt), "backup")
-          : rawFile;
-      pending = Array.isArray(raw) ? migrate(raw) : check(raw);
-      show("summary", pending);
-      preview.hidden = false;
-    } catch {
-      message.textContent = tr(
-        "ファイルを読み込めませんでした。パスフレーズまたはファイルを確認してください。設定は変更していません。",
-      );
-    } finally {
-      pick.disabled = false;
-    }
-  };
   apply.onclick = async () => {
     if (!pending || apply.disabled) return;
     const native3 = pending;
-    apply.disabled = pick.disabled = true;
+    apply.disabled = historyMenu.disabled = true;
     preview.hidden = true;
     try {
       const prev = await load();
@@ -93,14 +66,13 @@ function setupOpen() {
       );
     } catch {
       message.textContent = tr(
-        "復元に失敗しました。元のJSONを保管してください。",
+        "復元に失敗しました。保存状態を確認してから再試行してください。",
       );
     } finally {
-      apply.disabled = pick.disabled = false;
+      apply.disabled = historyMenu.disabled = false;
     }
   };
 
-  const historyMenu = document.querySelector<HTMLSelectElement>("#history")!;
   local.get("history").then(({ history = [] }) => {
     const records = history as Snapshot[];
     for (const [i, r] of records.entries())
@@ -114,15 +86,20 @@ function setupOpen() {
         ),
       );
     historyMenu.onchange = () => {
+      if (apply.disabled) return;
+      const selected = historyMenu.value;
       reset();
-      if (historyMenu.value === "") return;
-      pending = check(
-        structuredClone(records[Number(historyMenu.value)].value),
-      );
-      historyMenu.value = "";
-      show("summary", pending);
-      preview.hidden = false;
+      if (selected === "") return;
+      try {
+        pending = check(structuredClone(records[Number(selected)].value));
+        show("summary", pending);
+        preview.hidden = false;
+      } catch {
+        message.textContent = tr("自動保存履歴を読み込めませんでした。");
+      }
     };
+  }).catch(() => {
+    message.textContent = tr("自動保存履歴を読み込めませんでした。");
   });
   function field(id: string) {
     return document.getElementById(id) as HTMLInputElement;
@@ -135,11 +112,26 @@ function setupOpen() {
     field("pw").value = field("repeat").value = "";
     return pw;
   }
+  async function syncStatus() {
+    const status = document.getElementById("syncStatus")!;
+    try {
+      const key = await keyStore();
+      const box = envelope(await chrome.storage.sync.get(null));
+      status.textContent = key
+        ? tr("このPCに同期鍵が設定されています。同期状況は拡張アイコンで確認できます。")
+        : box
+          ? tr("同期データがあります。既存の同期に接続してください。")
+          : tr("このPCの同期は未設定です。");
+    } catch {
+      status.textContent = tr("同期状況を取得できませんでした。");
+    }
+  }
+  void syncStatus();
   function bind(id: string, fn: () => Promise<string>) {
     const button = field(id);
     button.onclick = async () => {
       button.disabled = true;
-      const target = id === "convert" ? message : info;
+      const target = info;
       target.textContent = tr("処理中…");
       try {
         target.textContent = await fn();
@@ -147,33 +139,17 @@ function setupOpen() {
         target.textContent =
           e instanceof Error && e.message === "password"
             ? tr(
-                "上の暗号化設定に4文字以上の同じパスフレーズを2回入力してください。",
+                "同期用パスフレーズを4文字以上で2回同じように入力してください。",
               )
             : tr(
                 "処理できませんでした。パスフレーズと同期状態を確認してください。",
               );
       } finally {
         button.disabled = false;
+        void syncStatus();
       }
     };
   }
-  async function download(value: State) {
-    const key = await derive(password(), salt());
-    const box = await seal(value, key, "backup");
-    check(await unseal(box, key, "backup"));
-    const a = document.createElement("a");
-    a.download = "project-dock-encrypted.json";
-    a.href = URL.createObjectURL(
-      new Blob([JSON.stringify(box)], { type: "application/json" }),
-    );
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 20000);
-    return tr(
-      "暗号化JSONの保存を開始しました。元のファイルは変更していません。",
-    );
-  }
-  bind("export", async () => download(await load()));
-  bind("convert", async () => download(check(pending!)));
   for (const mode of ["enable", "join"])
     bind(mode, async () => {
       const pw = password();
@@ -278,6 +254,10 @@ function showSettings() {
     );
   });
   if (location.hash === "#protect") node("protect").scrollIntoView();
+  if (location.hash === "#backup") {
+    (node("backup") as HTMLDetailsElement).open = true;
+    node("backup").scrollIntoView();
+  }
 }
 void localizePage().then(() => {
   request("status")

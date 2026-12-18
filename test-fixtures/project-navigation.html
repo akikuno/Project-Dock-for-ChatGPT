@@ -1,0 +1,31 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Project navigation test fixture</title>
+<style>
+body{font:16px system-ui;margin:0;background:#f1f5f9;color:#18283e}
+nav{width:340px;height:95vh;overflow:auto;padding:12px;background:white;border-right:3px solid #dce5ef}
+h3{color:#38516a}section{margin:3px 0}
+nav a,nav button.project{box-sizing:border-box;display:flex;width:100%;height:40px;align-items:center;padding:6px 12px;border:0;border-radius:5px;background:#e8f0f9;color:inherit;text-decoration:none;font:inherit;text-align:left;cursor:pointer}ul{list-style:none;margin:0;padding-left:24px}
+main{position:absolute;left:390px;top:15px}
+</style>
+<nav aria-label="Sidebar">
+<h3>Projects</h3>
+<section id="journal"><button id="daily" class="project" aria-expanded="false"><span>Daily journal</span></button><ul id="daily-chats"></ul></section>
+<section id="study"><a href="/g/g-p-study/project">Study notes</a></section>
+<section id="misc"><a href="/g/g-p-misc/project">Miscellaneous</a></section>
+<h3>Recent chats</h3><a href="/c/unrelated">Recent conversation</a>
+</nav>
+<main><h1>Navigation sandbox</h1><p>All project and chat names are synthetic.</p><p id="result">No project selected.</p></main>
+<script>
+function hook(){
+ const b=document.querySelector('#daily'), list=document.querySelector('#daily-chats');
+ b.onclick=()=>{
+  const open=b.getAttribute('aria-expanded')==='false';
+  b.setAttribute('aria-expanded',String(open));
+  list.innerHTML=open?'<li><a href="/g/g-p-journal/c/synthetic-chat">Journal entry</a></li>':'';
+  history.pushState({},'',open?'/g/g-p-journal/project':'/');
+  document.querySelector('#result').textContent=open?'Daily journal opened':'Daily journal closed';
+ };
+}
+hook();
+</script>
