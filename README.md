@@ -6,6 +6,8 @@ English · [日本語](README.ja.md) · [简体中文](README.zh-CN.md) · [繁�
 
 Organize [ChatGPT](https://chatgpt.com/) projects into folders, keep favorites at the top and pin a conversation inside its project, all in the sidebar you already use.
 
+![ChatGPT sidebar with folders, a starred project and a pinned chat](docs/screenshots/screenshot-en.png)
+
 ## Organize your first project
 
 Reload ChatGPT in desktop Chrome and expand **Projects**. Click **New folder**, enter a name and click **Create**. Drag a project onto the folder and release when the row turns blue.

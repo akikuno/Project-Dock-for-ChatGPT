@@ -6,6 +6,8 @@
 
 直接在[ChatGPT](https://chatgpt.com/)側邊欄用資料夾整理專案，替常用專案加上星號，並將重要聊天釘選在所屬專案的頂端。
 
+![ChatGPT側邊欄中的資料夾、星號專案與釘選的聊天](docs/screenshots/screenshot-zh-TW.png)
+
 ## 使用方式
 
 在電腦版Chrome中重新載入ChatGPT，展開側邊欄的「專案」。點選「新增資料夾」並命名，將專案名稱拖曳到資料夾，等該列變藍後放開。

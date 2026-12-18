@@ -6,6 +6,8 @@
 
 直接在[ChatGPT](https://chatgpt.com/)侧边栏用文件夹整理项目，为常用项目添加星标，并把重要聊天置顶在所属项目内。
 
+![ChatGPT侧边栏中的文件夹、星标项目和置顶聊天](docs/screenshots/screenshot-zh-CN.png)
+
 ## 使用方法
 
 在桌面版Chrome中刷新ChatGPT，展开侧边栏的“项目”。点击“新建文件夹”并命名，将项目名称拖到文件夹上，等该行变蓝后松开。
