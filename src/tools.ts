@@ -1,6 +1,7 @@
 import { tr } from "./i18n";
 import { local, request } from "./local";
 import { assign } from "./folders";
+export const extraOwners = new WeakMap<Element, string>();
 const visits: Record<string, number> = {};
 function visit(key: string) {
   const now = Date.now();
@@ -262,7 +263,7 @@ export function view(rows: Row[], state: State, save: () => void) {
   }
   for (const extra of all(document, "pd-extra")) {
     if (prefs.compact) extra.dataset.pdSmall = "";
-    if (prefs.auto && active && JSON.parse(extra.dataset.sig!)[0] !== active)
+    if (prefs.auto && active && extraOwners.get(extra) !== active)
       extra.dataset.pdFolded = "";
   }
 }
@@ -289,6 +290,7 @@ export function shortcuts(refresh: () => void, undo: () => boolean) {
     "keydown",
     (e) => {
       if (
+        !e.isTrusted ||
         e.isComposing ||
         e.defaultPrevented ||
         document.querySelector("dialog[open]")

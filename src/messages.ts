@@ -216,6 +216,21 @@ const messages:Record<string,string[]>={
 "既存の同期に接続する":["Connect to the first computer’s sync", "连接现有同步", "連接現有同步", "기존 동기화 연결"],
 "他のPCで同期データが届いたら、同じパスフレーズを2回入力し、「既存の同期に接続」を押します。":["When the sync data arrives on the other computer, enter the same passphrase twice and choose Connect to existing sync.", "其他电脑收到同步数据后，输入两次相同的密码短语，选择“连接现有同步”。", "其他電腦收到同步資料後，輸入兩次相同的通關密語，選擇「連接現有同步」。", "다른 PC에 데이터가 도착하면 같은 암호를 두 번 입력하고 기존 동기화에 연결을 누르세요."],
 "同期設定を開く →":["Open sync settings →", "打开同步设置 →", "開啟同步設定 →", "동기화 설정 열기 →"],
-"データが未着の場合は、新規作成せず、しばらく待ってから接続し直してください。接続後は、両方のPCでフォルダーと並び順を確認します。":["If the data has not arrived, wait and reconnect without starting a new sync. Check folders and order on both computers.", "如果尚未收到数据，请等待后重新连接，不要创建新同步。连接后请核对两台电脑的文件夹及排序。", "若尚未收到資料，請稍候再連接，勿建立新同步。連接後請核對兩台電腦的資料夾及排序。", "데이터가 오지 않았다면 새로 만들지 말고 잠시 후 다시 연결하세요. 두 PC의 폴더와 순서를 확인하세요."]
+"データが未着の場合は、新規作成せず、しばらく待ってから接続し直してください。接続後は、両方のPCでフォルダーと並び順を確認します。":["If the data has not arrived, wait and reconnect without starting a new sync. Check folders and order on both computers.", "如果尚未收到数据，请等待后重新连接，不要创建新同步。连接后请核对两台电脑的文件夹及排序。", "若尚未收到資料，請稍候再連接，勿建立新同步。連接後請核對兩台電腦的資料夾及排序。", "데이터가 오지 않았다면 새로 만들지 말고 잠시 후 다시 연결하세요. 두 PC의 폴더와 순서를 확인하세요."],
+"設定":["Settings", "设置", "設定", "설정"],
+"同期設定":["Sync settings", "同步设置", "同步設定", "동기화 설정"],
+"バックアップ・復元":["Backup & restore", "备份与恢复", "備份與還原", "백업 및 복원"],
+"バックアップ・復元（任意）":["Backup & restore (optional)", "备份与恢复（可选）", "備份與還原（選用）", "백업 및 복원(선택 사항)"],
+"同期用パスフレーズ（4文字以上）":["Sync passphrase (4+ characters)", "同步密码短语（至少4个字符）", "同步通關密語（至少4個字元）", "동기화 암호(4자 이상)"],
+"短いパスフレーズは推測されやすいため、16文字以上のランダムな文字列を推奨します。ChatGPTのパスワードは使わないでください。":["Short passphrases are easy to guess. Use at least 16 random characters. Do not use your ChatGPT password.", "短密码短语容易被猜出，建议至少使用16个随机字符。请勿使用ChatGPT密码。", "短通關密語容易被猜出，建議至少使用16個隨機字元。請勿使用ChatGPT密碼。", "짧은 암호는 추측하기 쉽습니다. 무작위 16자 이상을 권장합니다. ChatGPT 비밀번호는 사용하지 마세요."],
+"PC間の同期にJSONファイルは不要です。":["You do not need a JSON file to sync computers.", "电脑之间同步不需要JSON文件。", "電腦之間同步不需要JSON檔案。", "PC 간 동기화에는 JSON 파일이 필요하지 않습니다."],
+"設定のJSONダウンロードは廃止しました。復元にはこのPCの暗号化された履歴を使用できます。以前に保存したJSONは移行・復旧用にのみ読み込めます。":["Settings JSON downloads have been removed. Use this computer’s encrypted history to restore settings. Previously saved JSON files can only be imported for migration or recovery.", "已取消设置JSON下载。可使用本机加密历史记录恢复设置。以前保存的JSON仅供迁移或恢复时导入。", "已取消設定JSON下載。可使用本機加密歷史記錄還原設定。先前儲存的JSON僅供移轉或復原時匯入。", "설정 JSON 다운로드를 제거했습니다. 이 PC의 암호화된 기록으로 복원할 수 있습니다. 이전에 저장한 JSON은 마이그레이션이나 복구용으로만 가져올 수 있습니다."],
+"旧版のJSONはGoogleアカウントに紐付きません。暗号化版でもパスフレーズを知る第三者は復号できます。平文版も含め、ファイルを共有しないでください。":["Older JSON files are not tied to your Google account. Anyone with the encrypted file and its passphrase can decrypt it. Do not share these files, including unencrypted backups.", "旧版JSON不绑定Google账号。即使已加密，拥有文件及密码短语的第三方也可以解密。请勿分享任何此类文件，包括明文备份。", "舊版JSON不綁定Google帳戶。即使已加密，取得檔案及通關密語的第三方也可以解密。請勿分享任何此類檔案，包括明文備份。", "이전 JSON은 Google 계정에 연결되지 않습니다. 암호화 파일과 암호를 아는 제3자는 복호화할 수 있습니다. 평문 백업을 포함해 이러한 파일을 공유하지 마세요."],
+"旧版で同期した平文データは別に残ります。全PCの旧版を停止し、新しい同期で設定が揃ったことを確認してから削除してください。旧版には戻せなくなります。":["Older unencrypted sync data remains separate. Stop older versions on every PC and verify that settings match via the new sync before deleting it. You cannot revert afterward.", "旧版明文同步数据仍单独保留。请停用所有电脑上的旧版并确认新版设置已同步后再删除。删除后无法回退。", "舊版明文同步資料仍另行保留。請停用所有電腦上的舊版並確認新版設定已同步後再刪除。刪除後無法回復舊版。", "이전 버전의 평문 동기화 데이터는 별도로 남습니다. 모든 PC의 이전 버전을 중지하고 새 동기화에서 설정이 일치하는지 확인한 후 삭제하세요. 삭제 후에는 이전 버전으로 돌아갈 수 없습니다."],
+"このPCに同期鍵が設定されています。同期状況は拡張アイコンで確認できます。":["A sync key is configured on this PC. Check sync status in the extension popup.", "本机已设置同步密钥。请在扩展程序弹窗中查看同步状态。", "本機已設定同步金鑰。請在擴充功能彈出視窗查看同步狀態。", "이 PC에 동기화 키가 설정되었습니다. 확장 프로그램 팝업에서 동기화 상태를 확인하세요."],
+"同期データがあります。既存の同期に接続してください。":["Sync data is available. Connect to existing sync.", "已有同步数据，请连接现有同步。", "已有同步資料，請連接現有同步。", "동기화 데이터가 있습니다. 기존 동기화에 연결하세요."],
+"このPCの同期は未設定です。":["Sync has not been set up on this PC.", "本机尚未设置同步。", "本機尚未設定同步。", "이 PC에는 동기화가 설정되지 않았습니다."],
+"同期用パスフレーズを4文字以上で2回同じように入力してください。":["Enter the same sync passphrase (4+ characters) twice.", "请输入两次相同的同步密码短语（至少4个字符）。", "請輸入兩次相同的同步通關密語（至少4個字元）。", "같은 동기화 암호(4자 이상)를 두 번 입력하세요."],
+"このPCだけで利用中です。別のPCでも使う場合は「同期設定」を開いてください。":["Local only. To use another computer, open Sync settings.", "仅在本机使用。跨电脑使用请打开“同步设置”。", "僅在本機使用。跨電腦使用請開啟「同步設定」。", "이 PC에서만 사용 중입니다. 다른 PC에서도 쓰려면 동기화 설정을 여세요."]
 };
 export default messages;

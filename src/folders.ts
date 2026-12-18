@@ -3,6 +3,7 @@ import { picker } from "./emoji";
 import { bindReorder } from "./reorder";
 import { Row, label, all, common, branch, rootSelector } from "./discover";
 import { Folder, State } from "./data";
+const folderSignatures = new WeakMap<Element, string>();
 export const folderIcon =
   "M2 6a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zM2 10h20";
 function icon(d: string) {
@@ -25,7 +26,7 @@ function btn(text: string, click: () => void, graphic?: string) {
   b.onclick = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    click();
+    if (e.isTrusted) click();
   };
   return b;
 }
@@ -438,8 +439,8 @@ export function renderFolders(
         f.showLegacy,
         f.emoji,
       ]);
-      if (el.dataset.pdRender !== sig || (el as any)._state !== s) {
-        el.dataset.pdRender = sig;
+      if (folderSignatures.get(el) !== sig || (el as any)._state !== s) {
+        folderSignatures.set(el, sig);
         (el as any)._state = s;
         const open = btn(
           f.name,

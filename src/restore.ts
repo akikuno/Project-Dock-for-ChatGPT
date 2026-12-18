@@ -3,7 +3,6 @@ import { local, request } from "./local";
 import {
   derive,
   salt,
-  seal,
   unseal,
   keyStore,
   openSync,
@@ -135,11 +134,26 @@ function setupOpen() {
     field("pw").value = field("repeat").value = "";
     return pw;
   }
+  async function syncStatus() {
+    const status = document.getElementById("syncStatus")!;
+    try {
+      const key = await keyStore();
+      const box = envelope(await chrome.storage.sync.get(null));
+      status.textContent = key
+        ? tr("このPCに同期鍵が設定されています。同期状況は拡張アイコンで確認できます。")
+        : box
+          ? tr("同期データがあります。既存の同期に接続してください。")
+          : tr("このPCの同期は未設定です。");
+    } catch {
+      status.textContent = tr("同期状況を取得できませんでした。");
+    }
+  }
+  void syncStatus();
   function bind(id: string, fn: () => Promise<string>) {
     const button = field(id);
     button.onclick = async () => {
       button.disabled = true;
-      const target = id === "convert" ? message : info;
+      const target = info;
       target.textContent = tr("処理中…");
       try {
         target.textContent = await fn();
@@ -147,33 +161,17 @@ function setupOpen() {
         target.textContent =
           e instanceof Error && e.message === "password"
             ? tr(
-                "上の暗号化設定に4文字以上の同じパスフレーズを2回入力してください。",
+                "同期用パスフレーズを4文字以上で2回同じように入力してください。",
               )
             : tr(
                 "処理できませんでした。パスフレーズと同期状態を確認してください。",
               );
       } finally {
         button.disabled = false;
+        void syncStatus();
       }
     };
   }
-  async function download(value: State) {
-    const key = await derive(password(), salt());
-    const box = await seal(value, key, "backup");
-    check(await unseal(box, key, "backup"));
-    const a = document.createElement("a");
-    a.download = "project-dock-encrypted.json";
-    a.href = URL.createObjectURL(
-      new Blob([JSON.stringify(box)], { type: "application/json" }),
-    );
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 20000);
-    return tr(
-      "暗号化JSONの保存を開始しました。元のファイルは変更していません。",
-    );
-  }
-  bind("export", async () => download(await load()));
-  bind("convert", async () => download(check(pending!)));
   for (const mode of ["enable", "join"])
     bind(mode, async () => {
       const pw = password();
@@ -278,6 +276,10 @@ function showSettings() {
     );
   });
   if (location.hash === "#protect") node("protect").scrollIntoView();
+  if (location.hash === "#backup") {
+    (node("backup") as HTMLDetailsElement).open = true;
+    node("backup").scrollIntoView();
+  }
 }
 void localizePage().then(() => {
   request("status")

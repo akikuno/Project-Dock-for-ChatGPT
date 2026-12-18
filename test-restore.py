@@ -37,6 +37,7 @@ with sync_playwright() as w:
  p.on('dialog',lambda d:(errors.append(d.message),d.dismiss()))
  p.on('pageerror',lambda e:errors.append(str(e)))
  def pick(data):
+  if not p.locator("#backup").evaluate("e=>e.open"):p.locator("#backup > summary").click()
   p.locator("input[type=file]").set_input_files({"name":"project-dock.json","mimeType":"application/json","buffer":json.dumps(data).encode()})
  def saved():return p.evaluate("op('get',['native3','history','pdPrefs','visit:p:a','previousImport']).then(r=>r.value)")
  phrase='試験用鍵'
@@ -46,6 +47,11 @@ with sync_playwright() as w:
   p.locator('#ready').wait_for()
  p.locator('#ready').wait_for()
  assert p.evaluate("op('automatic').then(r=>r.value)")
+ assert p.is_visible('#enable') and p.is_visible('#join')
+ assert not p.locator('#backup').evaluate('e=>e.open')
+ assert not p.locator('#localMode').evaluate('e=>e.open')
+ assert p.locator('#export,#convert,#backupPw,#backupRepeat').count()==0
+ assert p.locator('#protect').evaluate("e=>!!(e.compareDocumentPosition(document.querySelector('#backup')) & Node.DOCUMENT_POSITION_FOLLOWING)")
  assert p.evaluate("()=>{install({reason:'install'});install({reason:'update'});return opened}")==['https://extension.test/guide.html']
  assert p.evaluate('box().then(x=>x.device.extractable===false)')
  assert p.evaluate("localStorage.cloud===undefined")
@@ -53,6 +59,7 @@ with sync_playwright() as w:
  p.reload();p.locator('#ready').wait_for()
  assert saved()==before
  def switch(password,protect):
+  if not p.locator("#localMode").evaluate("e=>e.open"):p.locator("#localMode > summary").click()
   p.click('#modeLabel')
   p.fill('#localPass',password)
   if protect:p.fill('#localRepeat',password)
@@ -101,13 +108,19 @@ with sync_playwright() as w:
  pw='abcd'
  def enter():
   p.fill('#pw',pw);p.fill('#repeat',pw)
- def download():
-  enter()
-  with p.expect_download() as down:p.click("#export")
-  return json.loads(down.value.path().read_text())
- encrypted=download()
- assert '研究' not in json.dumps(encrypted,ensure_ascii=False) and 'p:g-p-1' not in str(encrypted)
- assert encrypted!=download()
+ # Create a synthetic legacy v1.4.1 file with the documented wire format.
+ encrypted=p.evaluate("""async ({pw,value})=>{
+ const utf=new TextEncoder();
+ const salt=crypto.getRandomValues(new Uint8Array(16));
+ const iv=crypto.getRandomValues(new Uint8Array(12));
+ const material=await crypto.subtle.importKey("raw",utf.encode(pw),"PBKDF2",false,["deriveKey"]);
+ const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:600000,hash:"SHA-256"},material,{name:"AES-GCM",length:256},false,["encrypt"]);
+ const format="ProjectDock-AES256-GCM-v1";
+ const data=await crypto.subtle.encrypt({name:"AES-GCM",iv,additionalData:utf.encode(format+"backup")},key,utf.encode(JSON.stringify(value)));
+ const b64=v=>btoa(String.fromCharCode(...new Uint8Array(v)));
+ return {format,salt:b64(salt),iv:b64(iv),data:b64(data)};
+ }""",{'pw':pw,'value':sample})
+ assert '研究' not in json.dumps(encrypted,ensure_ascii=False)
  previous=saved()
  for attempt,value in [('bad',encrypted),(pw,dict(encrypted,data="AA"+encrypted['data'][2:]))]:
   p.fill('#unlock',attempt);pick(value)
@@ -120,7 +133,7 @@ with sync_playwright() as w:
  enter();p.click('#enable');p.get_by_text('暗号化同期を有効にしました',exact=False).wait_for()
  p.click('#stop');p.get_by_text('このPCの同期鍵を削除しました',exact=False).wait_for()
  assert not errors,errors
- print("PASS encrypted export, random nonce, wrong password, tampering, import preview, key store")
+ print("PASS no settings export, legacy encrypted import, wrong password, tampering, import preview, key store")
  for i in range(32):
   assert p.evaluate("async i=>{let state=(await op('get','native3')).value.native3;state.stars=['p:'+i];return (await op('set',{native3:state})).ok}",i)
  current=saved()
