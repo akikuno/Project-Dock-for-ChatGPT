@@ -1,0 +1,736 @@
+import { tr, initLanguage } from "./i18n";
+import { local, request } from "./local";
+import { matchPins } from "./pinMatch";
+import { search, resetView, view, prefs, shortcuts } from "./tools";
+import { diag, diagnostics } from "./diagnose";
+import { renew } from "./history";
+import { listenForProjects } from "./projectDrag";
+import {
+  renderFolders,
+  assign,
+  resetFolders,
+  moveDialog,
+  convertLegacy,
+  folderIcon,
+} from "./folders";
+import { syncPositions } from "./position";
+import { load, State, Entry, chatId, project, check } from "./data";
+import { findRows, Row, branch, common, all, rootSelector } from "./discover";
+let state: State,
+  rows: Row[] = [],
+  frame = 0,
+  menuRow: Row | undefined,
+  menuTime = 0;
+
+const star = "M12 2l3 6.5 7 1-5 5 1.2 7-6.2-3.4-6.2 3.4 1.2-7-5-5 7-1z";
+const grip = folderIcon;
+const stop = (e: Event) => e.stopPropagation();
+function button(
+  title: string,
+  fn: () => void,
+  path?: string,
+  pressed?: boolean,
+) {
+  const b = document.createElement("button");
+  b.title = title;
+  b.type = "button";
+  b.setAttribute("aria-label", title);
+  if (pressed !== undefined) b.setAttribute("aria-pressed", String(pressed));
+  if (path) {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    const shape = document.createElementNS(
+      "http://www.w3.org/2000/svg",
+      "path",
+    );
+    for (const [name, value] of Object.entries({
+      d: path,
+      stroke: "currentColor",
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round",
+      "stroke-width": "1.7",
+      fill: "inherit",
+    }))
+      shape.setAttribute(name, value);
+    svg.setAttribute("fill", "none");
+    svg.append(shape);
+    b.append(svg);
+  } else b.textContent = title;
+  b.onpointerdown = b.onmousedown = b.onkeydown = b.onkeyup = stop;
+  b.onclick = (e) => {
+    e.stopPropagation();
+    e.preventDefault();
+    fn();
+  };
+  return b;
+}
+let snapshot: State;
+const past: State[] = [];
+function undo() {
+  const previous = past.pop();
+  if (!previous) return false;
+  renew(previous, state);
+  state = previous;
+  save(false);
+  return true;
+}
+function save(record = true) {
+  if (record && snapshot) {
+    past.push(snapshot);
+    if (past.length > 30) past.shift();
+  }
+  snapshot = structuredClone(state);
+  schedule();
+  local
+    .set({ native3: state })
+    .catch(() =>
+      alert(tr("設定を保存できませんでした。タブを再読み込みしてください。")),
+    );
+}
+function pinned(key: string, entry: Entry) {
+  return (
+    state.pins[key]?.some((x) => chatId(x.url) === chatId(entry.url)) || false
+  );
+}
+function toggle(key: string, entry: Entry) {
+  state.pinsTime = Math.max(Date.now(), (state.pinsTime || 0) + 1);
+  const list = (state.pins[key] ??= []);
+  if (pinned(key, entry))
+    state.pins[key] = list.filter((i) => chatId(i.url) !== chatId(entry.url));
+  else list.unshift(entry);
+  save();
+}
+function like(r: Row) {
+  if (r.entry) toggle(r.key, r.entry);
+  else {
+    if (state.stars.includes(r.key))
+      state.stars = state.stars.filter((k) => k !== r.key);
+    else state.stars.unshift(r.key);
+    state.starsTime = Math.max(Date.now(), (state.starsTime || 0) + 1);
+    save();
+  }
+}
+const rank = (k: string) =>
+  state.stars.includes(k)
+    ? -100000 + state.stars.indexOf(k)
+    : state.order.includes(k)
+      ? state.order.indexOf(k)
+      : 100000;
+function move(key: string, target: string, after: boolean) {
+  if (!key || key === target) return;
+  const favorite = state.stars.includes(key);
+  const folder = state.locations[target] || "";
+  const list = favorite
+    ? state.stars
+    : Array.from(
+        new Set([
+          ...state.order,
+          ...rows.filter((r) => !r.entry).map((r) => r.key),
+        ]),
+      );
+  const rest = list.filter((k) => k !== key);
+  let index = rest.indexOf(target) + Number(after);
+  if (favorite !== state.stars.includes(target)) {
+    // Dropping across the boundary goes to the closest legal position.
+    const group = rest.filter(
+      (k) =>
+        (state.locations[k] || "") === folder &&
+        state.stars.includes(k) === favorite,
+    );
+    index = group.length
+      ? favorite
+        ? rest.indexOf(group[group.length - 1]) + 1
+        : rest.indexOf(group[0])
+      : rest.length;
+  }
+  rest.splice(index, 0, key);
+  const listKey = favorite ? "stars" : "order";
+  const stamp = favorite ? "starsTime" : "orderTime";
+  if (JSON.stringify(state[listKey]) !== JSON.stringify(rest)) {
+    state[listKey] = rest;
+    state[stamp] = Math.max(Date.now(), (state[stamp] || 0) + 1);
+  }
+  if ((state.locations[key] || "") !== folder) assign(state, key, folder);
+  save();
+}
+function roundPin(on: boolean, activate: () => void) {
+  const title = on
+    ? tr("プロジェクト内の固定を解除")
+    : tr("このプロジェクト内だけで上部に固定");
+  const b = button(title, activate, "M12 13v9", on);
+  b.dataset.pdFix = on ? "fixed" : "available";
+  const svg = b.querySelector("svg")!;
+  svg.setAttribute("aria-hidden", "true");
+  const head = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+  head.setAttribute("cx", "12");
+  head.setAttribute("cy", "7.5");
+  head.setAttribute("r", "5.5");
+  head.setAttribute("stroke", "currentColor");
+  head.setAttribute("stroke-width", "2");
+  head.setAttribute("fill", on ? "currentColor" : "none");
+  svg.append(head);
+  return b;
+}
+function control(r: Row) {
+  const { el, entry, key } = r;
+  const on = entry ? pinned(key, entry) : state.stars.includes(key);
+  const signature = JSON.stringify([key, entry, on, state.locations[key]]);
+  const old = el.querySelector<HTMLElement>(":scope>pd-control");
+  if (old?.dataset.pdSig === signature) return;
+  old?.remove();
+  const box = document.createElement("pd-control");
+  box.dataset.pdSig = signature;
+  const b = entry
+    ? roundPin(on, () => like(r))
+    : button(
+        on ? tr("スターを外す") : tr("スターを付ける"),
+        () => like(r),
+        star,
+        on,
+      );
+  if (!entry) {
+    b.dataset.pdStar = "";
+    const edit = () => moveDialog(r, state, save);
+    b.oncontextmenu = (e) => {
+      e.preventDefault();
+      stop(e);
+      edit();
+    };
+    const h = button(tr("フォルダーに移動"), edit, grip);
+    h.dataset.pdDrag = "";
+    h.dataset.pdMove = "";
+    h.onkeydown = (e) => {
+      stop(e);
+      if (!["ArrowUp", "ArrowDown"].includes(e.key)) return;
+      e.preventDefault();
+      const heads = rows
+        .filter(
+          (x) =>
+            !x.entry &&
+            x.section === r.section &&
+            x.el.getClientRects().length > 0 &&
+            state.locations[x.key] === state.locations[key] &&
+            state.stars.includes(x.key) === state.stars.includes(key),
+        )
+        .sort(
+          (a, b) =>
+            a.el.getBoundingClientRect().top - b.el.getBoundingClientRect().top,
+        );
+      const idx = heads.findIndex((x) => x.el === el),
+        down = e.key === "ArrowDown";
+      const t = heads[idx + (down ? 1 : -1)];
+      if (t) move(key, t.key, down);
+    };
+    box.append(h);
+  }
+  box.append(b);
+  el.dataset.pdRow = "";
+  el.append(box);
+}
+listenForProjects(
+  () => rows,
+  (key, target) => {
+    const favorite = state.stars.includes(key);
+    if (favorite === state.stars.includes(target.key)) return;
+    const group = rows
+      .filter(
+        (r) =>
+          !r.entry &&
+          r.section === target.section &&
+          r.el.getClientRects().length > 0 &&
+          state.locations[r.key] === state.locations[target.key] &&
+          state.stars.includes(r.key) === favorite,
+      )
+      .sort((a, b) => rank(a.key) - rank(b.key));
+    return {
+      row: group.length
+        ? favorite
+          ? group[group.length - 1]
+          : group[0]
+        : target,
+      after: group.length ? favorite : !favorite,
+    };
+  },
+  (key, dest) => {
+    if (dest.folder !== undefined) {
+      if (dest.folder && !state.folders.some((f) => f.id === dest.folder))
+        return;
+      assign(state, key, dest.folder);
+      save();
+    } else if (dest.row) move(key, dest.row.key, !!dest.after);
+  },
+);
+const ranks = new Map<HTMLElement, number>();
+function order(list: Row[], heads: boolean) {
+  if (list.length < 2) return;
+  const root = common(list.map((r) => r.el));
+  if (!root || root === document.body || root === document.documentElement)
+    return;
+  const parts = list.map((r) => branch(r.el, root));
+  if (new Set(parts).size !== list.length) {
+    for (const part of new Set(parts))
+      order(
+        list.filter((r) => part.contains(r.el)),
+        heads,
+      );
+    return;
+  }
+  const layout = getComputedStyle(root);
+  if (
+    !["block", "flex", "grid", "flow-root"].includes(layout.display) ||
+    (layout.display === "flex" && layout.flexDirection !== "column")
+  )
+    return;
+  const children = Array.from(root.children) as HTMLElement[];
+  const score = (r: Row) =>
+    heads
+      ? rank(r.key)
+      : (state.pins[r.key]?.findIndex(
+          (x) => chatId(x.url) === chatId(r.entry!.url),
+        ) ?? -1);
+  const val = (r: Row) => (!heads && score(r) < 0 ? 100000 : score(r));
+  const ranked = [...list].sort((a, b) => val(a) - val(b));
+  const sorted = ranked;
+  if (sorted.every((x, i) => x === list[i])) return;
+  if (heads) {
+    // Move each project as a block, including adjacent indented rows in flat lists.
+    const blocks = parts.map((p, i) => {
+      const block = [p];
+      for (let j = children.indexOf(p) + 1; j < children.length; j++) {
+        const child = children[j];
+        if (parts.includes(child) || child.matches("h2,h3,[role=heading],hr"))
+          break;
+        if (
+          !rows.some(
+            (r) => r.entry && r.key === list[i].key && child.contains(r.el),
+          )
+        )
+          break;
+        block.push(child);
+      }
+      return block;
+    });
+    const flat = blocks.flat();
+    if (flat.length !== new Set(flat).size) return;
+    const replacement = sorted.flatMap((r) => blocks[list.indexOf(r)]);
+    let offset = 0;
+    children
+      .map((x) => (flat.includes(x) ? replacement[offset++] : x))
+      .forEach((e, i) => ranks.set(e, i));
+    return;
+  }
+  const places = parts.map((p) => ranks.get(p) ?? children.indexOf(p));
+  children.forEach((e, i) => {
+    if (!ranks.has(e)) ranks.set(e, i);
+  });
+  sorted.forEach((r, i) => ranks.set(parts[list.indexOf(r)], places[i]));
+}
+function layout() {
+  ranks.clear();
+  const groups = new Map<string, Row[]>();
+  for (const r of rows) {
+    const k =
+      (r.el.closest("main") ? "main" : "side") +
+      String(r.section) +
+      ":" +
+      (r.entry ? r.key : "headers");
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k)!.push(r);
+  }
+  for (const list of groups.values()) order(list, !list[0].entry);
+  const parents = new Set(Array.from(ranks.keys(), (x) => x.parentElement!));
+  for (const e of all(document, "[data-pd-sort]"))
+    if (!parents.has(e)) delete e.dataset.pdSort;
+  for (const e of all(document, "[data-pd-rank]"))
+    if (!ranks.has(e)) {
+      delete e.dataset.pdRank;
+      e.style.removeProperty("--pd-rank");
+    }
+  for (const p of parents)
+    if (
+      getComputedStyle(p).display === "block" ||
+      getComputedStyle(p).display === "flow-root"
+    )
+      p.dataset.pdSort = "";
+  for (const [el, i] of ranks)
+    if (el.style.getPropertyValue("--pd-rank") !== String(i)) {
+      el.dataset.pdRank = "";
+      el.style.setProperty("--pd-rank", String(i));
+    }
+}
+let panel = "",
+  lastPath = "";
+function tabs() {
+  const key = project(location.pathname);
+  if (location.pathname !== lastPath) {
+    panel = "";
+    lastPath = location.pathname;
+  }
+  const existing = document.querySelector<HTMLElement>("pd-tabs");
+  const title = document.querySelector<HTMLElement>(
+    'main h1,main [role=heading][aria-level="1"],main h2',
+  );
+  if (!key || !title) {
+    existing?.remove();
+    return;
+  }
+  const sig = JSON.stringify([key, panel, state.pins[key], state.links[key]]);
+  if (existing?.dataset.sig === sig) return;
+  existing?.remove();
+  const box = document.createElement("pd-tabs");
+  box.dataset.sig = sig;
+  for (const [type, name, items] of [
+    ["pins", tr("上部に固定"), state.pins[key] || []],
+    ["links", tr("リンク"), state.links[key] || []],
+  ] as const) {
+    box.append(
+      button(
+        name + " " + items.length,
+        () => {
+          panel = panel === type ? "" : type;
+          schedule();
+        },
+        undefined,
+        panel === type,
+      ),
+    );
+  }
+  if (panel) {
+    const list =
+      panel === "pins" ? state.pins[key] || [] : state.links[key] || [];
+    for (const item of list) {
+      const row = document.createElement("div"),
+        a = document.createElement("a");
+      a.href = item.url;
+      a.textContent = item.name;
+      a.rel = "noopener noreferrer";
+      if (panel === "links") a.target = "_blank";
+      row.append(
+        a,
+        button(panel === "pins" ? tr("固定解除") : tr("削除"), () => {
+          if (panel === "pins") toggle(key, item);
+          else if (confirm(tr("リンクを削除しますか？"))) {
+            state.links[key] = list.filter((x) => x.url !== item.url);
+            save();
+          }
+        }),
+      );
+      box.append(row);
+    }
+    if (panel === "links")
+      box.append(
+        button(tr("＋ リンクを追加"), () => {
+          const input = prompt(tr("URL（https または http）"))?.trim();
+          if (!input) return;
+          let u: URL;
+          try {
+            u = new URL(input);
+            if (!/^https?:$/.test(u.protocol) || u.username || u.password)
+              throw Error();
+          } catch {
+            return alert(tr("URLを確認してください"));
+          }
+          const name = prompt(tr("リンク名"), u.hostname)?.trim();
+          if (name) {
+            (state.links[key] ??= []).push({ name, url: u.href });
+            save();
+          }
+        }),
+      );
+    else if (!list.length)
+      box.append(
+        tr("チャット名の右にある丸いピンを押すと、ここに表示されます。"),
+      );
+  }
+  const header = title.closest("header") || title;
+  header.after(box);
+}
+document.addEventListener(
+  "pointerdown",
+  (e) => {
+    const t = e.target as Element;
+    if (t.closest("pd-folder,pd-create,pd-control,[data-pd-menu]")) return;
+    menuRow = undefined;
+    const trigger = t.closest(
+      '[aria-haspopup=menu],button[data-testid*="options"],button[aria-label*="オプション"],button[aria-label*="options" i],button[aria-label*="选项"],button[aria-label*="選項"],button[aria-label*="옵션"]',
+    );
+    if (!trigger) return;
+    menuRow = rows.find(
+      (r) =>
+        r.el.contains(trigger) ||
+        (r.el.parentElement?.contains(trigger) &&
+          r.el.parentElement.querySelectorAll("[data-pd-row]").length === 1),
+    );
+    menuTime = Date.now();
+  },
+  true,
+);
+function menu() {
+  const r = menuRow;
+  if (!r || Date.now() - menuTime > 2500 || !r.el.isConnected) return;
+  const host = all(document, "[role=menu]").find(
+    (x) => x.offsetWidth && !x.querySelector("[data-pd-menu]"),
+  );
+  if (!host) return;
+  const b = button(
+    !r.entry
+      ? tr("フォルダーに移動")
+      : pinned(r.key, r.entry)
+        ? tr("プロジェクト内の固定を解除")
+        : tr("プロジェクト内に固定"),
+    () => {
+      if (r.entry) like(r);
+      else setTimeout(() => moveDialog(r, state, save), 0);
+      host.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+      );
+      b.remove();
+    },
+  );
+  b.dataset.pdMenu = "";
+  b.setAttribute("role", "menuitem");
+  host.prepend(b);
+  menuRow = undefined;
+}
+// Chats that fell outside the native recent window stay reachable when the group is expanded.
+function missing() {
+  const keep = new Set<Element>();
+  for (const h of rows.filter((r) => !r.entry)) {
+    const members = rows.filter(
+      (r) =>
+        r.key === h.key &&
+        r.section === h.section &&
+        r.entry &&
+        !r.el.closest("main"),
+    );
+    if (!members.length || h.el.ariaExpanded === "false") continue;
+    const list =
+      members.length > 1
+        ? common(members.map((r) => r.el))
+        : members[0].el.parentElement;
+    if (
+      !list ||
+      list.contains(h.el) ||
+      list.matches("a,button,[role=button]") ||
+      (list.querySelector("button[aria-haspopup=menu]") &&
+        list.getBoundingClientRect().height < 48)
+    )
+      continue;
+    const first = branch(members[0].el, list);
+    for (const item of state.pins[h.key] || []) {
+      if (members.some((r) => chatId(r.entry!.url) === chatId(item.url)))
+        continue;
+      const sig = JSON.stringify([h.key, item]);
+      let extra = all(list, ":scope>pd-extra").find(
+        (x) => x.dataset.sig === sig,
+      );
+      if (!extra) {
+        extra = document.createElement("pd-extra");
+        extra.dataset.sig = sig;
+        const a = document.createElement("a");
+        a.href = item.url;
+        a.textContent = item.name;
+        extra.append(
+          a,
+          roundPin(true, () => toggle(h.key, item)),
+        );
+        first.before(extra);
+      }
+      keep.add(extra);
+    }
+  }
+  for (const extra of all(document, "pd-extra"))
+    if (!keep.has(extra)) extra.remove();
+}
+function render() {
+  frame = 0;
+  observer.disconnect();
+  try {
+    diag.renders++;
+    resetView();
+    resetFolders();
+    rows = findRows();
+    if (state.pendingPins?.length) {
+      const original = state,
+        copy = structuredClone(state);
+      void matchPins(copy, rows).then((changed) => {
+        if (
+          changed &&
+          original === state &&
+          original.pinsTime === copy.pinsTime
+        ) {
+          state.pins = copy.pins;
+          state.pendingPins = copy.pendingPins;
+          save(false);
+        }
+      });
+    }
+    if (convertLegacy(rows, state)) save();
+    const live = new Set(rows.map((r) => r.el));
+    for (const el of all(document, "[data-pd-row]"))
+      if (!live.has(el)) {
+        delete el.dataset.pdRow;
+        el.querySelector(":scope>pd-control")?.remove();
+      }
+    for (const row of rows) control(row);
+    missing();
+    layout();
+    renderFolders(rows, state, save, rank);
+    view(rows, state, save);
+    const ranked = all(document, "[data-pd-rank],[data-pd-place]");
+    const ports = ranked.filter((el) =>
+      /auto|scroll/.test(getComputedStyle(el).overflowY),
+    );
+    for (const el of all(document, "[data-pd-scrollport]"))
+      if (!ports.includes(el)) delete el.dataset.pdScrollport;
+    for (const el of ports) el.dataset.pdScrollport = "";
+    syncPositions([...live, ...all(document, "pd-extra")]);
+    menu();
+    tabs();
+  } finally {
+    observer.observe(document.body, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: [
+        "href",
+        "aria-expanded",
+        "data-state",
+        "data-project-id",
+        "data-conversation-id",
+      ],
+    });
+  }
+}
+function schedule() {
+  if (!frame) frame = requestAnimationFrame(render);
+}
+const owned =
+  "pd-control,pd-folder,pd-create,pd-preview,pd-extra,pd-tabs,[data-pd-menu],[data-pd-tree]";
+const relevant =
+  rootSelector + ", [role=menu],main h1,main h2,main [role=heading]";
+const observer = new MutationObserver((records) => {
+  if (location.pathname !== lastPath) {
+    schedule();
+    return;
+  }
+  for (const r of records) {
+    const el = r.target;
+    if (
+      !(el instanceof Element) ||
+      el.closest(owned) ||
+      el.closest("main article")
+    )
+      continue;
+    if (
+      r.type === "attributes" &&
+      r.attributeName === "data-state" &&
+      !el.matches("[role=menu],[aria-expanded],[aria-haspopup]")
+    )
+      continue;
+    if (
+      el.closest(rootSelector + ", [role=menu]") ||
+      (project(location.pathname) && el.closest("main"))
+    ) {
+      schedule();
+      return;
+    }
+    for (const n of [...r.addedNodes, ...r.removedNodes]) {
+      if (
+        n instanceof Element &&
+        !n.matches(owned) &&
+        (n.matches(relevant) || n.querySelector(relevant))
+      ) {
+        schedule();
+        return;
+      }
+    }
+  }
+});
+let running = false;
+function start() {
+  if (running) return;
+  running = true;
+  initLanguage()
+    .then(() => load())
+    .then((x) => {
+      state = x;
+      snapshot = structuredClone(x);
+      shortcuts(schedule, undo);
+      local.get("pdPrefs").then((p) => {
+        if (p.pdPrefs) {
+          Object.assign(prefs, p.pdPrefs);
+          schedule();
+        }
+      });
+      schedule();
+      window.addEventListener("resize", schedule);
+
+      setInterval(() => {
+        if (lastPath !== location.pathname) schedule();
+      }, 600);
+      chrome.storage.onChanged.addListener(async (changes, area) => {
+        const fields = (
+          changes.pdRevision?.newValue as { changed: string[] } | undefined
+        )?.changed as string[] | undefined;
+        if (
+          area !== "local" ||
+          !fields ||
+          !fields.some((k) => ["pdPrefs", "native3"].includes(k))
+        )
+          return;
+        const latest = await local.get(fields).catch(() => null);
+        if (!latest) return;
+        if (fields.includes("pdPrefs") && latest.pdPrefs) {
+          Object.assign(prefs, latest.pdPrefs);
+          schedule();
+        }
+        if (fields.includes("native3") && latest.native3) {
+          state = check(latest.native3 as State);
+          const stable = (v: unknown) =>
+            JSON.stringify(v, (_, item) =>
+              item && typeof item === "object" && !Array.isArray(item)
+                ? Object.fromEntries(
+                    Object.keys(item)
+                      .sort()
+                      .map((k) => [k, item[k]]),
+                  )
+                : item,
+            );
+          if (stable(snapshot) !== stable(state)) past.length = 0;
+          snapshot = structuredClone(state);
+          schedule();
+        }
+      });
+      chrome.runtime.onMessage.addListener((msg, _, reply) => {
+        if (msg === "hasReport") reply(diag.samples.length > 0);
+        if (msg === "report") reply(diag);
+        if (msg === "diagnostics") reply(diagnostics());
+        if (msg === "undo") reply(undo());
+        if (msg === "search") {
+          search();
+          reply(true);
+        }
+        if (msg === "status")
+          reply({
+            projects: rows.filter((r) => !r.entry).length,
+            chats: rows.filter((r) => r.entry).length,
+          });
+      });
+    })
+    .catch(() => {
+      running = false;
+    });
+}
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (
+    area === "local" &&
+    (
+      changes.pdRevision?.newValue as { changed: string[] } | undefined
+    )?.changed?.includes("open")
+  )
+    start();
+});
+if (document.readyState === "loading")
+  document.addEventListener("DOMContentLoaded", start, { once: true });
+else start();

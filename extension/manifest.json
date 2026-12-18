@@ -1,0 +1,41 @@
+{
+  "name": "Project Dock for ChatGPT",
+  "version": "1.4.0",
+  "manifest_version": 3,
+  "permissions": [
+    "storage"
+  ],
+  "description": "__MSG_description__",
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Project Dock for ChatGPT"
+  },
+  "icons": {
+    "16": "16.png",
+    "32": "32.png",
+    "48": "48.png",
+    "128": "128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://chatgpt.com/*"
+      ],
+      "run_at": "document_start",
+      "js": [
+        "main.js"
+      ],
+      "css": [
+        "native.css"
+      ]
+    }
+  ],
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAk5y6i3LaWi6KwTp4FIFKJqYOlmdAMCXYcRvbtrj5DMAGkVzlEBLDOs0GI3y7qi4aZzfNrVAHSmFtbZhH2s9UGiCa5urYKf04ga9JVo+o7f7mP37E06STNNP78NY6VRevqcjhh9Ku8m/IABxyULpJrB0QpUHFD6L82N/VHYJ0MIZDuUfSNFZZfKfWyrR1dnFhAUl7vMSN6IziAdlyi+CAxNa/TyrsDabDpyeOh4BnzJCUUuhnnAaEwhVE47XQJr7jfIBMN7tTf/pZqHuNpzY2fSoaVtIm9iEi3zK+lMMiU3H4kJFqglc+yGZB9nAjXAwOHzMtT9ks/seAUcgM9Fx1QQIDAQAB",
+  "background": {
+    "service_worker": "sync.js"
+  },
+  "content_security_policy": {
+    "extension_pages": "default-src 'self'; script-src 'self'; object-src 'none'; style-src 'self' 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+  },
+  "default_locale": "en"
+}

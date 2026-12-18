@@ -1,0 +1,8 @@
+node_modules/
+extension/*.js
+*.zip
+*.pem
+.env*
+__pycache__/
+.DS_Store
+project-dock*.json

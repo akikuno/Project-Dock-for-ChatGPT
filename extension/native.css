@@ -1,0 +1,641 @@
+[data-pd-sort] {
+  display: flex !important;
+  flex-direction: column !important;
+}
+[data-pd-rank] {
+  order: var(--pd-rank) !important;
+}
+[data-pd-grab] {
+  outline: 1px dashed currentColor;
+  outline-offset: -2px;
+}
+pd-control button,
+pd-tabs button,
+pd-extra button {
+  appearance: none;
+  cursor: pointer;
+  background: none;
+  color: inherit;
+  border: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  padding: 4px;
+  border-radius: 7px;
+  opacity: 0.62;
+}
+pd-control button {
+  width: 25px;
+  height: 25px;
+}
+pd-control button:hover,
+pd-tabs button:hover,
+pd-extra button:hover {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  opacity: 1;
+}
+pd-control button[aria-pressed="true"] {
+  opacity: 1;
+  color: var(--text-primary, currentColor);
+}
+pd-control button[aria-pressed="true"] svg {
+  fill: currentColor;
+}
+pd-control button[data-pd-star][aria-pressed="true"] {
+  color: #e5a423;
+}
+pd-control svg {
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+}
+pd-control button[data-pd-drag] {
+  cursor: grab;
+  opacity: 0;
+}
+[data-pd-row]:hover pd-control button[data-pd-drag],
+pd-control button[data-pd-drag]:focus {
+  opacity: 0.7;
+}
+pd-extra {
+  display: flex;
+  align-items: center;
+  padding: 5px 12px 5px 26px;
+  gap: 6px;
+  font-size: 14px;
+}
+pd-extra a,
+pd-tabs a {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: inherit;
+}
+pd-tabs {
+  display: block;
+  font: inherit;
+  font-size: 14px;
+  margin: 10px 0;
+}
+pd-tabs button {
+  padding: 6px 10px;
+}
+pd-tabs button[aria-pressed="true"] {
+  opacity: 1;
+  box-shadow: inset 0 -2px currentColor;
+  border-radius: 0;
+}
+pd-tabs div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px;
+}
+[data-pd-menu] {
+  font: inherit;
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  cursor: pointer;
+  color: inherit;
+  background: none;
+  border: 0;
+}
+[data-pd-menu]:hover {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+[data-pd-row] {
+  --pd-tools: 24px;
+  --pd-inset: 72px;
+  position: relative !important;
+  box-sizing: border-box !important;
+  min-inline-size: 0 !important;
+  padding-inline-end: calc(var(--pd-inset) + var(--pd-tools) + 5px) !important;
+  white-space: nowrap !important;
+  text-overflow: ellipsis !important;
+}
+[data-pd-row]:has(> pd-control [data-pd-star]) {
+  --pd-tools: 46px;
+}
+[data-pd-row]
+  > :is(span, div, p):not(:has(button, [role="button"], a, input)):not(
+    [role="button"],
+    [aria-haspopup]
+  ) {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+}
+[data-pd-row] :is(.truncate, [dir="auto"]):not(pd-control *) {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+pd-control {
+  position: absolute !important;
+  left: calc(
+    var(--pd-axis, 100% - var(--pd-inset)) - var(--pd-tools)
+  ) !important;
+  right: auto !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  width: var(--pd-tools) !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0;
+  line-height: 1;
+  z-index: 5;
+}
+pd-control button {
+  box-sizing: border-box !important;
+  width: 23px !important;
+  min-width: 0 !important;
+  height: 24px !important;
+  padding: 2px !important;
+  margin: 0 !important;
+  flex: none;
+}
+pd-control [data-pd-star] {
+  opacity: 0.9;
+}
+pd-control [data-pd-star] svg {
+  width: 18px;
+  height: 18px;
+}
+pd-control [data-pd-fix] {
+  opacity: 0;
+  pointer-events: none;
+}
+:is(pd-control, pd-extra) [data-pd-fix] svg {
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+}
+:is(pd-control, pd-extra) [data-pd-fix] path {
+  stroke: #9298a2;
+  stroke-width: 2;
+}
+[data-pd-row]:hover pd-control [data-pd-fix],
+pd-control [data-pd-fix]:focus-visible,
+pd-control [data-pd-fix][aria-pressed="true"] {
+  opacity: 1;
+  pointer-events: auto;
+}
+:is(pd-control, pd-extra) [data-pd-fix][aria-pressed="true"] {
+  color: light-dark(#c62b43, #ff6477);
+  opacity: 1;
+}
+/* Direct text has no shrinking flex child. Use the row's own ellipsis. */
+[data-pd-row]:has(> pd-control:only-child) {
+  display: block !important;
+  overflow: hidden !important;
+  align-content: center;
+}
+
+pd-extra {
+  position: relative;
+  box-sizing: border-box;
+  padding-inline-end: calc(var(--pd-inset, 72px) + 28px);
+}
+pd-extra [data-pd-fix] {
+  position: absolute;
+  left: calc(var(--pd-axis, 100% - 72px) - 23px);
+  box-sizing: border-box;
+  width: 23px;
+  height: 24px;
+  padding: 2px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+[data-pd-folded] {
+  display: none !important;
+}
+[data-pd-depth] {
+  margin-inline-start: var(--pd-indent) !important;
+  max-width: calc(100% - var(--pd-indent)) !important;
+}
+pd-control button[data-pd-drag][aria-expanded] {
+  opacity: 0.85;
+  cursor: pointer;
+}
+dialog[data-pd-tree] {
+  border: 1px solid #8885;
+  border-radius: 16px;
+  background: Canvas;
+  color: CanvasText;
+  padding: 20px;
+  width: min(360px, 92vw);
+  box-shadow: 0 16px 50px #0003;
+  margin: auto;
+}
+dialog[data-pd-tree]::backdrop {
+  background: #0006;
+}
+[data-pd-tree] form {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+  font: 14px/1.5 system-ui;
+}
+[data-pd-tree] strong {
+  overflow-wrap: anywhere;
+  font-size: 16px;
+}
+[data-pd-tree] select {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  border: 1px solid #8887;
+  border-radius: 8px;
+  color: CanvasText;
+  background: Canvas;
+  padding: 8px;
+}
+[data-pd-tree] small {
+  opacity: 0.72;
+}
+[data-pd-tree] form div {
+  display: flex;
+  gap: 8px;
+  justify-content: end;
+}
+[data-pd-tree] button {
+  cursor: pointer;
+  border-radius: 18px;
+  border: 1px solid #8886;
+  padding: 6px 16px;
+}
+[data-pd-tree] button[type="submit"] {
+  color: Canvas;
+  background: CanvasText;
+}
+[data-pd-folder-root] {
+  display: flex !important;
+  flex-direction: column !important;
+}
+[data-pd-flat] {
+  display: contents !important;
+}
+[data-pd-place] {
+  order: var(--pd-place) !important;
+}
+pd-create,
+pd-folder {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 34px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  gap: 2px;
+  color: inherit;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+pd-create button,
+pd-folder button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 6px;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  border-radius: 7px;
+}
+pd-folder button:hover,
+pd-create button:hover {
+  background: color-mix(in srgb, currentColor 9%, transparent);
+}
+pd-create {
+  font-size: 12px;
+  opacity: 0.78;
+  justify-content: space-between;
+}
+pd-folder .pd-open {
+  flex: 1;
+  font-weight: 550;
+  text-align: left;
+}
+pd-folder span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+pd-create svg,
+pd-folder svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+pd-folder .pd-open svg:first-child {
+  width: 12px;
+}
+pd-folder .pd-open svg:nth-child(2) {
+  color: #d49b36;
+  fill: #e6ae4940;
+  width: 18px;
+  height: 18px;
+}
+pd-folder button:last-child svg {
+  stroke-width: 3.5;
+}
+pd-folder[data-pd-grab],
+pd-create [data-pd-grab] {
+  background: #4891ff30;
+}
+pd-control button[data-pd-move] {
+  cursor: pointer;
+}
+[data-pd-tree] input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px;
+  border: 1px solid #8887;
+  border-radius: 8px;
+}
+[data-pd-tree] .pd-delete {
+  color: light-dark(#aa2a26, #ff9790);
+  justify-self: start;
+}
+[data-pd-tree] small:empty {
+  display: none;
+}
+pd-create .pd-out {
+  display: none;
+}
+body[data-pd-dragging] pd-create .pd-out {
+  display: flex;
+}
+pd-control button[data-pd-move] {
+  opacity: 0.72;
+}
+pd-control button[data-pd-move]:hover {
+  opacity: 1;
+  color: light-dark(#9b5b09, #f6bf60);
+}
+[data-pd-tree] input[type="checkbox"] {
+  width: auto;
+  margin: 0 5px 0 0;
+}
+pd-control button[hidden] {
+  display: none !important;
+}
+pd-folder .pd-open {
+  cursor: grab;
+  user-select: none;
+}
+pd-folder .pd-open:active {
+  cursor: grabbing;
+}
+pd-folder .pd-emoji {
+  flex: none;
+  width: 21px;
+  text-align: center;
+  font:
+    18px/1.25 "Segoe UI Emoji",
+    "Apple Color Emoji",
+    "Noto Color Emoji",
+    sans-serif;
+}
+pd-folder[data-pd-drop="before"] {
+  box-shadow: inset 0 2px #469aff;
+}
+pd-folder[data-pd-drop="after"] {
+  box-shadow: inset 0 -2px #469aff;
+}
+pd-folder[data-pd-drop="inside"],
+pd-create[data-pd-drop="root"] {
+  background: #4499ff30;
+  outline: 1px solid #469aff;
+}
+body[data-pd-moving-folder] pd-create button {
+  pointer-events: none;
+}
+body[data-pd-moving-folder] pd-create::after {
+  content: attr(data-pd-top);
+  font-size: 11px;
+}
+dialog[data-pd-tree] {
+  max-height: 92dvh;
+  overflow: auto;
+}
+[data-pd-tree] .pd-picker [hidden],
+[data-pd-tree] [hidden] {
+  display: none !important;
+}
+[data-pd-tree] .pd-icon-line {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) auto;
+  gap: 7px;
+  align-items: center;
+}
+[data-pd-tree] .pd-picker button {
+  padding: 5px 8px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+[data-pd-tree] .pd-picker .pd-preview {
+  height: 40px;
+  font-size: 20px;
+  line-height: 1;
+}
+[data-pd-tree] .pd-picker .pd-toggle {
+  font-size: 13px;
+  padding: 0;
+  margin: 0 0 7px;
+  border: 0;
+}
+[data-pd-tree] .pd-picker .pd-grid {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  max-height: 190px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin-top: 8px;
+  gap: 2px;
+}
+[data-pd-tree] .pd-grid button {
+  padding: 0;
+  border: 0;
+  background: none;
+  height: 34px;
+  font:
+    20px/1 "Segoe UI Emoji",
+    "Apple Color Emoji",
+    "Noto Color Emoji",
+    sans-serif;
+}
+[data-pd-tree] .pd-picker button:hover,
+[data-pd-tree] .pd-picker button[aria-pressed="true"] {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+[data-pd-row]:has([data-pd-move]:not([hidden])) {
+  user-select: none;
+  -webkit-user-drag: none;
+}
+body[data-pd-dragging],
+body[data-pd-dragging] * {
+  cursor: grabbing !important;
+  user-select: none !important;
+}
+pd-preview {
+  position: fixed;
+  z-index: 2147483646;
+  pointer-events: none;
+  max-width: min(260px, 70vw);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  background: var(--bg-primary, Canvas);
+  color: var(--text-primary, CanvasText);
+  border: 1px solid #8887;
+  border-radius: 10px;
+  padding: 7px 11px;
+  box-shadow: 0 5px 20px #0003;
+  font: 14px system-ui;
+}
+[data-pd-target="folder"] {
+  background: #4891ff38 !important;
+  outline: 2px solid #4891ff;
+  outline-offset: -2px;
+}
+[data-pd-target="before"] {
+  box-shadow: inset 0 2px #4891ff !important;
+}
+[data-pd-target="after"] {
+  box-shadow: inset 0 -2px #4891ff !important;
+}
+
+/* Keep native rows at their natural height inside a bounded scrollport. */
+:is([data-pd-folder-root], [data-pd-sort])
+  > :is([data-pd-place], [data-pd-rank]):not([data-pd-scrollport]),
+[data-pd-flat] > [data-pd-place]:not([data-pd-scrollport]) {
+  flex-shrink: 0 !important;
+}
+
+/* Title padding must never tween between measured layouts. */
+[data-pd-row],
+pd-control,
+pd-extra {
+  transition-property: background-color, color, opacity !important;
+}
+pd-create .pd-tools {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  margin-inline-start: auto;
+}
+pd-create .pd-tools button {
+  font-size: 12px;
+  white-space: nowrap;
+  padding: 5px;
+}
+pd-create .pd-tools button[hidden],
+body[data-pd-dragging] pd-create .pd-tools {
+  display: none;
+}
+pd-create [data-pd-new] {
+  overflow: hidden;
+  white-space: nowrap;
+}
+[data-pd-small] {
+  height: 29px !important;
+  min-height: 29px !important;
+  padding-block: 0 !important;
+  font-size: 13px !important;
+}
+[data-pd-alias] {
+  font-size: 0 !important;
+  overflow: hidden !important;
+}
+[data-pd-alias]::before {
+  content: attr(data-pd-alias);
+  font: 14px/1.5 system-ui;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+[data-pd-alias] > :not(pd-control, svg, button, [aria-haspopup]) {
+  font-size: 0 !important;
+}
+[data-pd-tree] label input[type="checkbox"] {
+  width: auto;
+}
+dialog.pd-finder {
+  width: min(490px, 90vw);
+  padding: 14px;
+  box-shadow: 0 16px 55px #0003;
+}
+.pd-finder > div:first-child {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pd-finder > div:first-child button {
+  white-space: nowrap;
+}
+.pd-finder > div:last-child {
+  margin-top: 10px;
+  max-height: 50vh;
+  overflow: auto;
+}
+.pd-finder > div:last-child button {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  gap: 2px;
+  width: 100%;
+  border: none;
+  border-radius: 9px;
+  padding: 10px 12px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.pd-finder > div:last-child button:is([data-current], :hover) {
+  background: color-mix(in srgb, #8881f5 19%, transparent);
+}
+.pd-finder small {
+  opacity: 0.72;
+  font-size: 12px;
+}
+.pd-finder .pd-bulk:not([hidden]) {
+  display: flex;
+  gap: 8px;
+  margin: 10px 0;
+}
+.pd-bulk button {
+  white-space: nowrap;
+}
+.pd-finder .pd-bulk select {
+  margin: 0;
+}
+.pd-finder [aria-pressed="true"]::before {
+  content: attr(data-pd-selected);
+  color: light-dark(#493abb, #c1baff);
+  font-size: 12px;
+}
+.pd-finder small:empty {
+  display: none;
+}
+/* Even a label-only link forced to block must disappear when a parent folds. */
+[data-pd-row][data-pd-folded]:is(a,button,div,li,[data-pd-row]),pd-extra[data-pd-folded]{display:none!important}

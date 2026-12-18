@@ -1,0 +1,17 @@
+{
+  "name": "project-dock-for-chatgpt",
+  "version": "1.4.0",
+  "private": true,
+  "scripts": {
+    "build": "tsc && esbuild src/main.ts src/guide.ts src/popup.ts src/restore.ts src/sync.ts --bundle --outdir=extension --target=chrome120",
+    "prebuild": "node prepare-emoji.cjs"
+  },
+  "devDependencies": {
+    "@types/chrome": "0.3.10",
+    "esbuild": "0.28.2",
+    "typescript": "5.9.3"
+  },
+  "dependencies": {
+    "unicode-emoji-json": "^0.9.0"
+  }
+}

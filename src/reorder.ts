@@ -1,0 +1,125 @@
+import { tr } from "./i18n";
+import { Folder, State } from "./data";
+let source = "";
+function markNone() {
+  for (const el of document.querySelectorAll("[data-pd-drop]"))
+    el.removeAttribute("data-pd-drop");
+}
+function finish() {
+  source = "";
+  markNone();
+  document.body.removeAttribute("data-pd-moving-folder");
+}
+function move(
+  s: State,
+  from: string,
+  target: Folder | undefined,
+  where: string,
+  save: () => void,
+) {
+  const item = s.folders.find((f) => f.id === from);
+  if (!item || target?.id === from) return;
+  const parent = target ? (where === "inside" ? target.id : target.parent) : "";
+  let ancestor = parent;
+  while (ancestor) {
+    if (ancestor === item.id) return;
+    ancestor = s.folders.find((f) => f.id === ancestor)?.parent || "";
+  }
+  if (
+    s.folders.some(
+      (f) => f !== item && f.parent === parent && f.name === item.name,
+    )
+  ) {
+    alert(
+      tr("移動先に同名のフォルダーがあります。先に名前を変更してください。"),
+    );
+    return;
+  }
+  const rest = s.folders.filter((f) => f !== item);
+  const index =
+    target && where !== "inside"
+      ? rest.indexOf(target) + Number(where === "after")
+      : rest.length;
+  item.parent = parent;
+  if (target && where === "inside") target.closed = false;
+  rest.splice(index, 0, item);
+  s.folders = rest;
+  save();
+}
+export function bindReorder(
+  el: HTMLElement,
+  f: Folder | undefined,
+  s: State,
+  save: () => void,
+) {
+  const handle = el.querySelector<HTMLElement>(".pd-open");
+  if (handle && f) {
+    handle.draggable = true;
+    handle.title =
+      f.name +
+      tr("（ドラッグで並べ替え、Shiftを押しながらドロップで中に移動）");
+    handle.ondragstart = (e) => {
+      source = f.id;
+      e.stopPropagation();
+      if (e.dataTransfer) {
+        e.dataTransfer.effectAllowed = "move";
+        e.dataTransfer.setData("text/plain", f.name);
+      }
+      document.body.dataset.pdMovingFolder = source;
+    };
+    handle.ondragend = finish;
+    handle.onkeydown = (e) => {
+      if (!e.altKey || !["ArrowUp", "ArrowDown"].includes(e.key)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const siblings = s.folders.filter((t) => t.parent === f.parent);
+      const down = e.key === "ArrowDown",
+        dest = siblings[siblings.indexOf(f) + (down ? 1 : -1)];
+      if (dest) move(s, f.id, dest, down ? "after" : "before", save);
+    };
+  }
+  function spot(e: DragEvent) {
+    if (!f) return "root";
+    if (e.shiftKey) return "inside";
+    const box = el.getBoundingClientRect();
+    const ratio = (e.clientY - box.top) / box.height;
+    if (ratio < 0.4) return "before";
+    if (ratio > 0.6) return "after";
+    const previous = Array.from(
+      document.querySelectorAll<HTMLElement>("pd-folder"),
+    ).find((n) => n.dataset.pdId === source);
+    return previous && previous.getBoundingClientRect().top < box.top
+      ? "after"
+      : "before";
+  }
+  // All handlers are replaced when ChatGPT updates the sidebar.
+  el.ondragenter = (e) => {
+    if (source && source !== f?.id) e.preventDefault();
+  };
+  el.ondragover = (e) => {
+    if (!source) return;
+    if (source === f?.id) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
+    const side = spot(e);
+    if (el.dataset.pdDrop !== side) {
+      markNone();
+      el.dataset.pdDrop = side;
+    }
+  };
+  el.ondragleave = (e) => {
+    if (!source) return;
+    if (!(e.relatedTarget instanceof Node && el.contains(e.relatedTarget)))
+      delete el.dataset.pdDrop;
+  };
+  el.ondrop = (e) => {
+    if (!source) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const id = source,
+      where = el.dataset.pdDrop || spot(e);
+    finish();
+    move(s, id, f, where, save);
+  };
+}
