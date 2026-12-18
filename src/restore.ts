@@ -3,16 +3,15 @@ import { local, request } from "./local";
 import {
   derive,
   salt,
-  unseal,
   keyStore,
   openSync,
   oldKeys,
   envelope,
 } from "./vault";
 import { Snapshot, renew } from "./history";
-import { load, check, migrate, State } from "./data";
+import { load, check, State } from "./data";
 function setupOpen() {
-  const pick = document.querySelector<HTMLInputElement>("input[type=file]")!;
+  const historyMenu = document.querySelector<HTMLSelectElement>("#history")!;
   const message = document.getElementById("msg")!;
   const preview = document.getElementById("preview")!;
   const apply = document.querySelector<HTMLButtonElement>("#apply")!;
@@ -40,45 +39,20 @@ function setupOpen() {
   function reset() {
     pending = undefined;
     preview.hidden = true;
-    pick.value = "";
+    historyMenu.value = "";
     message.textContent = "";
   }
   document.getElementById("cancel")!.onclick = reset;
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !pick.disabled) reset();
+    if (e.key === "Escape" && !apply.disabled) reset();
   });
   load()
     .then((s) => show("now", s))
     .catch(() => (message.textContent = tr("現在の設定を読み込めません。")));
-  pick.onchange = async () => {
-    const f = pick.files?.[0];
-    reset();
-    if (!f) return;
-    pick.disabled = true;
-    try {
-      if (f.size > 16000000) throw Error();
-      const rawFile = JSON.parse(await f.text());
-      const pw = field("unlock").value;
-      field("unlock").value = "";
-      const raw =
-        rawFile?.format !== undefined
-          ? await unseal(rawFile, await derive(pw, rawFile.salt), "backup")
-          : rawFile;
-      pending = Array.isArray(raw) ? migrate(raw) : check(raw);
-      show("summary", pending);
-      preview.hidden = false;
-    } catch {
-      message.textContent = tr(
-        "ファイルを読み込めませんでした。パスフレーズまたはファイルを確認してください。設定は変更していません。",
-      );
-    } finally {
-      pick.disabled = false;
-    }
-  };
   apply.onclick = async () => {
     if (!pending || apply.disabled) return;
     const native3 = pending;
-    apply.disabled = pick.disabled = true;
+    apply.disabled = historyMenu.disabled = true;
     preview.hidden = true;
     try {
       const prev = await load();
@@ -92,14 +66,13 @@ function setupOpen() {
       );
     } catch {
       message.textContent = tr(
-        "復元に失敗しました。元のJSONを保管してください。",
+        "復元に失敗しました。保存状態を確認してから再試行してください。",
       );
     } finally {
-      apply.disabled = pick.disabled = false;
+      apply.disabled = historyMenu.disabled = false;
     }
   };
 
-  const historyMenu = document.querySelector<HTMLSelectElement>("#history")!;
   local.get("history").then(({ history = [] }) => {
     const records = history as Snapshot[];
     for (const [i, r] of records.entries())
@@ -113,15 +86,20 @@ function setupOpen() {
         ),
       );
     historyMenu.onchange = () => {
+      if (apply.disabled) return;
+      const selected = historyMenu.value;
       reset();
-      if (historyMenu.value === "") return;
-      pending = check(
-        structuredClone(records[Number(historyMenu.value)].value),
-      );
-      historyMenu.value = "";
-      show("summary", pending);
-      preview.hidden = false;
+      if (selected === "") return;
+      try {
+        pending = check(structuredClone(records[Number(selected)].value));
+        show("summary", pending);
+        preview.hidden = false;
+      } catch {
+        message.textContent = tr("自動保存履歴を読み込めませんでした。");
+      }
     };
+  }).catch(() => {
+    message.textContent = tr("自動保存履歴を読み込めませんでした。");
   });
   function field(id: string) {
     return document.getElementById(id) as HTMLInputElement;

@@ -36,9 +36,10 @@ with sync_playwright() as w:
  errors=[]
  p.on('dialog',lambda d:(errors.append(d.message),d.dismiss()))
  p.on('pageerror',lambda e:errors.append(str(e)))
- def pick(data):
+ def pick_history(index=0):
   if not p.locator("#backup").evaluate("e=>e.open"):p.locator("#backup > summary").click()
-  p.locator("input[type=file]").set_input_files({"name":"project-dock.json","mimeType":"application/json","buffer":json.dumps(data).encode()})
+  p.locator(f'#history option[value="{index}"]').wait_for(state="attached")
+  p.select_option('#history',str(index))
  def saved():return p.evaluate("op('get',['native3','history','pdPrefs','visit:p:a','previousImport']).then(r=>r.value)")
  phrase='試験用鍵'
  def unlock():
@@ -50,7 +51,7 @@ with sync_playwright() as w:
  assert p.is_visible('#enable') and p.is_visible('#join')
  assert not p.locator('#backup').evaluate('e=>e.open')
  assert not p.locator('#localMode').evaluate('e=>e.open')
- assert p.locator('#export,#convert,#backupPw,#backupRepeat').count()==0
+ assert p.locator('#export,#convert,#backupPw,#backupRepeat,#unlock,input[type=file]').count()==0
  assert p.locator('#protect').evaluate("e=>!!(e.compareDocumentPosition(document.querySelector('#backup')) & Node.DOCUMENT_POSITION_FOLLOWING)")
  assert p.evaluate("()=>{install({reason:'install'});install({reason:'update'});return opened}")==['https://extension.test/guide.html']
  assert p.evaluate('box().then(x=>x.device.extractable===false)')
@@ -82,17 +83,23 @@ with sync_playwright() as w:
  assert not p.evaluate("new Promise(resolve=>handler({localVault:'get',arg:'history'},{id:'test',url:'https://chatgpt.com/'},r=>resolve(r.ok)))")
  print('PASS migration, encrypted disk, metadata only, history permission')
  sample=dict(folders=[dict(id='f-one',name='研究',emoji='🔬',closed=False,parent='')],locations={'p:g-p-test2':'f-one'},parents={},folded=[],order=[],stars=[],pins={},links={})
- pick(sample)
+ assert p.evaluate("s=>op('set',{native3:s}).then(r=>r.ok)",sample)
+ assert p.evaluate("s=>op('set',{native3:s}).then(r=>r.ok)",initial['native3'])
+ p.reload();unlock()
+ checkpoint=saved()
+ pick_history()
+ p.locator('#summary').get_by_text('🔬 研究').wait_for()
  p.locator('#cancel').click()
- assert saved()==initial
- pick(sample)
+ assert saved()==checkpoint
+ pick_history()
  p.locator('#apply').wait_for()
  p.keyboard.press("Escape")
- assert saved()==initial and not p.locator('#apply').is_visible()
- pick(sample)
+ assert saved()==checkpoint and not p.locator('#apply').is_visible()
+ pick_history()
  p.locator('#apply').click()
  p.get_by_text('復元しました。',exact=False).wait_for()
  assert all(saved()['native3'][k]==v for k,v in sample.items())
+ assert saved()['previousImport']==checkpoint['native3']
  p.reload()
  assert not p.evaluate("op('set',{pdPrefs:{}}).then(r=>r.ok)")
  p.fill('#phrase','wrong password long enough')
@@ -101,39 +108,17 @@ with sync_playwright() as w:
  assert not p.is_visible('#ready')
  unlock()
  p.locator('#now').get_by_text('🔬 研究').wait_for()
- pick({"folders":"broken"})
- p.get_by_text('ファイルを読み込めませんでした。',exact=False).wait_for()
+ assert not p.locator('input[type=file],#unlock').count()
  assert all(saved()['native3'][k]==v for k,v in sample.items()) and not errors,errors
- print('PASS preview, cancel, Escape, restore, reload, invalid JSON, no modal')
+ print('PASS encrypted history preview, cancel, Escape, restore, reload, no file import or modal')
  pw='abcd'
  def enter():
   p.fill('#pw',pw);p.fill('#repeat',pw)
- # Create a synthetic legacy v1.4.1 file with the documented wire format.
- encrypted=p.evaluate("""async ({pw,value})=>{
- const utf=new TextEncoder();
- const salt=crypto.getRandomValues(new Uint8Array(16));
- const iv=crypto.getRandomValues(new Uint8Array(12));
- const material=await crypto.subtle.importKey("raw",utf.encode(pw),"PBKDF2",false,["deriveKey"]);
- const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:600000,hash:"SHA-256"},material,{name:"AES-GCM",length:256},false,["encrypt"]);
- const format="ProjectDock-AES256-GCM-v1";
- const data=await crypto.subtle.encrypt({name:"AES-GCM",iv,additionalData:utf.encode(format+"backup")},key,utf.encode(JSON.stringify(value)));
- const b64=v=>btoa(String.fromCharCode(...new Uint8Array(v)));
- return {format,salt:b64(salt),iv:b64(iv),data:b64(data)};
- }""",{'pw':pw,'value':sample})
- assert '研究' not in json.dumps(encrypted,ensure_ascii=False)
- previous=saved()
- for attempt,value in [('bad',encrypted),(pw,dict(encrypted,data="AA"+encrypted['data'][2:]))]:
-  p.fill('#unlock',attempt);pick(value)
-  p.get_by_text('ファイルを読み込めませんでした。',exact=False).wait_for()
-  assert saved()==previous and not p.is_visible('#apply')
- p.fill('#unlock',pw);pick(encrypted)
- p.locator('#summary').get_by_text('🔬 研究').wait_for()
- p.click('#cancel')
  enter();p.click('#join');p.get_by_text('まだ同期データ',exact=False).wait_for()
  enter();p.click('#enable');p.get_by_text('暗号化同期を有効にしました',exact=False).wait_for()
  p.click('#stop');p.get_by_text('このPCの同期鍵を削除しました',exact=False).wait_for()
  assert not errors,errors
- print("PASS no settings export, legacy encrypted import, wrong password, tampering, import preview, key store")
+ print("PASS no settings JSON import/export, sync setup and stop")
  for i in range(32):
   assert p.evaluate("async i=>{let state=(await op('get','native3')).value.native3;state.stars=['p:'+i];return (await op('set',{native3:state})).ok}",i)
  current=saved()

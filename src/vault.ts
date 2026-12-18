@@ -38,7 +38,7 @@ export async function derive(
 export async function seal(
   value: unknown,
   k: Key,
-  scope: "backup" | "sync" | "local",
+  scope: "sync" | "local",
 ) {
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const bytes = await crypto.subtle.encrypt(
@@ -56,7 +56,7 @@ export async function seal(
 export async function unseal(
   box: Awaited<ReturnType<typeof seal>>,
   k: Key,
-  scope: "backup" | "sync" | "local",
+  scope: "sync" | "local",
 ) {
   if (
     box.format !== magic ||

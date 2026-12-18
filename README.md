@@ -39,7 +39,7 @@ Expand the project in ChatGPT and load more items. Project Dock can only recogni
 
 ## Installation and backups
 
-Use desktop Chrome with a ChatGPT account that supports Projects. The [manual installation guide](INSTALL.md) covers the GitHub source edition. Starting with v1.4.2, settings JSON export is removed. Use Chrome sync with the same extension ID for other computers; use **Backup & restore** for up to 30 local recovery snapshots or to import an older JSON backup. Do not uninstall the old edition before verifying recovery: different extension IDs cannot share Chrome sync. Previously exported files are not bound to a Google account; do not share them.
+Use desktop Chrome with a ChatGPT account that supports Projects. The [manual installation guide](INSTALL.md) covers the GitHub source edition. Starting with v1.4.2, settings JSON import and export are removed. Use Chrome sync with the same extension ID for other computers; use **Backup & restore** for up to 30 local recovery snapshots. Do not uninstall the old edition before verifying recovery: different extension IDs cannot share Chrome sync.
 
 ## Privacy
 

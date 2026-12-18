@@ -48,12 +48,8 @@ input,button,select{box-sizing:border-box;max-width:100%}main{overflow-wrap:anyw
 <label><input id="consent" type="checkbox">旧版用の同期データを削除する</label>
 <button id="cleanup">旧版用データのみ削除</button></details></section>
 <section><details id="backup"><summary>バックアップ・復元（任意）</summary>
-<p>PC間の同期にJSONファイルは不要です。</p>
-<p>設定のJSONダウンロードは廃止しました。復元にはこのPCの暗号化された履歴を使用できます。以前に保存したJSONは移行・復旧用にのみ読み込めます。</p>
-<p class="notice">旧版のJSONはGoogleアカウントに紐付きません。暗号化版でもパスフレーズを知る第三者は復号できます。平文版も含め、ファイルを共有しないでください。</p>
-<h2 style="margin-top:24px">バックアップを確認</h2>
-<label>このPCの自動保存履歴（最大30件）<br><select id="history" style="font:inherit;padding:8px;max-width:100%"><option value="">復元する日時を選択</option></select></label><p>または、保存したproject-dock.jsonを選択してください。選択しただけでは設定は変わりません。</p>
-<label>復号用パスフレーズ（旧版のJSONは空欄）<input type="password" id="unlock" autocomplete="off"></label><input type="file" aria-label="バックアップ" accept=".json">
+<p>このPCに暗号化して保存された履歴から設定を復元できます。</p>
+<label>このPCの自動保存履歴（最大30件）<br><select id="history" style="font:inherit;padding:8px;max-width:100%"><option value="">復元する日時を選択</option></select></label>
 <div id="preview" hidden>
 <div id="summary"></div>
 <p>復元すると現在の設定を置き換えます。手動順・スター・フォルダーの復元は最新の編集としてChrome同期中の他のPCにも反映されます。</p>
