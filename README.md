@@ -1,30 +1,48 @@
 # Project Dock for ChatGPT
 
-Organize projects directly in the ChatGPT sidebar on desktop Chrome. Create nested folders, move projects by dragging, star favorites, reorder each group and pin chats within their own project. Search loaded projects with Alt + Shift + K.
+English · [日本語](README.ja.md) · [简体中文](README.zh-CN.md) · [繁體中文（台灣）](README.zh-TW.md) · [한국어](README.ko.md)
 
-Independent extension. Not affiliated with or endorsed by OpenAI. A ChatGPT account with access to Projects is needed for sidebar features. No separate account or developer server is required.
+[Manual installation](INSTALL.md#english)
 
-[Privacy policy](PRIVACY.md) · [日本語ガイド](GUIDE-ja.md) · [Support](https://github.com/akikuno/Project-Dock-for-ChatGPT/issues)
+Organize [ChatGPT](https://chatgpt.com/) projects into folders, keep favorites at the top and pin a conversation inside its project, all in the sidebar you already use.
 
-## Start here
+## Organize your first project
 
-1. Reload ChatGPT after installation and expand Projects. Only items loaded by ChatGPT can be recognized.
-2. Choose New folder and drag a project onto the highlighted folder. Starred projects stay first. Click the round project pin for a chat.
-3. The toolbar popup opens the guide, language settings and backup controls. English, Japanese, Simplified Chinese, Traditional Chinese (Taiwan) and Korean are available.
-4. Sync is optional. Use the same extension ID and Chrome account on all computers. Start sync once and connect other installations to that existing sync.
+Reload ChatGPT in desktop Chrome and expand **Projects**. Click **New folder**, enter a name and click **Create**. Drag a project onto the folder and release when the row turns blue.
 
-## Important before switching editions
+For example, put **Brand refresh** and **Field notes** in a **Design studio** folder. Star **Brand refresh**, then pin **Launch notes** inside it. The project appears first when you open the folder, and the conversation appears first when you expand the project.
 
-The store and unpacked editions can use different IDs. Export and test an encrypted settings backup before switching, keep the original profile and disable the previous extension before enabling the other. Restore into the new edition on one computer first. File backups do not include all history or device preferences. Existing sync cannot be assumed to cross extension IDs. Keep your passphrase separately and use startup lock on shared computers.
+| I want to… | How |
+| --- | --- |
+| Move a project without dragging | Click the folder icon next to ☆ and choose a destination. |
+| Keep a project at the top | Click ☆. Click it again to remove the star. |
+| Reorder projects | Drag a name up or down within the starred or unstarred group. |
+| Pin a conversation in just one project | Expand the project, hover over the conversation and click the round pin. |
+| Find a project | Press **Alt + Shift + K** and search by name, alias or folder. |
 
-## Build from source
+Folders and pins belong to Project Dock. Organizing a project here leaves the original ChatGPT project and its conversations in place.
 
-Use Node.js 24 and npm. Run `npm ci` and `npm run build` in the repository root. Load the generated `extension` directory as an unpacked extension in Chrome developer mode. Run `python3 package_store.py` to bundle the built files without the unpacked development key. The generated ZIP is not a published listing.
+## Use another computer
 
-Run `node test-sync.cjs` and the Python tests described in [the testing notes](GUIDE-ja.md). Browser fixtures use sample data and mocked APIs. They do not establish compatibility with every live ChatGPT rollout or real multi-device sync.
+Install the same edition on both computers. Sign in to Chrome with the same Google account and turn on extension sync. Open the Project Dock toolbar icon and choose **Sync & JSON**.
 
-## Support
+1. On the first computer, enter a new sync passphrase twice and click **Start sync on this PC**.
+2. On the other computer, enter the same passphrase twice and click **Connect to existing sync**. If data has not arrived, wait and retry. Start sync only once.
 
-Report your browser and extension versions, interface language, steps and expected behavior. Use fictional examples and redact private data. Never upload backups, chat URLs or passphrases. ChatGPT interface changes can affect sidebar detection.
+Folders, assignments, stars and order sync together. To include pins, enable **Sync project pins** on each computer.
 
-Emoji data from unicode-emoji-json is used under the [MIT license](extension/EMOJI-LICENSE.txt). No additional license is granted for the project code here.
+## Missing a project or a pin?
+
+Expand the project in ChatGPT and load more items. Project Dock can only recognize entries ChatGPT has loaded. If the toolbar icon says **LOCK**, unlock it first. Reload any tab that was open during installation.
+
+## Installation and backups
+
+You need desktop Chrome and a ChatGPT account with Projects. The [manual installation guide](INSTALL.md) covers the source version on GitHub. Before switching editions, save and verify an encrypted backup in **Sync & JSON**. Keep the old installation until you have checked the restored settings. Backups do not include the full local history.
+
+## Privacy
+
+Settings are encrypted on this computer by default. Auto-unlock stores the key in the same Chrome profile. On shared computers you can turn on startup lock. Optional sync sends encrypted organization data through Chrome. Project Dock sends no project data to the developer.
+
+[Privacy policy](PRIVACY.md) · [Report a problem](https://github.com/akikuno/Project-Dock-for-ChatGPT/issues) · [Emoji credits](extension/EMOJI-LICENSE.txt)
+
+Project Dock is an independent extension and is not affiliated with OpenAI.
