@@ -1,3 +1,4 @@
+import { resolveIdentities } from "./identity";
 import { extraOwners } from "./tools";
 import { tr, initLanguage } from "./i18n";
 import { local, request } from "./local";
@@ -553,7 +554,11 @@ function render() {
     diag.renders++;
     resetView();
     resetFolders();
+    const previousRows = rows;
     rows = findRows();
+    const migrated = convertLegacy(rows, state);
+    const identified = resolveIdentities(rows, state, previousRows);
+    if (migrated || identified) save(false);
     if (state.pendingPins?.length) {
       const original = state,
         copy = structuredClone(state);
@@ -569,7 +574,6 @@ function render() {
         }
       });
     }
-    if (convertLegacy(rows, state)) save();
     const live = new Set(rows.map((r) => r.el));
     for (const el of all(document, "[data-pd-row]"))
       if (!live.has(el)) {

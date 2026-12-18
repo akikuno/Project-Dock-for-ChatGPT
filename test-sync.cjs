@@ -228,6 +228,20 @@ const state = {
   await right();
   await left();
   assert.deepEqual(x.native3.pins, {});
+  // Canonical project IDs learned on one device survive on another.
+  x.native3.projectIds = {"n:Private journal": "p:g-p-journal"};
+  await left();
+  await right();
+  assert.deepEqual(y.native3.projectIds, x.native3.projectIds);
+  assert(!JSON.stringify(cloud).includes("Private journal"));
+  assert(!JSON.stringify(cloud).includes("g-p-journal"));
+  // Two contradictory observations must disable the title-only association.
+  y.native3.projectIds["n:Private journal"] = "p:g-p-other";
+  await right();
+  await left();
+  assert.equal(x.native3.projectIds["n:Private journal"], null);
+  assert.equal(y.native3.projectIds["n:Private journal"], null);
+  console.log("PASS encrypted identity sync and ambiguous-name conflict");
   console.log("PASS opt-in pin sync, removal");
   console.log(
     "PASS legacy, newest edit wins, independent stars, clear, 600 projects, partial delivery, restart",

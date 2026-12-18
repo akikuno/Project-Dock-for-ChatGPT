@@ -12,6 +12,8 @@ function entries(s: State) {
   });
   for (const [key, id] of Object.entries(s.locations))
     result["loc:" + key] = id;
+  for (const [name, id] of Object.entries(s.projectIds || {}))
+    result["identity:" + name] = { id };
   return result;
 }
 const stable = (v: unknown) =>
@@ -50,24 +52,33 @@ async function reconcile() {
     ...Object.keys(base),
     ...Object.keys(here),
   ])) {
-    if (!k.startsWith("fd:") && !k.startsWith("loc:")) continue;
+    const identity = k.startsWith("identity:");
+    if (!k.startsWith("fd:") && !k.startsWith("loc:") && !identity) continue;
     const changed = !same(here[k], base[k]);
-    const value = changed
+    let value = changed
       ? (here[k] ?? null)
       : remote[k] === undefined
         ? here[k]
         : remote[k];
+    // A conflicting name-to-ID association is unsafe; never pick one by recency.
+    if (identity && here[k] && remote[k] && !same(here[k], remote[k]))
+      value = { id: null };
     if (value != null) merged[k] = value;
     if (value !== undefined && !same(value, remote[k])) patch[k] = value;
   }
   const list: { folder: Folder; index: number }[] = [];
   const locations: Record<string, string> = {};
+  const projectIds: Record<string, string | null> = {};
   for (const [k, v] of Object.entries(merged)) {
     if (k.startsWith("fd:")) {
       const item = v as { folder: Folder; index: number };
       if (item.folder.id !== k.slice(3) || !Number.isInteger(item.index))
         throw Error("Invalid folder");
       list.push(item);
+    } else if (k.startsWith("identity:")) {
+      const id = (v as { id: string | null })?.id;
+      if (id !== null && typeof id !== "string") throw Error("Invalid identity");
+      projectIds[k.slice("identity:".length)] = id;
     } else locations[k.slice(4)] = v as string;
   }
   list.sort(
@@ -75,7 +86,9 @@ async function reconcile() {
   );
   const folders = list.map((item) => item.folder);
   // Wait for the remaining keys if Chrome delivers a tree in several events.
-  const next = check({ ...current, folders, locations });
+  const next = check({ ...current, folders, locations,
+    ...(current.projectIds || Object.keys(projectIds).length ? { projectIds } : {}),
+  });
   const orderPatch: Entries = {};
   const ordered = { ...next };
   let orderOK = true;
