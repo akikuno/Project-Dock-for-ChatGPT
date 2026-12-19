@@ -91,8 +91,9 @@ with sync_playwright() as w:
   assert emoji.get_attribute('placeholder')==translated('絵文字を貼り付け',lang)
   assert emoji.get_attribute('aria-label')==translated('絵文字を入力',lang)
   assert d.locator('.pd-icon-line button').last.inner_text()==translated('標準に戻す',lang)
-  color=d.locator('select').last
-  assert color.locator('option').all_text_contents()==[translated(k,lang) for k in ['標準の色','ブルー','グリーン','オレンジ','パープル','ピンク','レッド','任意の色']]
+  color=d.locator('.pd-palette').first
+  assert color.locator('button').evaluate_all("els=>els.map(e=>e.getAttribute('aria-label'))")==[translated(k,lang) for k in ['標準の色','レッド','オレンジ','イエロー','グリーン','ブルー','パープル','ピンク','任意の色']]
+  assert color.locator('[data-pd-color="default"]').get_attribute('aria-pressed')=='true'
   assert d.locator('button[type=submit]').inner_text()==translated('作成',lang)
   d.locator('button[type=submit]').click()
   assert d.locator('[role=alert]').inner_text()==translated('フォルダー名を入力してください',lang)
@@ -110,10 +111,15 @@ with sync_playwright() as w:
   d=p.locator('dialog[data-pd-tree]')
   group=d.locator('.pd-appearance-fields')
   assert group.locator('legend').inner_text()==translated('プロジェクトのアイコンと色',lang)
-  select=group.locator('.pd-colors select')
-  assert select.get_attribute('aria-label')==translated('プロジェクトの色',lang)
-  assert select.locator('option').last.inner_text()==translated('任意の色',lang)
-  select.select_option('custom')
+  palette=group.locator('.pd-palette')
+  assert palette.get_attribute('aria-label')==translated('プロジェクトの色',lang)
+  assert palette.locator('button').count()==9
+  assert palette.locator('[data-pd-color="custom"]').get_attribute('aria-label')==translated('任意の色',lang)
+  yellow=palette.locator('[data-pd-color="#ebc13b"]')
+  assert yellow.get_attribute('aria-label')==translated('イエロー',lang)
+  yellow.click()
+  assert yellow.get_attribute('aria-pressed')=='true'
+  palette.locator('[data-pd-color="custom"]').click()
   assert group.locator('input[type=color]').get_attribute('aria-label')==translated('色を選択',lang)
   d.get_by_role('button',name=translated('キャンセル',lang),exact=True).click()
   print('PASS',lang,'folder/project editor, emoji, colors, validation')

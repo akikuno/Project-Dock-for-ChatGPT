@@ -159,6 +159,13 @@ with sync_playwright() as w:
  enter();p.click('#enable');p.get_by_text('暗号化同期を有効にしました',exact=False).wait_for()
  p.click('#stop');p.get_by_text('このPCの同期鍵を削除しました',exact=False).wait_for()
  assert not errors,errors
+ # Explicit re-create after user clears synced storage: do not keep stale encryptedReady.
+ sync_preserve=saved()['native3']
+ p.evaluate("localStorage.cloud='{}'")
+ enter();p.click('#enable');p.get_by_text('暗号化同期を有効にしました',exact=False).wait_for()
+ assert saved()['native3']==sync_preserve
+ p.click('#stop');p.get_by_text('このPCの同期鍵を削除しました',exact=False).wait_for()
+ print("PASS sync re-create after explicitly stopping and clearing cloud; settings preserved")
  print("PASS no settings JSON import/export, sync setup and stop")
  for i in range(32):
   assert p.evaluate("async i=>{let state=(await op('get','native3')).value.native3;state.stars=['p:'+i];return (await op('set',{native3:state})).ok}",i)

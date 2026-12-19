@@ -231,9 +231,20 @@ function editor(
     form.append(remove);
   }
   form.append(actions);
+  // requestSubmit() produces a trusted SubmitEvent even when invoked by the host.
+  // Require a real input gesture on this form, not merely a trusted form event.
+  let submitGesture = false;
+  const permit = (e: Event) => {
+    if (!e.isTrusted || (e instanceof KeyboardEvent && (e.key !== "Enter" || e.isComposing))) return;
+    submitGesture = true;
+    setTimeout(() => { submitGesture = false; }, 0);
+  };
+  ok.addEventListener("click", permit, true);
+  form.addEventListener("keydown", permit, true);
   form.onsubmit = (e) => {
     e.preventDefault();
-    if (!e.isTrusted) return;
+    if (!e.isTrusted || !submitGesture) return;
+    submitGesture = false;
     if (opts.stillCurrent && !opts.stillCurrent()) {
       error.textContent = row ? tr("プロジェクトが更新されました。開き直してください。") : tr("設定が更新されました。開き直してください。");
       return;

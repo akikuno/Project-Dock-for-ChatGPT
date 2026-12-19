@@ -530,7 +530,7 @@ with sync_playwright() as w,tempfile.TemporaryDirectory() as d:
   page.locator('.pd-finder [data-current]').click()
   page.locator('#p3').wait_for()
   edit('test')
-  page.locator('dialog [aria-label="フォルダーの色"]').select_option('#398be9')
+  page.locator('dialog [aria-label="フォルダーの色"]').locator('[data-pd-color="#398be9"]').click()
   submit()
   assert '3px' in folder('test').get_attribute('style')
   page.locator('.pd-tools button').first.click()

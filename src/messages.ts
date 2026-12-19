@@ -39,6 +39,7 @@ const messages:Record<string,string[]>={
 "絵文字を設定した場合、色はアイコンの背景に反映されます。":["When using an emoji, the color is applied to its background.", "使用表情符号时，颜色应用于图标背景。", "使用表情符號時，顏色套用至圖示背景。", "이모지를 사용하면 색상이 아이콘 배경에 적용됩니다."],
 "フォルダーの色":["Folder color", "文件夹颜色", "資料夾顏色", "폴더 색상"],
 "標準の色":["Default", "默认", "預設", "기본"],
+"イエロー":["Yellow","黄色","黃色","노랑"],
 "ブルー":["Blue", "蓝色", "藍色", "파랑"],
 "グリーン":["Green", "绿色", "綠色", "초록"],
 "オレンジ":["Orange", "橙色", "橘色", "주황"],
@@ -254,5 +255,6 @@ const messages:Record<string,string[]>={
   "旧版の設定を引き継ぐ": ["Recover legacy settings", "恢复旧版设置", "復原舊版設定", "이전 버전 설정 복구"],
   "同名の旧プロジェクトがこのプロジェクトと同じものであることを確認しましたか？旧版の設定を引き継ぎます。": ["Confirm that the old project with the same name is this very project before recovering its settings.", "请确认旧版同名项目确实是当前项目，然后恢复设置。", "請確認舊版同名專案確實是目前專案，再復原設定。", "같은 이름의 이전 프로젝트가 현재 프로젝트와 동일한지 확인한 후 설정을 복구합니다."],
 "プロジェクトの整理ボタンが見つからない場合は、そのプロジェクトを一度開いてください。設定はChromeプロフィール単位です。異なるChatGPTアカウントには別のChromeプロフィールを使用してください。": ["If organization controls are missing, open the project once. Settings belong to your Chrome profile. Use separate Chrome profiles for different ChatGPT accounts.", "如果未显示整理按钮，请先打开该项目。设置按 Chrome 个人资料保存。不同 ChatGPT 账号请使用不同的 Chrome 个人资料。", "如果未顯示整理按鈕，請先開啟該專案。設定依 Chrome 個人資料儲存。不同 ChatGPT 帳號請使用不同的 Chrome 個人資料。", "정리 버튼이 보이지 않으면 해당 프로젝트를 한 번 여세요. 설정은 Chrome 프로필 단위입니다. 다른 ChatGPT 계정에는 별도의 Chrome 프로필을 사용하세요."],
+"プロジェクトIDを確認できませんでした。開いてから再度移動してください。":["Could not verify the project ID. Open the project and try moving it again.","无法确认项目 ID。请打开项目后再尝试移动。","無法確認專案 ID。請開啟專案後再嘗試移動。","프로젝트 ID를 확인할 수 없습니다. 프로젝트를 열고 다시 이동하세요."],
 };
 export default messages;

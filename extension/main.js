@@ -131,6 +131,7 @@
     "\u7D75\u6587\u5B57\u3092\u8A2D\u5B9A\u3057\u305F\u5834\u5408\u3001\u8272\u306F\u30A2\u30A4\u30B3\u30F3\u306E\u80CC\u666F\u306B\u53CD\u6620\u3055\u308C\u307E\u3059\u3002": ["When using an emoji, the color is applied to its background.", "\u4F7F\u7528\u8868\u60C5\u7B26\u53F7\u65F6\uFF0C\u989C\u8272\u5E94\u7528\u4E8E\u56FE\u6807\u80CC\u666F\u3002", "\u4F7F\u7528\u8868\u60C5\u7B26\u865F\u6642\uFF0C\u984F\u8272\u5957\u7528\u81F3\u5716\u793A\u80CC\u666F\u3002", "\uC774\uBAA8\uC9C0\uB97C \uC0AC\uC6A9\uD558\uBA74 \uC0C9\uC0C1\uC774 \uC544\uC774\uCF58 \uBC30\uACBD\uC5D0 \uC801\uC6A9\uB429\uB2C8\uB2E4."],
     "\u30D5\u30A9\u30EB\u30C0\u30FC\u306E\u8272": ["Folder color", "\u6587\u4EF6\u5939\u989C\u8272", "\u8CC7\u6599\u593E\u984F\u8272", "\uD3F4\uB354 \uC0C9\uC0C1"],
     "\u6A19\u6E96\u306E\u8272": ["Default", "\u9ED8\u8BA4", "\u9810\u8A2D", "\uAE30\uBCF8"],
+    "\u30A4\u30A8\u30ED\u30FC": ["Yellow", "\u9EC4\u8272", "\u9EC3\u8272", "\uB178\uB791"],
     "\u30D6\u30EB\u30FC": ["Blue", "\u84DD\u8272", "\u85CD\u8272", "\uD30C\uB791"],
     "\u30B0\u30EA\u30FC\u30F3": ["Green", "\u7EFF\u8272", "\u7DA0\u8272", "\uCD08\uB85D"],
     "\u30AA\u30EC\u30F3\u30B8": ["Orange", "\u6A59\u8272", "\u6A58\u8272", "\uC8FC\uD669"],
@@ -345,7 +346,8 @@
     "\u8A2D\u5B9A\u304C\u66F4\u65B0\u3055\u308C\u307E\u3057\u305F\u3002\u958B\u304D\u76F4\u3057\u3066\u304F\u3060\u3055\u3044\u3002": ["Settings changed. Reopen this dialog.", "\u8BBE\u7F6E\u5DF2\u66F4\u65B0\uFF0C\u8BF7\u91CD\u65B0\u6253\u5F00\u5BF9\u8BDD\u6846\u3002", "\u8A2D\u5B9A\u5DF2\u66F4\u65B0\uFF0C\u8ACB\u91CD\u65B0\u958B\u555F\u5C0D\u8A71\u6846\u3002", "\uC124\uC815\uC774 \uBCC0\uACBD\uB418\uC5C8\uC2B5\uB2C8\uB2E4. \uB300\uD654 \uC0C1\uC790\uB97C \uB2E4\uC2DC \uC5EC\uC138\uC694."],
     "\u65E7\u7248\u306E\u8A2D\u5B9A\u3092\u5F15\u304D\u7D99\u3050": ["Recover legacy settings", "\u6062\u590D\u65E7\u7248\u8BBE\u7F6E", "\u5FA9\u539F\u820A\u7248\u8A2D\u5B9A", "\uC774\uC804 \uBC84\uC804 \uC124\uC815 \uBCF5\uAD6C"],
     "\u540C\u540D\u306E\u65E7\u30D7\u30ED\u30B8\u30A7\u30AF\u30C8\u304C\u3053\u306E\u30D7\u30ED\u30B8\u30A7\u30AF\u30C8\u3068\u540C\u3058\u3082\u306E\u3067\u3042\u308B\u3053\u3068\u3092\u78BA\u8A8D\u3057\u307E\u3057\u305F\u304B\uFF1F\u65E7\u7248\u306E\u8A2D\u5B9A\u3092\u5F15\u304D\u7D99\u304E\u307E\u3059\u3002": ["Confirm that the old project with the same name is this very project before recovering its settings.", "\u8BF7\u786E\u8BA4\u65E7\u7248\u540C\u540D\u9879\u76EE\u786E\u5B9E\u662F\u5F53\u524D\u9879\u76EE\uFF0C\u7136\u540E\u6062\u590D\u8BBE\u7F6E\u3002", "\u8ACB\u78BA\u8A8D\u820A\u7248\u540C\u540D\u5C08\u6848\u78BA\u5BE6\u662F\u76EE\u524D\u5C08\u6848\uFF0C\u518D\u5FA9\u539F\u8A2D\u5B9A\u3002", "\uAC19\uC740 \uC774\uB984\uC758 \uC774\uC804 \uD504\uB85C\uC81D\uD2B8\uAC00 \uD604\uC7AC \uD504\uB85C\uC81D\uD2B8\uC640 \uB3D9\uC77C\uD55C\uC9C0 \uD655\uC778\uD55C \uD6C4 \uC124\uC815\uC744 \uBCF5\uAD6C\uD569\uB2C8\uB2E4."],
-    "\u30D7\u30ED\u30B8\u30A7\u30AF\u30C8\u306E\u6574\u7406\u30DC\u30BF\u30F3\u304C\u898B\u3064\u304B\u3089\u306A\u3044\u5834\u5408\u306F\u3001\u305D\u306E\u30D7\u30ED\u30B8\u30A7\u30AF\u30C8\u3092\u4E00\u5EA6\u958B\u3044\u3066\u304F\u3060\u3055\u3044\u3002\u8A2D\u5B9A\u306FChrome\u30D7\u30ED\u30D5\u30A3\u30FC\u30EB\u5358\u4F4D\u3067\u3059\u3002\u7570\u306A\u308BChatGPT\u30A2\u30AB\u30A6\u30F3\u30C8\u306B\u306F\u5225\u306EChrome\u30D7\u30ED\u30D5\u30A3\u30FC\u30EB\u3092\u4F7F\u7528\u3057\u3066\u304F\u3060\u3055\u3044\u3002": ["If organization controls are missing, open the project once. Settings belong to your Chrome profile. Use separate Chrome profiles for different ChatGPT accounts.", "\u5982\u679C\u672A\u663E\u793A\u6574\u7406\u6309\u94AE\uFF0C\u8BF7\u5148\u6253\u5F00\u8BE5\u9879\u76EE\u3002\u8BBE\u7F6E\u6309 Chrome \u4E2A\u4EBA\u8D44\u6599\u4FDD\u5B58\u3002\u4E0D\u540C ChatGPT \u8D26\u53F7\u8BF7\u4F7F\u7528\u4E0D\u540C\u7684 Chrome \u4E2A\u4EBA\u8D44\u6599\u3002", "\u5982\u679C\u672A\u986F\u793A\u6574\u7406\u6309\u9215\uFF0C\u8ACB\u5148\u958B\u555F\u8A72\u5C08\u6848\u3002\u8A2D\u5B9A\u4F9D Chrome \u500B\u4EBA\u8CC7\u6599\u5132\u5B58\u3002\u4E0D\u540C ChatGPT \u5E33\u865F\u8ACB\u4F7F\u7528\u4E0D\u540C\u7684 Chrome \u500B\u4EBA\u8CC7\u6599\u3002", "\uC815\uB9AC \uBC84\uD2BC\uC774 \uBCF4\uC774\uC9C0 \uC54A\uC73C\uBA74 \uD574\uB2F9 \uD504\uB85C\uC81D\uD2B8\uB97C \uD55C \uBC88 \uC5EC\uC138\uC694. \uC124\uC815\uC740 Chrome \uD504\uB85C\uD544 \uB2E8\uC704\uC785\uB2C8\uB2E4. \uB2E4\uB978 ChatGPT \uACC4\uC815\uC5D0\uB294 \uBCC4\uB3C4\uC758 Chrome \uD504\uB85C\uD544\uC744 \uC0AC\uC6A9\uD558\uC138\uC694."]
+    "\u30D7\u30ED\u30B8\u30A7\u30AF\u30C8\u306E\u6574\u7406\u30DC\u30BF\u30F3\u304C\u898B\u3064\u304B\u3089\u306A\u3044\u5834\u5408\u306F\u3001\u305D\u306E\u30D7\u30ED\u30B8\u30A7\u30AF\u30C8\u3092\u4E00\u5EA6\u958B\u3044\u3066\u304F\u3060\u3055\u3044\u3002\u8A2D\u5B9A\u306FChrome\u30D7\u30ED\u30D5\u30A3\u30FC\u30EB\u5358\u4F4D\u3067\u3059\u3002\u7570\u306A\u308BChatGPT\u30A2\u30AB\u30A6\u30F3\u30C8\u306B\u306F\u5225\u306EChrome\u30D7\u30ED\u30D5\u30A3\u30FC\u30EB\u3092\u4F7F\u7528\u3057\u3066\u304F\u3060\u3055\u3044\u3002": ["If organization controls are missing, open the project once. Settings belong to your Chrome profile. Use separate Chrome profiles for different ChatGPT accounts.", "\u5982\u679C\u672A\u663E\u793A\u6574\u7406\u6309\u94AE\uFF0C\u8BF7\u5148\u6253\u5F00\u8BE5\u9879\u76EE\u3002\u8BBE\u7F6E\u6309 Chrome \u4E2A\u4EBA\u8D44\u6599\u4FDD\u5B58\u3002\u4E0D\u540C ChatGPT \u8D26\u53F7\u8BF7\u4F7F\u7528\u4E0D\u540C\u7684 Chrome \u4E2A\u4EBA\u8D44\u6599\u3002", "\u5982\u679C\u672A\u986F\u793A\u6574\u7406\u6309\u9215\uFF0C\u8ACB\u5148\u958B\u555F\u8A72\u5C08\u6848\u3002\u8A2D\u5B9A\u4F9D Chrome \u500B\u4EBA\u8CC7\u6599\u5132\u5B58\u3002\u4E0D\u540C ChatGPT \u5E33\u865F\u8ACB\u4F7F\u7528\u4E0D\u540C\u7684 Chrome \u500B\u4EBA\u8CC7\u6599\u3002", "\uC815\uB9AC \uBC84\uD2BC\uC774 \uBCF4\uC774\uC9C0 \uC54A\uC73C\uBA74 \uD574\uB2F9 \uD504\uB85C\uC81D\uD2B8\uB97C \uD55C \uBC88 \uC5EC\uC138\uC694. \uC124\uC815\uC740 Chrome \uD504\uB85C\uD544 \uB2E8\uC704\uC785\uB2C8\uB2E4. \uB2E4\uB978 ChatGPT \uACC4\uC815\uC5D0\uB294 \uBCC4\uB3C4\uC758 Chrome \uD504\uB85C\uD544\uC744 \uC0AC\uC6A9\uD558\uC138\uC694."],
+    "\u30D7\u30ED\u30B8\u30A7\u30AF\u30C8ID\u3092\u78BA\u8A8D\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F\u3002\u958B\u3044\u3066\u304B\u3089\u518D\u5EA6\u79FB\u52D5\u3057\u3066\u304F\u3060\u3055\u3044\u3002": ["Could not verify the project ID. Open the project and try moving it again.", "\u65E0\u6CD5\u786E\u8BA4\u9879\u76EE ID\u3002\u8BF7\u6253\u5F00\u9879\u76EE\u540E\u518D\u5C1D\u8BD5\u79FB\u52A8\u3002", "\u7121\u6CD5\u78BA\u8A8D\u5C08\u6848 ID\u3002\u8ACB\u958B\u555F\u5C08\u6848\u5F8C\u518D\u5617\u8A66\u79FB\u52D5\u3002", "\uD504\uB85C\uC81D\uD2B8 ID\uB97C \uD655\uC778\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4. \uD504\uB85C\uC81D\uD2B8\uB97C \uC5F4\uACE0 \uB2E4\uC2DC \uC774\uB3D9\uD558\uC138\uC694."]
   };
   var messages_default = messages;
 
@@ -587,293 +589,6 @@
     return native3 ? check(native3) : Array.isArray(sections) ? migrate(sections) : blank();
   }
 
-  // src/identity.ts
-  function recoverLegacy(s, old, id) {
-    if (!/^n:.+$/.test(old) || !/^p:[\w-]+$/.test(id) || s.projectIds?.[old] !== void 0 && s.projectIds[old] !== id) return false;
-    let changed = false;
-    for (const map of [s.locations, s.aliases, s.hidden]) {
-      if (!map || !Object.hasOwn(map, old)) continue;
-      if (!Object.hasOwn(map, id)) map[id] = map[old];
-      delete map[old];
-      changed = true;
-    }
-    if (s.projectAppearance && Object.hasOwn(s.projectAppearance, old)) {
-      if (!Object.hasOwn(s.projectAppearance, id))
-        s.projectAppearance[id] = s.projectAppearance[old];
-      delete s.projectAppearance[old];
-      changed = true;
-    }
-    for (const f of s.folders) {
-      if (f.legacy === old) {
-        f.legacy = id;
-        changed = true;
-      }
-    }
-    for (const key of ["stars", "order", "folded"]) {
-      if (!s[key].includes(old)) continue;
-      s[key] = [...new Set(s[key].map((k) => k === old ? id : k))];
-      if (key !== "folded") {
-        const stamp = key === "stars" ? "starsTime" : "orderTime";
-        s[stamp] = Math.max(Date.now(), (s[stamp] || 0) + 1);
-      }
-      changed = true;
-    }
-    for (const map of [s.pins, s.links]) {
-      if (!Object.hasOwn(map, old)) continue;
-      const byUrl = /* @__PURE__ */ new Map();
-      const rejected = [];
-      for (const item of [...map[id] || [], ...map[old]]) {
-        const owner = map === s.pins ? new URL(item.url).pathname.match(/^\/g\/(g-p-[\w-]+)\/c\//)?.[1] : void 0;
-        if (owner && "p:" + owner !== id) {
-          rejected.push(item);
-          continue;
-        }
-        if (!byUrl.has(item.url)) byUrl.set(item.url, item);
-      }
-      map[id] = [...byUrl.values()];
-      if (rejected.length) map[old] = rejected;
-      else delete map[old];
-      changed = true;
-    }
-    if (changed) (s.projectIds ??= {})[old] = id;
-    return changed;
-  }
-  var continuity = /* @__PURE__ */ new WeakMap();
-  var unresolved = /* @__PURE__ */ new WeakMap();
-  var intent;
-  function noteProjectIntent(r) {
-    if (!r.entry && r.nameKey && r.el.isConnected)
-      intent = { el: r.el, name: r.nameKey, path: location.pathname, at: performance.now() };
-  }
-  function resolveIdentities(rows2) {
-    const heads = rows2.filter((r) => !r.entry);
-    const groups = /* @__PURE__ */ new Map();
-    for (const r of heads) {
-      if (!r.nameKey) continue;
-      const group = groups.get(r.nameKey) || [];
-      group.push(r);
-      groups.set(r.nameKey, group);
-    }
-    const active2 = project(location.pathname);
-    const clicked = intent && performance.now() - intent.at < 2500 ? intent : void 0;
-    if (intent && (!clicked || location.pathname !== intent.path)) intent = void 0;
-    for (const r of heads) {
-      if (!r.key.startsWith("p:") && clicked && active2 && clicked.path !== location.pathname && r.el === clicked.el && r.nameKey === clicked.name && groups.get(r.nameKey)?.length === 1) {
-        r.key = active2;
-      }
-      if (r.key.startsWith("p:")) {
-        continuity.set(r.el, { id: r.key, name: r.nameKey || "" });
-        continue;
-      }
-      const prior = continuity.get(r.el);
-      if (prior && prior.id === active2 && prior.name === r.nameKey && groups.get(r.nameKey || "")?.length === 1 && r.el.ariaExpanded === "true") {
-        r.key = prior.id;
-        continue;
-      }
-      const members = rows2.filter((x) => x.entry && x.owner === r);
-      if (prior && prior.name === r.nameKey && groups.get(r.nameKey || "")?.length === 1 && r.el.ariaExpanded === "false" && !members.length) {
-        r.key = prior.id;
-        r.layoutOnly = true;
-      } else {
-        continuity.delete(r.el);
-        if (!unresolved.has(r.el)) unresolved.set(r.el, "u:" + crypto.randomUUID());
-        r.key = unresolved.get(r.el);
-        r.layoutOnly = true;
-      }
-    }
-    const reliable = new Set(heads.filter((r) => r.key.startsWith("p:") && !r.layoutOnly));
-    for (const r of rows2) {
-      if (!r.entry || !r.owner || !reliable.has(r.owner)) continue;
-      if (r.key.startsWith("n:")) r.key = r.owner.key;
-    }
-    return rows2.filter((r) => !r.entry || r.key.startsWith("p:") && (!r.owner || reliable.has(r.owner) && r.owner.key === r.key));
-  }
-  function hasLegacy(s, name, id) {
-    if (!/^n:.+$/.test(name) || s.projectIds?.[name] !== void 0 && s.projectIds[name] !== id) return false;
-    return [s.locations, s.aliases, s.hidden, s.projectAppearance, s.pins, s.links].some((m) => m && Object.hasOwn(m, name)) || [s.stars, s.order, s.folded].some((list) => list.includes(name));
-  }
-
-  // src/pinMatch.ts
-  async function fingerprint(item) {
-    const id = chatId(item.url);
-    if (!id) throw Error();
-    const hash = await crypto.subtle.digest(
-      "SHA-256",
-      new TextEncoder().encode("pd-pin-v1:" + id)
-    );
-    return Array.from(
-      new Uint8Array(hash),
-      (n) => n.toString(16).padStart(2, "0")
-    ).join("");
-  }
-  async function matchPins(state2, rows2) {
-    const wait = state2.pendingPins;
-    if (!wait?.length) return false;
-    const found = await Promise.all(
-      rows2.filter((r) => r.entry).map(async (r) => ({ r, id: await fingerprint(r.entry) }))
-    );
-    let changed = false;
-    for (const { r, id } of found) {
-      if (!wait.includes(id)) continue;
-      wait.splice(wait.indexOf(id), 1);
-      const list = state2.pins[r.key] ??= [];
-      if (!list.some((e) => chatId(e.url) === chatId(r.entry.url)))
-        list.push(r.entry);
-      changed = true;
-    }
-    return changed;
-  }
-
-  // src/color.ts
-  function colors(initial = "", name = "\u30D5\u30A9\u30EB\u30C0\u30FC\u306E\u8272") {
-    const host = document.createElement("section");
-    host.className = "pd-colors";
-    const select = document.createElement("select");
-    select.ariaLabel = tr(name);
-    const label2 = document.createElement("label");
-    label2.textContent = tr(name);
-    const input = document.createElement("input");
-    input.type = "color";
-    input.ariaLabel = tr("\u8272\u3092\u9078\u629E");
-    for (const [title2, hex2] of [
-      ["\u6A19\u6E96\u306E\u8272", ""],
-      ["\u30D6\u30EB\u30FC", "#398be9"],
-      ["\u30B0\u30EA\u30FC\u30F3", "#28ac78"],
-      ["\u30AA\u30EC\u30F3\u30B8", "#ed9135"],
-      ["\u30D1\u30FC\u30D7\u30EB", "#9c76ea"],
-      ["\u30D4\u30F3\u30AF", "#e96398"],
-      ["\u30EC\u30C3\u30C9", "#ed5b52"]
-    ]) select.add(new Option(tr(title2), hex2));
-    select.add(new Option(tr("\u4EFB\u610F\u306E\u8272"), "custom"));
-    const hex = initial.toLowerCase();
-    input.value = /^#[0-9a-f]{6}$/.test(hex) ? hex : "#398be9";
-    select.value = Array.from(select.options).some((o) => o.value === hex) ? hex : "custom";
-    if (hex === "custom") select.value = "";
-    function update() {
-      input.hidden = select.value !== "custom";
-      if (select.value && select.value !== "custom") input.value = select.value;
-    }
-    select.onchange = update;
-    update();
-    label2.append(select);
-    host.append(label2, input);
-    return { host, value: () => select.value === "custom" ? input.value : select.value };
-  }
-
-  // src/reorder.ts
-  var source = "";
-  var shiftPressed = false;
-  document.addEventListener("keydown", (e) => {
-    if (e.isTrusted && e.key === "Shift") shiftPressed = true;
-  }, true);
-  document.addEventListener("keyup", (e) => {
-    if (e.isTrusted && e.key === "Shift") shiftPressed = false;
-  }, true);
-  window.addEventListener("blur", () => {
-    shiftPressed = false;
-  });
-  function markNone() {
-    for (const el of document.querySelectorAll("[data-pd-drop]"))
-      el.removeAttribute("data-pd-drop");
-  }
-  function finish() {
-    source = "";
-    markNone();
-    document.body.removeAttribute("data-pd-moving-folder");
-  }
-  function move(s, from, target, where, save2) {
-    const item = s.folders.find((f) => f.id === from);
-    if (!item || target?.id === from) return;
-    const parent = target ? where === "inside" ? target.id : target.parent : "";
-    let ancestor = parent;
-    while (ancestor) {
-      if (ancestor === item.id) return;
-      ancestor = s.folders.find((f) => f.id === ancestor)?.parent || "";
-    }
-    if (s.folders.some(
-      (f) => f !== item && f.parent === parent && f.name === item.name
-    )) {
-      alert(
-        tr("\u79FB\u52D5\u5148\u306B\u540C\u540D\u306E\u30D5\u30A9\u30EB\u30C0\u30FC\u304C\u3042\u308A\u307E\u3059\u3002\u5148\u306B\u540D\u524D\u3092\u5909\u66F4\u3057\u3066\u304F\u3060\u3055\u3044\u3002")
-      );
-      return;
-    }
-    if (target && where !== "inside" && parent === item.parent && !!target.starred !== !!item.starred) return;
-    const rest = s.folders.filter((f) => f !== item);
-    const index = target && where !== "inside" ? rest.indexOf(target) + Number(where === "after") : rest.length;
-    item.parent = parent;
-    if (target && where === "inside") target.closed = false;
-    rest.splice(index, 0, item);
-    s.folders = rest;
-    save2();
-  }
-  function bindReorder(el, f, s, save2) {
-    const handle = el.querySelector(".pd-open");
-    if (handle && f) {
-      handle.draggable = true;
-      handle.title = f.name + tr("\uFF08\u30C9\u30E9\u30C3\u30B0\u3067\u4E26\u3079\u66FF\u3048\u3001Shift\u3092\u62BC\u3057\u306A\u304C\u3089\u30C9\u30ED\u30C3\u30D7\u3067\u4E2D\u306B\u79FB\u52D5\uFF09");
-      handle.ondragstart = (e) => {
-        if (!e.isTrusted) return;
-        source = f.id;
-        e.stopPropagation();
-        if (e.dataTransfer) {
-          e.dataTransfer.effectAllowed = "move";
-          e.dataTransfer.setData("text/plain", "Project Dock");
-        }
-        document.body.dataset.pdMovingFolder = source;
-      };
-      handle.ondragend = finish;
-      handle.onkeydown = (e) => {
-        if (!e.isTrusted || !e.altKey || !["ArrowUp", "ArrowDown"].includes(e.key)) return;
-        e.preventDefault();
-        e.stopPropagation();
-        const siblings = s.folders.filter((t) => t.parent === f.parent && !!t.starred === !!f.starred);
-        const down = e.key === "ArrowDown", dest = siblings[siblings.indexOf(f) + (down ? 1 : -1)];
-        if (dest) move(s, f.id, dest, down ? "after" : "before", save2);
-      };
-    }
-    function spot(e) {
-      if (!f) return "root";
-      if (e.shiftKey || shiftPressed) return "inside";
-      const box = el.getBoundingClientRect();
-      const ratio = (e.clientY - box.top) / box.height;
-      if (ratio < 0.4) return "before";
-      if (ratio > 0.6) return "after";
-      const previous = Array.from(
-        document.querySelectorAll("pd-folder")
-      ).find((n) => n.dataset.pdId === source);
-      return previous && previous.getBoundingClientRect().top < box.top ? "after" : "before";
-    }
-    el.ondragenter = (e) => {
-      if (source && source !== f?.id) e.preventDefault();
-    };
-    el.ondragover = (e) => {
-      if (!source) return;
-      if (source === f?.id) return;
-      e.preventDefault();
-      e.stopPropagation();
-      if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
-      const side = spot(e);
-      if (el.dataset.pdDrop !== side) {
-        markNone();
-        el.dataset.pdDrop = side;
-      }
-    };
-    el.ondragleave = (e) => {
-      if (!source) return;
-      if (!(e.relatedTarget instanceof Node && el.contains(e.relatedTarget)))
-        delete el.dataset.pdDrop;
-    };
-    el.ondrop = (e) => {
-      if (!e.isTrusted || !source) return;
-      e.preventDefault();
-      e.stopPropagation();
-      const id = source, where = f && (e.shiftKey || shiftPressed) ? "inside" : el.dataset.pdDrop || spot(e);
-      finish();
-      move(s, id, f, where, save2);
-    };
-  }
-
   // src/discover.ts
   var rootSelector = '#stage-slideover-sidebar,#sidebar,[data-testid="sidebar"],[data-testid="sidebar-container"],nav,aside,[role=navigation],[aria-label*="\u30B5\u30A4\u30C9\u30D0\u30FC"],[aria-label*="sidebar" i],[aria-label*="\u4FA7\u8FB9\u680F"],[aria-label*="\u5074\u908A\u6B04"],[aria-label*="\uC0AC\uC774\uB4DC\uBC14"]';
   var all = (root, sel) => Array.from(root.querySelectorAll(sel));
@@ -1025,10 +740,9 @@
             (el) => prev.el.compareDocumentPosition(el) & 4 && el.compareDocumentPosition(c) & 4
           );
           const adjacent = group && branch(prev.el, group).nextElementSibling === branch(c, group) && branch(c, group).matches("ul,ol,[role=group]");
-          if (!boundary && (isolated || adjacent || indented && !(fromUrl && prev.key.startsWith("n:"))) && (!fromUrl || prev.key.startsWith("n:") || prev.key === "p:" + fromUrl))
+          if (!boundary && (isolated || adjacent || indented && !(fromUrl && prev.key.startsWith("n:"))) && (!fromUrl || prev.key.startsWith("n:") && prev.el.ariaExpanded !== "false" || prev.key === "p:" + fromUrl))
             key2 = fromUrl ? "p:" + fromUrl : prev.key;
         }
-        if (!key2 && fromUrl && !marks.length) key2 = "p:" + fromUrl;
         if (key2) rows2.push({
           el: c,
           key: key2,
@@ -1038,7 +752,7 @@
         });
       }
       for (const h of heads) {
-        if (!h.key.startsWith("n:")) continue;
+        if (!h.key.startsWith("n:") || h.el.ariaExpanded === "false") continue;
         const next = heads[heads.indexOf(h) + 1];
         const members = rows2.filter(
           (r) => r.entry && r.owner === h && root.contains(r.el) && r.section === h.section && h.el.compareDocumentPosition(r.el) & 4 && (!next || r.el.compareDocumentPosition(next.el) & 4)
@@ -1051,6 +765,7 @@
           for (const member of members)
             if (member.key === h.key) member.key = stable2;
           h.key = stable2;
+          h.inferred = true;
         }
       }
     }
@@ -1060,7 +775,8 @@
         if (!local2(el) || el.closest("aside,nav,article,[contenteditable]"))
           continue;
         const entry = readChat(el);
-        if (entry) rows2.push({ el, key, entry });
+        const explicit = entry && new URL(entry.url).pathname.match(/^\/g\/(g-p-[\w-]+)\/c\//)?.[1];
+        if (entry && (explicit ? key === "p:" + explicit : rows2.some((r) => r.entry && r.key === key && chatId(r.entry.url) === chatId(entry.url)))) rows2.push({ el, key, entry });
       }
     return rows2;
   }
@@ -1072,6 +788,355 @@
     let p = els[0]?.parentElement;
     while (p && !els.every((el) => p.contains(el))) p = p.parentElement;
     return p;
+  }
+
+  // src/identity.ts
+  function recoverLegacy(s, old, id) {
+    if (!/^n:.+$/.test(old) || !/^p:[\w-]+$/.test(id) || s.projectIds?.[old] !== void 0 && s.projectIds[old] !== id) return false;
+    let changed = false;
+    for (const map of [s.locations, s.aliases, s.hidden]) {
+      if (!map || !Object.hasOwn(map, old)) continue;
+      if (!Object.hasOwn(map, id)) map[id] = map[old];
+      delete map[old];
+      changed = true;
+    }
+    if (s.projectAppearance && Object.hasOwn(s.projectAppearance, old)) {
+      if (!Object.hasOwn(s.projectAppearance, id))
+        s.projectAppearance[id] = s.projectAppearance[old];
+      delete s.projectAppearance[old];
+      changed = true;
+    }
+    for (const f of s.folders) {
+      if (f.legacy === old) {
+        f.legacy = id;
+        changed = true;
+      }
+    }
+    for (const key of ["stars", "order", "folded"]) {
+      if (!s[key].includes(old)) continue;
+      s[key] = [...new Set(s[key].map((k) => k === old ? id : k))];
+      if (key !== "folded") {
+        const stamp = key === "stars" ? "starsTime" : "orderTime";
+        s[stamp] = Math.max(Date.now(), (s[stamp] || 0) + 1);
+      }
+      changed = true;
+    }
+    for (const map of [s.pins, s.links]) {
+      if (!Object.hasOwn(map, old)) continue;
+      const byUrl = /* @__PURE__ */ new Map();
+      const rejected = [];
+      for (const item of [...map[id] || [], ...map[old]]) {
+        const owner = map === s.pins ? new URL(item.url).pathname.match(/^\/g\/(g-p-[\w-]+)\/c\//)?.[1] : void 0;
+        if (owner && "p:" + owner !== id) {
+          rejected.push(item);
+          continue;
+        }
+        if (!byUrl.has(item.url)) byUrl.set(item.url, item);
+      }
+      map[id] = [...byUrl.values()];
+      if (rejected.length) map[old] = rejected;
+      else delete map[old];
+      changed = true;
+    }
+    if (changed) (s.projectIds ??= {})[old] = id;
+    return changed;
+  }
+  var continuity = /* @__PURE__ */ new WeakMap();
+  var unresolved = /* @__PURE__ */ new WeakMap();
+  var evidence = /* @__PURE__ */ new WeakMap();
+  var sidebarHints = /* @__PURE__ */ new WeakMap();
+  function rememberVisual(row) {
+    const root = row.el.closest(rootSelector);
+    if (!root || !row.nameKey || !row.key.startsWith("p:")) return;
+    let map = sidebarHints.get(root);
+    if (!map) sidebarHints.set(root, map = /* @__PURE__ */ new Map());
+    map.set(row.nameKey, { id: row.key, name: row.nameKey, section: row.section, el: row.el, at: performance.now() });
+  }
+  var activeLayout;
+  var layoutIntent;
+  function noteLayoutIntent(row, visible = []) {
+    if (row) {
+      for (const r of visible) if (!r.entry && !r.layoutOnly && r.el.isConnected) rememberVisual(r);
+    }
+    const known = row && continuity.get(row.el);
+    layoutIntent = row && known && row.nameKey === known.name && row.key === known.id ? { id: known.id, name: known.name, section: row.section, at: performance.now() } : void 0;
+  }
+  function resolveIdentities(rows2) {
+    const heads = rows2.filter((r) => !r.entry);
+    const groups = /* @__PURE__ */ new Map();
+    for (const r of heads) {
+      if (!r.nameKey) continue;
+      const group = groups.get(r.nameKey) || [];
+      group.push(r);
+      groups.set(r.nameKey, group);
+    }
+    const active2 = project(location.pathname) || (location.pathname.match(/^\/g\/(g-p-[\w-]+)\/c\/[\w-]+\/?$/)?.[1] ? "p:" + location.pathname.split("/")[2] : "");
+    if (!active2 || activeLayout?.id !== active2) activeLayout = void 0;
+    if (layoutIntent && performance.now() - layoutIntent.at > 2500) layoutIntent = void 0;
+    if (active2 && layoutIntent?.id === active2) {
+      activeLayout = layoutIntent;
+      layoutIntent = void 0;
+    }
+    const observed = heads.map((r) => ({ row: r, key: r.key }));
+    for (const row of heads) {
+      if (!row.inferred || !row.key.startsWith("p:")) {
+        evidence.delete(row.el);
+        continue;
+      }
+      const conflict = observed.some((x) => x.row !== row && x.key === row.key && (x.row.section === row.section || x.row.nameKey !== row.nameKey));
+      const previous = evidence.get(row.el);
+      if (conflict || !previous || previous.id !== row.key || previous.name !== row.nameKey) {
+        evidence.set(row.el, { id: row.key, name: row.nameKey, at: performance.now() });
+        row.evidencePending = !conflict;
+        row.key = row.nameKey || "n:";
+      } else if (performance.now() - previous.at < 250) {
+        row.evidencePending = true;
+        row.key = row.nameKey || "n:";
+      }
+    }
+    const confirmed = heads.filter((r) => r.key.startsWith("p:"));
+    const current = confirmed.filter((r) => r.key === active2);
+    if (current.length === 1 && current[0].nameKey && groups.get(current[0].nameKey)?.length === 1)
+      activeLayout = { id: active2, name: current[0].nameKey, section: current[0].section };
+    for (const r of heads) {
+      if (r.key.startsWith("p:")) {
+        continuity.set(r.el, { id: r.key, name: r.nameKey || "" });
+        if (groups.get(r.nameKey || "")?.length === 1) rememberVisual(r);
+        continue;
+      }
+      const prior = continuity.get(r.el);
+      const members = rows2.filter((x) => x.entry && x.owner === r);
+      const closed = r.el.ariaExpanded !== "true" && !members.length;
+      const root = r.el.closest(rootSelector);
+      const replacement = root && sidebarHints.get(root)?.get(r.nameKey || "");
+      const replacementId = closed && replacement && replacement.section === r.section && replacement.el !== r.el && !replacement.el.isConnected && !confirmed.some((x) => x.key === replacement.id) ? replacement.id : void 0;
+      const hint = prior && prior.name === r.nameKey && !confirmed.some((x) => x.key === prior.id) && (closed || prior.id === active2) ? prior.id : activeLayout && activeLayout.name === r.nameKey && activeLayout.section === r.section && !confirmed.some((x) => x.key === activeLayout.id) ? activeLayout.id : replacementId;
+      if (hint && groups.get(r.nameKey || "")?.length === 1) {
+        r.key = hint;
+        continuity.set(r.el, { id: hint, name: r.nameKey || "" });
+        rememberVisual(r);
+        r.layoutOnly = true;
+      } else {
+        continuity.delete(r.el);
+        if (!unresolved.has(r.el)) unresolved.set(r.el, "u:" + crypto.randomUUID());
+        r.key = unresolved.get(r.el);
+        r.layoutOnly = true;
+      }
+    }
+    const reliable = new Set(heads.filter((r) => r.key.startsWith("p:") && !r.layoutOnly));
+    for (const r of rows2) {
+      if (!r.entry || !r.owner || !reliable.has(r.owner)) continue;
+      if (r.key.startsWith("n:")) r.key = r.owner.key;
+    }
+    return rows2.filter((r) => !r.entry || r.key.startsWith("p:") && (!r.owner || reliable.has(r.owner) && r.owner.key === r.key));
+  }
+  function hasLegacy(s, name, id) {
+    if (!/^n:.+$/.test(name) || s.projectIds?.[name] !== void 0 && s.projectIds[name] !== id) return false;
+    return [s.locations, s.aliases, s.hidden, s.projectAppearance, s.pins, s.links].some((m) => m && Object.hasOwn(m, name)) || [s.stars, s.order, s.folded].some((list) => list.includes(name));
+  }
+
+  // src/pinMatch.ts
+  async function fingerprint(item) {
+    const id = chatId(item.url);
+    if (!id) throw Error();
+    const hash = await crypto.subtle.digest(
+      "SHA-256",
+      new TextEncoder().encode("pd-pin-v1:" + id)
+    );
+    return Array.from(
+      new Uint8Array(hash),
+      (n) => n.toString(16).padStart(2, "0")
+    ).join("");
+  }
+  async function matchPins(state2, rows2) {
+    const wait = state2.pendingPins;
+    if (!wait?.length) return false;
+    const found = await Promise.all(
+      rows2.filter((r) => {
+        if (!r.entry || r.layoutOnly || !r.key.startsWith("p:")) return false;
+        const explicit = new URL(r.entry.url).pathname.match(/^\/g\/(g-p-[\w-]+)\/c\//)?.[1];
+        return !explicit || r.key === "p:" + explicit;
+      }).map(async (r) => ({ r, id: await fingerprint(r.entry) }))
+    );
+    let changed = false;
+    for (const { r, id } of found) {
+      if (!wait.includes(id)) continue;
+      wait.splice(wait.indexOf(id), 1);
+      const list = state2.pins[r.key] ??= [];
+      if (!list.some((e) => chatId(e.url) === chatId(r.entry.url)))
+        list.push(r.entry);
+      changed = true;
+    }
+    return changed;
+  }
+
+  // src/color.ts
+  var swatches = [
+    ["\u6A19\u6E96\u306E\u8272", ""],
+    ["\u30EC\u30C3\u30C9", "#ed5b52"],
+    ["\u30AA\u30EC\u30F3\u30B8", "#ed9135"],
+    ["\u30A4\u30A8\u30ED\u30FC", "#ebc13b"],
+    ["\u30B0\u30EA\u30FC\u30F3", "#28ac78"],
+    ["\u30D6\u30EB\u30FC", "#398be9"],
+    ["\u30D1\u30FC\u30D7\u30EB", "#9c76ea"],
+    ["\u30D4\u30F3\u30AF", "#e96398"]
+  ];
+  function colors(initial = "", name = "\u30D5\u30A9\u30EB\u30C0\u30FC\u306E\u8272") {
+    const host = document.createElement("section");
+    host.className = "pd-colors";
+    const caption = document.createElement("span");
+    caption.textContent = tr(name);
+    const group = document.createElement("div");
+    group.className = "pd-palette";
+    group.setAttribute("role", "group");
+    group.ariaLabel = tr(name);
+    const input = document.createElement("input");
+    input.type = "color";
+    input.ariaLabel = tr("\u8272\u3092\u9078\u629E");
+    const hex = initial.toLowerCase();
+    input.value = /^#[0-9a-f]{6}$/.test(hex) ? hex : "#398be9";
+    let selected = swatches.some(([, value]) => value === hex) ? hex : "custom";
+    if (!/^#[0-9a-f]{6}$/.test(hex)) selected = "";
+    const options = [...swatches, ["\u4EFB\u610F\u306E\u8272", "custom"]];
+    const buttons = options.map(([title2, value]) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "pd-swatch";
+      b.dataset.pdColor = value || "default";
+      b.title = b.ariaLabel = tr(title2);
+      if (value && value !== "custom") b.style.setProperty("--pd-swatch", value);
+      if (value === "custom") b.textContent = "\uFF0B";
+      b.onclick = (e) => {
+        if (!e.isTrusted) return;
+        selected = value;
+        if (value && value !== "custom") input.value = value;
+        update();
+        if (value === "custom") input.focus();
+      };
+      group.append(b);
+      return b;
+    });
+    function update() {
+      buttons.forEach((b, i) => b.setAttribute("aria-pressed", String(options[i][1] === selected)));
+      input.hidden = selected !== "custom";
+    }
+    update();
+    host.append(caption, group, input);
+    return { host, value: () => selected === "custom" ? input.value : selected };
+  }
+
+  // src/reorder.ts
+  var source = "";
+  var shiftPressed = false;
+  document.addEventListener("keydown", (e) => {
+    if (e.isTrusted && e.key === "Shift") shiftPressed = true;
+  }, true);
+  document.addEventListener("keyup", (e) => {
+    if (e.isTrusted && e.key === "Shift") shiftPressed = false;
+  }, true);
+  window.addEventListener("blur", () => {
+    shiftPressed = false;
+  });
+  function markNone() {
+    for (const el of document.querySelectorAll("[data-pd-drop]"))
+      el.removeAttribute("data-pd-drop");
+  }
+  function finish() {
+    source = "";
+    markNone();
+    document.body.removeAttribute("data-pd-moving-folder");
+  }
+  function move(s, from, target, where, save2) {
+    const item = s.folders.find((f) => f.id === from);
+    if (!item || target?.id === from) return;
+    const parent = target ? where === "inside" ? target.id : target.parent : "";
+    let ancestor = parent;
+    while (ancestor) {
+      if (ancestor === item.id) return;
+      ancestor = s.folders.find((f) => f.id === ancestor)?.parent || "";
+    }
+    if (s.folders.some(
+      (f) => f !== item && f.parent === parent && f.name === item.name
+    )) {
+      alert(
+        tr("\u79FB\u52D5\u5148\u306B\u540C\u540D\u306E\u30D5\u30A9\u30EB\u30C0\u30FC\u304C\u3042\u308A\u307E\u3059\u3002\u5148\u306B\u540D\u524D\u3092\u5909\u66F4\u3057\u3066\u304F\u3060\u3055\u3044\u3002")
+      );
+      return;
+    }
+    if (target && where !== "inside" && parent === item.parent && !!target.starred !== !!item.starred) return;
+    const rest = s.folders.filter((f) => f !== item);
+    const index = target && where !== "inside" ? rest.indexOf(target) + Number(where === "after") : rest.length;
+    item.parent = parent;
+    if (target && where === "inside") target.closed = false;
+    rest.splice(index, 0, item);
+    s.folders = rest;
+    save2();
+  }
+  function bindReorder(el, f, s, save2) {
+    const handle = el.querySelector(".pd-open");
+    if (handle && f) {
+      handle.draggable = true;
+      handle.title = f.name + tr("\uFF08\u30C9\u30E9\u30C3\u30B0\u3067\u4E26\u3079\u66FF\u3048\u3001Shift\u3092\u62BC\u3057\u306A\u304C\u3089\u30C9\u30ED\u30C3\u30D7\u3067\u4E2D\u306B\u79FB\u52D5\uFF09");
+      handle.ondragstart = (e) => {
+        if (!e.isTrusted) return;
+        source = f.id;
+        e.stopPropagation();
+        if (e.dataTransfer) {
+          e.dataTransfer.effectAllowed = "move";
+          e.dataTransfer.setData("text/plain", "Project Dock");
+        }
+        document.body.dataset.pdMovingFolder = source;
+      };
+      handle.ondragend = finish;
+      handle.onkeydown = (e) => {
+        if (!e.isTrusted || !e.altKey || !["ArrowUp", "ArrowDown"].includes(e.key)) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const siblings = s.folders.filter((t) => t.parent === f.parent && !!t.starred === !!f.starred);
+        const down = e.key === "ArrowDown", dest = siblings[siblings.indexOf(f) + (down ? 1 : -1)];
+        if (dest) move(s, f.id, dest, down ? "after" : "before", save2);
+      };
+    }
+    function spot(e) {
+      if (!f) return "root";
+      if (e.shiftKey || shiftPressed) return "inside";
+      const box = el.getBoundingClientRect();
+      const ratio = (e.clientY - box.top) / box.height;
+      if (ratio < 0.4) return "before";
+      if (ratio > 0.6) return "after";
+      const previous = Array.from(
+        document.querySelectorAll("pd-folder")
+      ).find((n) => n.dataset.pdId === source);
+      return previous && previous.getBoundingClientRect().top < box.top ? "after" : "before";
+    }
+    el.ondragenter = (e) => {
+      if (source && source !== f?.id) e.preventDefault();
+    };
+    el.ondragover = (e) => {
+      if (!source) return;
+      if (source === f?.id) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
+      const side = spot(e);
+      if (el.dataset.pdDrop !== side) {
+        markNone();
+        el.dataset.pdDrop = side;
+      }
+    };
+    el.ondragleave = (e) => {
+      if (!source) return;
+      if (!(e.relatedTarget instanceof Node && el.contains(e.relatedTarget)))
+        delete el.dataset.pdDrop;
+    };
+    el.ondrop = (e) => {
+      if (!e.isTrusted || !source) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const id = source, where = f && (e.shiftKey || shiftPressed) ? "inside" : el.dataset.pdDrop || spot(e);
+      finish();
+      move(s, id, f, where, save2);
+    };
   }
 
   // src/folders.ts
@@ -1286,9 +1351,20 @@
       form.append(remove);
     }
     form.append(actions);
+    let submitGesture = false;
+    const permit = (e) => {
+      if (!e.isTrusted || e instanceof KeyboardEvent && (e.key !== "Enter" || e.isComposing)) return;
+      submitGesture = true;
+      setTimeout(() => {
+        submitGesture = false;
+      }, 0);
+    };
+    ok.addEventListener("click", permit, true);
+    form.addEventListener("keydown", permit, true);
     form.onsubmit = (e) => {
       e.preventDefault();
-      if (!e.isTrusted) return;
+      if (!e.isTrusted || !submitGesture) return;
+      submitGesture = false;
       if (opts.stillCurrent && !opts.stillCurrent()) {
         error.textContent = row ? tr("\u30D7\u30ED\u30B8\u30A7\u30AF\u30C8\u304C\u66F4\u65B0\u3055\u308C\u307E\u3057\u305F\u3002\u958B\u304D\u76F4\u3057\u3066\u304F\u3060\u3055\u3044\u3002") : tr("\u8A2D\u5B9A\u304C\u66F4\u65B0\u3055\u308C\u307E\u3057\u305F\u3002\u958B\u304D\u76F4\u3057\u3066\u304F\u3060\u3055\u3044\u3002");
         return;
@@ -1720,7 +1796,8 @@
     }
     function liveRow(key) {
       const matches = ctx.rows.filter((r) => !r.entry && !r.layoutOnly && r.key === key && r.el.isConnected);
-      return matches.length === 1 && !(key.startsWith("n:") && ctx.state.projectIds?.[key] === null) ? matches[0] : void 0;
+      if (!key.startsWith("p:")) return;
+      return matches.find((r) => r.kind === "projects") ?? matches[0];
     }
     const selected = /* @__PURE__ */ new Set();
     const bulk = document.createElement("div"), to = document.createElement("select");
@@ -1925,7 +2002,11 @@
       if (prefs.compact) r.el.dataset.pdSmall = "";
       if (r.layoutOnly) continue;
       if (r.entry) {
-        if (prefs.auto && active && active !== r.key) r.el.dataset.pdFolded = "";
+        if (state2.hidden?.[r.key] || prefs.auto && active && active !== r.key) r.el.dataset.pdFolded = "";
+        continue;
+      }
+      if (state2.hidden?.[r.key]) {
+        r.el.dataset.pdFolded = "";
         continue;
       }
       const alias = state2.aliases?.[r.key];
@@ -2047,6 +2128,7 @@
         if (target.matches("pd-create")) return { el: target, folder: "" };
       }
       const source2 = session.source;
+      if (source2.layoutOnly) return;
       const candidates = rows2().filter(
         (r) => !r.entry && r.section === source2.section && r.el !== source2.el && r.el.querySelector("[data-pd-move]:not([hidden])")
       );
@@ -2123,7 +2205,7 @@
         const root = target.closest(rootSelector);
         const stack = document.elementsFromPoint(e.clientX, e.clientY);
         const source2 = rows2().find(
-          (r) => !r.entry && r.el.querySelector("[data-pd-move]:not([hidden])") && (r.el.contains(target) || root && root.contains(r.el) && stack.includes(r.el) && r.el.parentElement?.contains(target))
+          (r) => !r.entry && (r.el.querySelector("[data-pd-move]:not([hidden])") || r.layoutOnly && (r.kind === "projects" || r.kind === "pinned" || r.kind === "unknown" && r.el.matches("[aria-expanded],[role=treeitem],[data-testid*=project]")) && r.el.ariaExpanded !== "true") && (r.el.contains(target) || root && root.contains(r.el) && stack.includes(r.el) && r.el.parentElement?.contains(target))
         );
         if (!source2) return;
         const other = target.closest(
@@ -2135,6 +2217,7 @@
         }
         session = {
           source: source2,
+          activation: target instanceof HTMLElement && source2.el.contains(target) ? target : source2.el,
           id: e.pointerId,
           x: e.clientX,
           y: e.clientY,
@@ -2142,14 +2225,15 @@
           startY: e.clientY,
           active: false
         };
-        e.stopImmediatePropagation();
+        if (handle || !source2.layoutOnly && source2.el.closest('[draggable="true"]'))
+          e.stopImmediatePropagation();
       },
       true
     );
     window.addEventListener(
       "mousedown",
       (e) => {
-        if (session && e.button === 0) {
+        if (session?.active && e.button === 0) {
           e.stopImmediatePropagation();
           e.preventDefault();
         }
@@ -2213,12 +2297,12 @@
         }
         e.preventDefault();
         e.stopImmediatePropagation();
-        const dest = identify(e.clientX, e.clientY), key = session.source.key;
-        const same = rows2().some((r) => r.el === session.source.el && r.key === key && !r.layoutOnly);
+        const dest = identify(e.clientX, e.clientY), source2 = session.source, activation = session.activation;
+        const same = rows2().some((r) => r.el === source2.el && r.nameKey === source2.nameKey && (r.key === source2.key || source2.layoutOnly && !r.layoutOnly && source2.key.startsWith("u:")));
         end();
         if (dest && same) {
           diag.drag[dest.row ? "project" : "folder"]++;
-          commit(key, dest);
+          commit(source2, dest, activation);
         } else diag.drag.miss++;
       },
       true
@@ -2507,11 +2591,11 @@
   function live(r) {
     return r.el.isConnected && resolveIdentities(findRows()).some((x) => x.el === r.el && x.key === r.key && !x.layoutOnly && !!x.entry === !!r.entry && (!r.entry || x.entry?.url === r.entry.url));
   }
-  for (const type of ["click", "keydown"]) document.addEventListener(type, (e) => {
-    if (!e.isTrusted || !(e.target instanceof Element) || e.target.closest("pd-control,pd-folder,pd-create,dialog,[aria-haspopup]") || e instanceof KeyboardEvent && !["Enter", " "].includes(e.key) || e instanceof MouseEvent && (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)) return;
-    const row = nativeRows.find((r) => !r.entry && r.el.contains(e.target));
-    if (row) noteProjectIntent(row);
+  for (const type of ["pointerdown", "keydown"]) window.addEventListener(type, (e) => {
+    if (!e.isTrusted || !(e.target instanceof Element) || e.target.closest("pd-control,pd-folder,pd-create,dialog,[aria-haspopup]") || e instanceof KeyboardEvent && !["Enter", " "].includes(e.key) || e instanceof PointerEvent && (e.button !== 0 || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey)) return;
+    noteLayoutIntent(rows.find((r) => !r.entry && r.el.contains(e.target)), rows);
   }, true);
+  window.addEventListener("popstate", () => noteLayoutIntent());
   function like(r) {
     if (!live(r)) return;
     if (r.entry) toggle(r.key, r.entry);
@@ -2631,6 +2715,48 @@
     el.dataset.pdRow = "";
     el.append(box);
   }
+  var pendingDrop = 0;
+  window.addEventListener("pointerdown", (e) => {
+    if (e.isTrusted) pendingDrop++;
+  }, true);
+  window.addEventListener("keydown", (e) => {
+    if (e.isTrusted) pendingDrop++;
+  }, true);
+  window.addEventListener("blur", () => pendingDrop++);
+  function verifyClosedDrop(source2, folder2, activation) {
+    const epoch = ++pendingDrop, seq = saveSequence, initialPath = location.pathname;
+    const initialRows = resolveIdentities(findRows());
+    const initial = initialRows.find((r) => !r.entry && r.el === source2.el && r.nameKey === source2.nameKey);
+    if (!initial || !source2.el.isConnected || folder2 && !state.folders.some((f) => f.id === folder2)) return;
+    const conflicting = new Set(initialRows.filter((r) => !r.entry && !r.layoutOnly && r.el !== source2.el && (r.section === source2.section || r.nameKey !== source2.nameKey)).map((r) => r.key));
+    const cutoff = performance.now() + 3500;
+    let witness;
+    function finish2() {
+      if (epoch !== pendingDrop || document.hidden) return;
+      if (seq !== saveSequence || folder2 && !state.folders.some((f) => f.id === folder2)) {
+        notice(tr("\u8A2D\u5B9A\u304C\u66F4\u65B0\u3055\u308C\u307E\u3057\u305F\u3002\u958B\u304D\u76F4\u3057\u3066\u304F\u3060\u3055\u3044\u3002"));
+        return;
+      }
+      const found = resolveIdentities(findRows()).filter((r) => !r.entry && !r.layoutOnly && r.key.startsWith("p:") && !conflicting.has(r.key) && r.nameKey === source2.nameKey && r.section === source2.section && (!source2.key.startsWith("p:") || source2.key === r.key));
+      const current = found.length === 1 && (found[0].el === source2.el || source2.key.startsWith("p:") && found[0].key === source2.key || !source2.el.isConnected && source2.nativeParent?.isConnected && found[0].el.parentElement === source2.nativeParent) ? found[0] : void 0;
+      const route = project(location.pathname) || (location.pathname.match(/^\/g\/(g-p-[\w-]+)\/c\/[\w-]+\/?$/)?.[1] ? "p:" + location.pathname.split("/")[2] : "");
+      if (current && (location.pathname === initialPath || !route || route === current.key)) {
+        if (!witness || witness.el !== current.el || witness.key !== current.key) witness = { key: current.key, el: current.el, at: performance.now() };
+        else if (performance.now() - witness.at >= 300) {
+          pendingDrop++;
+          assign(state, current.key, folder2);
+          save();
+          return;
+        }
+      } else witness = void 0;
+      if (performance.now() < cutoff) window.setTimeout(finish2, 70);
+      else notice(tr("\u30D7\u30ED\u30B8\u30A7\u30AF\u30C8ID\u3092\u78BA\u8A8D\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F\u3002\u958B\u3044\u3066\u304B\u3089\u518D\u5EA6\u79FB\u52D5\u3057\u3066\u304F\u3060\u3055\u3044\u3002"));
+    }
+    if (initial.layoutOnly && initial.el.ariaExpanded !== "true") {
+      (initial.el.contains(activation) && activation.isConnected ? activation : initial.el).click();
+    }
+    window.setTimeout(finish2, 0);
+  }
   listenForProjects(
     () => rows,
     (key, target) => {
@@ -2644,7 +2770,12 @@
         after: group.length ? favorite : !favorite
       };
     },
-    (key, dest) => {
+    (source2, dest, activation) => {
+      if (source2.layoutOnly) {
+        if (dest.folder !== void 0) verifyClosedDrop(source2, dest.folder, activation);
+        return;
+      }
+      const key = source2.key;
       if (!rows.some((r) => !r.entry && r.key === key && !r.layoutOnly && live(r)) || dest.row && !live(dest.row)) return;
       if (dest.folder !== void 0) {
         if (dest.folder && !state.folders.some((f) => f.id === dest.folder))
@@ -2748,6 +2879,7 @@
     );
     if (!key || !title2 || !rows.some((r) => !r.entry && !r.layoutOnly && r.key === key)) {
       existing?.remove();
+      panel = "";
       return;
     }
     const sig = JSON.stringify([key, panel, state.pins[key], state.links[key]]);
@@ -2876,6 +3008,7 @@
       const before = rows.filter((r) => !r.entry && !r.layoutOnly);
       nativeRows = findRows();
       rows = resolveIdentities(nativeRows);
+      if (rows.some((r) => r.evidencePending)) window.setTimeout(schedule, 260);
       if (before.some((r) => !rows.some((x) => !x.entry && !x.layoutOnly && x.el === r.el && x.key === r.key))) {
         document.querySelectorAll("dialog[data-pd-tree][open]").forEach((d) => d.close());
         document.querySelectorAll("[data-pd-menu]").forEach((e) => e.remove());
@@ -2883,9 +3016,9 @@
       const migrated = convertLegacy(rows.filter((r) => !r.layoutOnly), state);
       if (migrated) save(false);
       if (state.pendingPins?.length) {
-        const original = state, copy = structuredClone(state);
+        const original = state, initialPins = stable([state.pins, state.pendingPins]), copy = structuredClone(state);
         void matchPins(copy, rows).then((changed) => {
-          if (changed && original === state && original.pinsTime === copy.pinsTime && stable(original.pins) === stable(state.pins)) {
+          if (changed && original === state && original.pinsTime === copy.pinsTime && initialPins === stable([state.pins, state.pendingPins])) {
             state.pins = copy.pins;
             state.pendingPins = copy.pendingPins;
             save(false);
@@ -2926,7 +3059,8 @@
           "aria-expanded",
           "data-state",
           "data-project-id",
-          "data-conversation-id"
+          "data-conversation-id",
+          "data-thread-id"
         ]
       });
     }

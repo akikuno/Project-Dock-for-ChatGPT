@@ -71,6 +71,7 @@ with sync_playwright() as w:
  p.evaluate("window.update({pdPrefs:{trackVisits:false}})")
  d.locator('[data-filter=recent]').wait_for(state='hidden')
  p.keyboard.press('Escape')
+ d.wait_for(state='detached')
  p.keyboard.press('Alt+Shift+k')
  q.fill('study')
  p.keyboard.press('Enter')

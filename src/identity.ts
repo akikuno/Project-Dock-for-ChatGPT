@@ -1,5 +1,5 @@
 import { State, Entry, project } from "./data";
-import { Row } from "./discover";
+import { Row, rootSelector } from "./discover";
 
 // A title-only native row can disclose its stable project ID when expanded.
 // Only a deliberate recovery action can migrate legacy title-keyed data.
@@ -55,11 +55,27 @@ export function recoverLegacy(s: State, old: string, id: string) {
 // Keep no persistent fallback from a project title to an ID.
 const continuity = new WeakMap<HTMLElement, {id: string; name: string}>();
 const unresolved = new WeakMap<HTMLElement,string>();
-let intent: {el: HTMLElement; name: string; path: string; at: number} | undefined;
-export function noteProjectIntent(r: Row) {
-  if (!r.entry && r.nameKey && r.el.isConnected)
-    intent = {el: r.el, name: r.nameKey, path: location.pathname, at: performance.now()};
+const evidence = new WeakMap<HTMLElement,{id:string;name?:string;at:number}>();
+// Short-lived display-only continuity on the same verified project route.
+// Never used for a pin, alias, star, drag write, or any persistent identity.
+type VisualHint = {id:string; name:string; section?:number; el:HTMLElement; at:number};
+const sidebarHints = new WeakMap<Element,Map<string,VisualHint>>();
+function rememberVisual(row:Row) {
+  const root=row.el.closest(rootSelector);
+  if (!root || !row.nameKey || !row.key.startsWith("p:")) return;
+  let map=sidebarHints.get(root);
+  if (!map) sidebarHints.set(root,map=new Map());
+  map.set(row.nameKey,{id:row.key,name:row.nameKey,section:row.section,el:row.el,at:performance.now()});
 }
+let activeLayout: {id:string;name:string;section?:number} | undefined;
+let layoutIntent: (typeof activeLayout & {at:number}) | undefined;
+export function noteLayoutIntent(row?:Row, visible:Row[] = []) {
+  if (row) for (const r of visible) if (!r.entry && !r.layoutOnly && r.el.isConnected) rememberVisual(r);
+  const known = row && continuity.get(row.el);
+  layoutIntent = row && known && row.nameKey === known.name && row.key === known.id
+    ? {id:known.id,name:known.name,section:row.section,at:performance.now()} : undefined;
+}
+
 export function resolveIdentities(rows: Row[]): Row[] {
   const heads = rows.filter(r => !r.entry);
   const groups = new Map<string, Row[]>();
@@ -68,34 +84,61 @@ export function resolveIdentities(rows: Row[]): Row[] {
     const group = groups.get(r.nameKey) || [];
     group.push(r); groups.set(r.nameKey, group);
   }
-  const active = project(location.pathname);
-  const clicked = intent && performance.now() - intent.at < 2500 ? intent : undefined;
-  if (intent && (!clicked || location.pathname !== intent.path)) intent = undefined;
-  for (const r of heads) {
-    if (!r.key.startsWith("p:") && clicked && active &&
-        clicked.path !== location.pathname && r.el === clicked.el &&
-        r.nameKey === clicked.name && groups.get(r.nameKey)?.length === 1) {
-      // A trusted interaction with this very native node followed by a project URL.
-      // No matching by name after a node replacement.
-      r.key = active;
+  const active = project(location.pathname) ||
+    (location.pathname.match(/^\/g\/(g-p-[\w-]+)\/c\/[\w-]+\/?$/)?.[1] ? "p:"+location.pathname.split("/")[2] : "");
+  if (!active || activeLayout?.id !== active) activeLayout = undefined;
+  if (layoutIntent && performance.now()-layoutIntent.at>2500) layoutIntent=undefined;
+  if (active && layoutIntent?.id === active) {
+    activeLayout = layoutIntent;
+    layoutIntent = undefined;
+  }
+  // Child URLs can remain from the previous render. Direct native IDs are
+  // authoritative; inferred membership must be unambiguous and stable.
+  const observed = heads.map(r=>({row:r,key:r.key}));
+  for (const row of heads) {
+    if (!row.inferred || !row.key.startsWith("p:")) { evidence.delete(row.el); continue; }
+    const conflict = observed.some(x=>x.row!==row && x.key===row.key &&
+      (x.row.section===row.section || x.row.nameKey!==row.nameKey));
+    const previous = evidence.get(row.el);
+    if (conflict || !previous || previous.id!==row.key || previous.name!==row.nameKey) {
+      evidence.set(row.el,{id:row.key,name:row.nameKey,at:performance.now()});
+      row.evidencePending = !conflict;
+      row.key = row.nameKey || "n:";
+    } else if (performance.now()-previous.at < 250) {
+      row.evidencePending = true;
+      row.key = row.nameKey || "n:";
     }
+  }
+  const confirmed = heads.filter(r=>r.key.startsWith("p:"));
+  const current = confirmed.filter(r=>r.key===active);
+  if (current.length===1 && current[0].nameKey && groups.get(current[0].nameKey)?.length===1)
+    activeLayout = {id:active,name:current[0].nameKey,section:current[0].section};
+  for (const r of heads) {
     if (r.key.startsWith("p:")) {
       continuity.set(r.el, {id: r.key, name: r.nameKey || ""});
+      if (groups.get(r.nameKey || "")?.length===1) rememberVisual(r);
       continue;
     }
     const prior = continuity.get(r.el);
-    if (prior && prior.id === active && prior.name === r.nameKey &&
-        groups.get(r.nameKey || "")?.length === 1 && r.el.ariaExpanded === "true") {
-      r.key = prior.id;
-      continue;
-    }
     const members = rows.filter(x => x.entry && x.owner === r);
     // A previously verified, unchanged native node may keep its visual position
     // when collapsed. Never use this continuity hint for any private content,
     // edits, search results, or attribution of chats.
-    if (prior && prior.name === r.nameKey && groups.get(r.nameKey || "")?.length === 1 &&
-        r.el.ariaExpanded === "false" && !members.length) {
-      r.key = prior.id;
+    const closed = r.el.ariaExpanded !== "true" && !members.length;
+    const root = r.el.closest(rootSelector);
+    const replacement = root && sidebarHints.get(root)?.get(r.nameKey || "");
+    const replacementId = closed && replacement && replacement.section===r.section &&
+      replacement.el !== r.el && !replacement.el.isConnected &&
+      !confirmed.some(x=>x.key===replacement.id) ? replacement.id : undefined;
+    const hint = prior && prior.name === r.nameKey && !confirmed.some(x=>x.key===prior.id) &&
+      (closed || prior.id===active)
+      ? prior.id
+      : activeLayout && activeLayout.name===r.nameKey && activeLayout.section===r.section &&
+        !confirmed.some(x=>x.key===activeLayout!.id) ? activeLayout.id : replacementId;
+    if (hint && groups.get(r.nameKey || "")?.length === 1) {
+      r.key = hint;
+      continuity.set(r.el,{id:hint,name:r.nameKey || ""});
+      rememberVisual(r); // layout only: never use this hint to authorize edits
       r.layoutOnly = true;
     } else {
       continuity.delete(r.el);

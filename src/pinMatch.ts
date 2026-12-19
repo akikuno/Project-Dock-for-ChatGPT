@@ -16,7 +16,11 @@ export async function matchPins(state: State, rows: Row[]) {
   if (!wait?.length) return false;
   const found = await Promise.all(
     rows
-      .filter((r) => r.entry)
+      .filter((r) => {
+        if (!r.entry || r.layoutOnly || !r.key.startsWith("p:")) return false;
+        const explicit = new URL(r.entry.url).pathname.match(/^\/g\/(g-p-[\w-]+)\/c\//)?.[1];
+        return !explicit || r.key === "p:" + explicit;
+      })
       .map(async (r) => ({ r, id: await fingerprint(r.entry!) })),
   );
   let changed = false;

@@ -5,6 +5,7 @@ type Drop = { el: HTMLElement; folder?: string; row?: Row; after?: boolean };
 type Session = {
   id: number;
   source: Row;
+  activation: HTMLElement;
   x: number;
   y: number;
   startX: number;
@@ -17,7 +18,7 @@ export function listenForProjects(
     key: string,
     target: Row,
   ) => { row: Row; after: boolean } | undefined,
-  commit: (key: string, drop: Drop) => void,
+  commit: (source: Row, drop: Drop, activation: HTMLElement) => void,
 ) {
   let session: Session | undefined,
     marker: HTMLElement | undefined,
@@ -39,6 +40,7 @@ export function listenForProjects(
       if (target.matches("pd-create")) return { el: target, folder: "" };
     }
     const source = session.source;
+    if (source.layoutOnly) return; // only explicit folder targets can verify a closed row
     const candidates = rows().filter(
       (r) =>
         !r.entry &&
@@ -156,7 +158,10 @@ export function listenForProjects(
       const source = rows().find(
         (r) =>
           !r.entry &&
-          r.el.querySelector("[data-pd-move]:not([hidden])") &&
+          (r.el.querySelector("[data-pd-move]:not([hidden])") ||
+            (r.layoutOnly && (r.kind === "projects" || r.kind === "pinned" ||
+              (r.kind === "unknown" && r.el.matches("[aria-expanded],[role=treeitem],[data-testid*=project]"))) &&
+              r.el.ariaExpanded !== "true")) &&
           (r.el.contains(target) ||
             (root &&
               root.contains(r.el) &&
@@ -182,6 +187,7 @@ export function listenForProjects(
       }
       session = {
         source,
+        activation: target instanceof HTMLElement && source.el.contains(target) ? target : source.el,
         id: e.pointerId,
         x: e.clientX,
         y: e.clientY,
@@ -189,14 +195,17 @@ export function listenForProjects(
         startY: e.clientY,
         active: false,
       };
-      e.stopImmediatePropagation();
+      // Block known native drag sensors on an already identified draggable
+      // wrapper, but allow normal native pointerdown on title-only rows.
+      if (handle || (!source.layoutOnly && source.el.closest('[draggable="true"]')))
+        e.stopImmediatePropagation();
     },
     true,
   );
   window.addEventListener(
     "mousedown",
     (e) => {
-      if (session && e.button === 0) {
+      if (session?.active && e.button === 0) {
         e.stopImmediatePropagation();
         e.preventDefault();
       }
@@ -266,12 +275,13 @@ export function listenForProjects(
       e.preventDefault();
       e.stopImmediatePropagation();
       const dest = identify(e.clientX, e.clientY),
-        key = session.source.key;
-      const same = rows().some(r => r.el === session!.source.el && r.key === key && !r.layoutOnly);
+        source = session.source, activation=session.activation;
+      const same = rows().some(r => r.el === source.el && r.nameKey === source.nameKey &&
+        (r.key === source.key || (source.layoutOnly && !r.layoutOnly && source.key.startsWith("u:"))));
       end();
       if (dest && same) {
         diag.drag[dest.row ? "project" : "folder"]++;
-        commit(key, dest);
+        commit(source, dest, activation);
       } else diag.drag.miss++;
     },
     true,

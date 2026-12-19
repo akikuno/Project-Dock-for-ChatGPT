@@ -762,3 +762,57 @@ pd-undo-toast button {
 pd-folder .pd-open, pd-folder .pd-open * { user-select: none; -webkit-user-select: none; }
 /* Keep the header itself as the drag target even over the flexible name area. */
 pd-folder .pd-open .pd-folder-name { pointer-events: none; }
+
+/* Color selection is shared by folders and project appearance. */
+[data-pd-tree] .pd-colors {
+  display: grid;
+  gap: 8px;
+}
+[data-pd-tree] .pd-palette {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 9px;
+  padding: 5px 2px;
+}
+[data-pd-tree] .pd-swatch {
+  flex: 0 0 27px;
+  width: 27px;
+  height: 27px;
+  padding: 0;
+  border: 1px solid #8885;
+  border-radius: 50%;
+  background: var(--pd-swatch, CanvasText);
+  box-sizing: border-box;
+  position: relative;
+}
+[data-pd-tree] .pd-swatch[data-pd-color="default"] {
+  background: Canvas;
+  border: 2px solid CanvasText;
+}
+[data-pd-tree] .pd-swatch[data-pd-color="default"]::after {
+  content: "";
+  position: absolute;
+  width: 17px;
+  height: 2px;
+  background: CanvasText;
+  left: 3px;
+  top: 11px;
+  transform: rotate(-45deg);
+}
+[data-pd-tree] .pd-swatch[data-pd-color="custom"] {
+  background: Canvas;
+  border: 1px dashed CanvasText;
+  color: CanvasText;
+  line-height: 1;
+  font-size: 16px;
+}
+[data-pd-tree] .pd-swatch[aria-pressed="true"] {
+  outline: 2px solid CanvasText;
+  outline-offset: 2px;
+}
+[data-pd-tree] .pd-swatch:focus-visible {
+  outline: 2px solid #398be9;
+  outline-offset: 3px;
+}

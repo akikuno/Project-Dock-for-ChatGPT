@@ -1,5 +1,5 @@
 import { tr, initLanguage } from "./i18n";
-import { keyStore, openSync, publish } from "./vault";
+import { keyStore, openSync, publish, derive, salt, envelope } from "./vault";
 import { disk, dispatch } from "./disk";
 import { reconcileOrder } from "./orderSync";
 // A missing remote key is never a deletion. Only an explicit tombstone deletes.
@@ -29,6 +29,18 @@ const stable = (v: unknown) =>
       : item,
   );
 const same = (a: unknown, b: unknown) => stable(a) === stable(b);
+type FolderRecord = {folder: Folder; index:number};
+function mergeFolder(local: FolderRecord, remote: FolderRecord, base: FolderRecord): FolderRecord {
+  const folder = {} as Record<string, unknown>;
+  const l = local.folder as unknown as Record<string, unknown>;
+  const r = remote.folder as unknown as Record<string, unknown>;
+  const b = base.folder as unknown as Record<string, unknown>;
+  for (const k of new Set([...Object.keys(l),...Object.keys(r),...Object.keys(b)])) {
+    const value = !same(l[k],b[k]) ? l[k] : r[k];
+    if (value !== undefined) folder[k] = value;
+  }
+  return {folder:folder as unknown as Folder,index:local.index !== base.index ? local.index : remote.index};
+}
 async function reconcile() {
   const local = await disk.get([
     "native3",
@@ -62,6 +74,12 @@ async function reconcile() {
       : remote[k] === undefined
         ? here[k]
         : remote[k];
+    // A deletion wins over simultaneous modifications of an existing folder.
+    // A later explicit restore can recreate it once deletion has been observed.
+    if (k.startsWith("fd:") && base[k]) {
+      if (remote[k] === null || here[k] === undefined) value = null;
+      else if (here[k] && remote[k]) value = mergeFolder(here[k] as FolderRecord, remote[k] as FolderRecord, base[k] as FolderRecord);
+    }
     // A conflicting name-to-ID association is unsafe; never pick one by recency.
     if (identity && here[k] && remote[k] && !same(here[k], remote[k]))
       value = { id: null };
@@ -77,7 +95,7 @@ async function reconcile() {
       const item = v as { folder: Folder; index: number };
       if (item.folder.id !== k.slice(3) || !Number.isInteger(item.index))
         throw Error("Invalid folder");
-      list.push(item);
+      list.push(structuredClone(item));
     } else if (k.startsWith("identity:")) {
       const id = (v as { id: string | null })?.id;
       if (id !== null && typeof id !== "string") throw Error("Invalid identity");
@@ -90,6 +108,52 @@ async function reconcile() {
     (a, b) => a.index - b.index || a.folder.id.localeCompare(b.folder.id),
   );
   const folders = list.map((item) => item.folder);
+  // Repair only references to a folder that is explicitly deleted. A partial
+  // or otherwise malformed envelope is not interpreted as a deletion.
+  const byId = new Map(folders.map(f => [f.id,f]));
+  function survivingParent(id:string):string {
+    const seen = new Set<string>();
+    while (id && !byId.has(id)) {
+      if (seen.has(id)) return "";
+      seen.add(id);
+      if (patch["fd:"+id] !== null && remote["fd:"+id] !== null) throw Error("Missing folder");
+      const prior = (here["fd:"+id] ?? base["fd:"+id]) as FolderRecord | undefined;
+      id = prior?.folder.parent || "";
+    }
+    return id;
+  }
+  for (const f of folders) {
+    const parent = survivingParent(f.parent);
+    if (parent !== f.parent) f.parent = parent;
+  }
+  for (const [key,id] of Object.entries(locations)) {
+    const target = survivingParent(id);
+    if (target !== id) {
+      if (target) locations[key] = target; else delete locations[key];
+      patch["loc:"+key] = target || null;
+    }
+  }
+  // Two independent legal moves can form a cycle. Break it deterministically
+  // without deleting a folder or project; keep the old tree in local history.
+  for (const f of folders) {
+    const path:string[] = [];
+    let id = f.id;
+    while (id) {
+      if (path.includes(id)) {
+        const first = path.slice(path.indexOf(id)).sort()[0];
+        byId.get(first)!.parent = "";
+        break;
+      }
+      path.push(id);
+      id = byId.get(id)!.parent;
+    }
+  }
+  for (const [index,item] of list.entries()) {
+    item.index = index;
+    const key = "fd:" + item.folder.id;
+    if (!same(item,remote[key])) patch[key] = item;
+    else delete patch[key];
+  }
   // Wait for the remaining keys if Chrome delivers a tree in several events.
   const next = check({ ...current, folders, locations,
     ...(current.projectIds || Object.keys(projectIds).length ? { projectIds } : {}),
@@ -111,6 +175,7 @@ async function reconcile() {
   Object.assign(next, ordered);
   const updated: Entries = {};
   if (!local.encryptedReady) updated.encryptedReady = true;
+  updated.syncSalt = key.salt;
   if (!same(base, entries(next))) updated.folderBase = entries(next);
   if (!same(current, next)) {
     updated.folderBackup = current;
@@ -123,6 +188,34 @@ async function reconcile() {
   }
   if (!orderOK) throw Error("Order sync pending");
   return folders.length;
+}
+// Explicit setup and stop are serialized with reconciliation. Absence of data
+// never resets the sync base unless the user explicitly starts a new sync.
+async function setupSync(arg: {mode:string; password:string}) {
+  const {mode,password} = arg || {};
+  if (!["enable","join"].includes(mode) || typeof password !== "string" ||
+      Array.from(password.trim()).length < 4 || password.length > 512) throw Error("Password");
+  const current = await disk.get(["native3","syncSalt","folderBase"]);
+  const raw = await chrome.storage.sync.get(null);
+  const box = envelope(raw);
+  if (mode === "join" && !box) return "missing";
+  if (mode === "enable" && box) return "existing";
+  if (mode === "enable" && await keyStore()) return "key";
+  const key = await derive(password, box?.salt ?? salt());
+  await openSync(raw, key);
+  // Chrome may deliver data while deriving the key. Do not overwrite it.
+  if (!same(raw, await chrome.storage.sync.get(null))) throw Error("Sync changed");
+  if (mode === "enable" || current.syncSalt !== key.salt) {
+    await disk.set({
+      encryptedReady: mode === "join",
+      syncSalt: key.salt,
+      // Joining an unrelated sync group: remote data wins for overlapping IDs;
+      // non-overlapping local settings are still retained.
+      folderBase: mode === "enable" ? {} : entries(check(structuredClone((current.native3 as State) ?? blank()))),
+    });
+  }
+  await keyStore(key);
+  return await reconcile().catch(() => null);
 }
 function reconcileLater(): number {
   void queue();
@@ -180,7 +273,11 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
     sender.id === chrome.runtime.id &&
     sender.url?.startsWith(chrome.runtime.getURL("")) === true;
   const { localVault: op, arg } = message;
-  serial(() => dispatch(op, arg, internal)).then(
+  serial<unknown>(() => {
+    if (internal && op === "setupSync") return setupSync(arg);
+    if (internal && op === "stopSync") return keyStore(null).then(() => true);
+    return dispatch(op, arg, internal);
+  }).then(
     (value) => {
       reply({ ok: true, value });
       if (
@@ -192,7 +289,7 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
         void badge(op === "status" ? value : "open");
       if (
         op === "unlock" ||
-        ((op === "undoState" || op === "saveState") && value === true) ||
+        ((op === "undoState" || op === "saveState" || op === "restoreState") && !!value) ||
         (op === "set" && (arg.native3 || "syncPins" in arg))
       )
         void queue();

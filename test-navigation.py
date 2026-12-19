@@ -64,6 +64,7 @@ with sync_playwright() as pw:
     daily.locator('span').click()
     page.locator('#daily-chats a').wait_for(state='detached')
     page.wait_for_function("document.querySelector('#daily').dataset.pdDepth==='1'")
+    daily.locator('pd-appearance').wait_for(state='detached')
     assert daily.locator('pd-appearance').count()==0
     daily.locator('span').click(); filed()
     # Full native wrapper replacement with the stable link keeps the saved state.
@@ -111,7 +112,7 @@ with sync_playwright() as pw:
     d=edit()
     group=d.locator('.pd-appearance-fields')
     group.locator('.pd-icon-line input').fill('🔬')
-    group.locator('select[aria-label="Project color"]').select_option('custom')
+    group.locator('[data-pd-color="custom"]').click()
     group.locator('input[type=color]').fill('#35a8c7')
     d.locator('button[type=submit]').click()
     d.wait_for(state='detached')
@@ -137,7 +138,7 @@ with sync_playwright() as pw:
     study.locator('svg[data-pd-glyph=color]').wait_for()
     assert study.locator('svg[data-pd-glyph=color]').evaluate("e=>getComputedStyle(e).stroke")=='rgb(53, 168, 199)'
     d=edit()
-    d.locator('.pd-appearance-fields select[aria-label="Project color"]').select_option('')
+    d.locator('.pd-appearance-fields [data-pd-color="default"]').click()
     d.locator('button[type=submit]').click()
     d.wait_for(state='detached')
     page.wait_for_function("()=>!document.querySelector('#study [data-pd-glyph],#study pd-appearance')")

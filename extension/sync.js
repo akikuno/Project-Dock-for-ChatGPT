@@ -42,6 +42,7 @@
     "\u7D75\u6587\u5B57\u3092\u8A2D\u5B9A\u3057\u305F\u5834\u5408\u3001\u8272\u306F\u30A2\u30A4\u30B3\u30F3\u306E\u80CC\u666F\u306B\u53CD\u6620\u3055\u308C\u307E\u3059\u3002": ["When using an emoji, the color is applied to its background.", "\u4F7F\u7528\u8868\u60C5\u7B26\u53F7\u65F6\uFF0C\u989C\u8272\u5E94\u7528\u4E8E\u56FE\u6807\u80CC\u666F\u3002", "\u4F7F\u7528\u8868\u60C5\u7B26\u865F\u6642\uFF0C\u984F\u8272\u5957\u7528\u81F3\u5716\u793A\u80CC\u666F\u3002", "\uC774\uBAA8\uC9C0\uB97C \uC0AC\uC6A9\uD558\uBA74 \uC0C9\uC0C1\uC774 \uC544\uC774\uCF58 \uBC30\uACBD\uC5D0 \uC801\uC6A9\uB429\uB2C8\uB2E4."],
     "\u30D5\u30A9\u30EB\u30C0\u30FC\u306E\u8272": ["Folder color", "\u6587\u4EF6\u5939\u989C\u8272", "\u8CC7\u6599\u593E\u984F\u8272", "\uD3F4\uB354 \uC0C9\uC0C1"],
     "\u6A19\u6E96\u306E\u8272": ["Default", "\u9ED8\u8BA4", "\u9810\u8A2D", "\uAE30\uBCF8"],
+    "\u30A4\u30A8\u30ED\u30FC": ["Yellow", "\u9EC4\u8272", "\u9EC3\u8272", "\uB178\uB791"],
     "\u30D6\u30EB\u30FC": ["Blue", "\u84DD\u8272", "\u85CD\u8272", "\uD30C\uB791"],
     "\u30B0\u30EA\u30FC\u30F3": ["Green", "\u7EFF\u8272", "\u7DA0\u8272", "\uCD08\uB85D"],
     "\u30AA\u30EC\u30F3\u30B8": ["Orange", "\u6A59\u8272", "\u6A58\u8272", "\uC8FC\uD669"],
@@ -256,7 +257,8 @@
     "\u8A2D\u5B9A\u304C\u66F4\u65B0\u3055\u308C\u307E\u3057\u305F\u3002\u958B\u304D\u76F4\u3057\u3066\u304F\u3060\u3055\u3044\u3002": ["Settings changed. Reopen this dialog.", "\u8BBE\u7F6E\u5DF2\u66F4\u65B0\uFF0C\u8BF7\u91CD\u65B0\u6253\u5F00\u5BF9\u8BDD\u6846\u3002", "\u8A2D\u5B9A\u5DF2\u66F4\u65B0\uFF0C\u8ACB\u91CD\u65B0\u958B\u555F\u5C0D\u8A71\u6846\u3002", "\uC124\uC815\uC774 \uBCC0\uACBD\uB418\uC5C8\uC2B5\uB2C8\uB2E4. \uB300\uD654 \uC0C1\uC790\uB97C \uB2E4\uC2DC \uC5EC\uC138\uC694."],
     "\u65E7\u7248\u306E\u8A2D\u5B9A\u3092\u5F15\u304D\u7D99\u3050": ["Recover legacy settings", "\u6062\u590D\u65E7\u7248\u8BBE\u7F6E", "\u5FA9\u539F\u820A\u7248\u8A2D\u5B9A", "\uC774\uC804 \uBC84\uC804 \uC124\uC815 \uBCF5\uAD6C"],
     "\u540C\u540D\u306E\u65E7\u30D7\u30ED\u30B8\u30A7\u30AF\u30C8\u304C\u3053\u306E\u30D7\u30ED\u30B8\u30A7\u30AF\u30C8\u3068\u540C\u3058\u3082\u306E\u3067\u3042\u308B\u3053\u3068\u3092\u78BA\u8A8D\u3057\u307E\u3057\u305F\u304B\uFF1F\u65E7\u7248\u306E\u8A2D\u5B9A\u3092\u5F15\u304D\u7D99\u304E\u307E\u3059\u3002": ["Confirm that the old project with the same name is this very project before recovering its settings.", "\u8BF7\u786E\u8BA4\u65E7\u7248\u540C\u540D\u9879\u76EE\u786E\u5B9E\u662F\u5F53\u524D\u9879\u76EE\uFF0C\u7136\u540E\u6062\u590D\u8BBE\u7F6E\u3002", "\u8ACB\u78BA\u8A8D\u820A\u7248\u540C\u540D\u5C08\u6848\u78BA\u5BE6\u662F\u76EE\u524D\u5C08\u6848\uFF0C\u518D\u5FA9\u539F\u8A2D\u5B9A\u3002", "\uAC19\uC740 \uC774\uB984\uC758 \uC774\uC804 \uD504\uB85C\uC81D\uD2B8\uAC00 \uD604\uC7AC \uD504\uB85C\uC81D\uD2B8\uC640 \uB3D9\uC77C\uD55C\uC9C0 \uD655\uC778\uD55C \uD6C4 \uC124\uC815\uC744 \uBCF5\uAD6C\uD569\uB2C8\uB2E4."],
-    "\u30D7\u30ED\u30B8\u30A7\u30AF\u30C8\u306E\u6574\u7406\u30DC\u30BF\u30F3\u304C\u898B\u3064\u304B\u3089\u306A\u3044\u5834\u5408\u306F\u3001\u305D\u306E\u30D7\u30ED\u30B8\u30A7\u30AF\u30C8\u3092\u4E00\u5EA6\u958B\u3044\u3066\u304F\u3060\u3055\u3044\u3002\u8A2D\u5B9A\u306FChrome\u30D7\u30ED\u30D5\u30A3\u30FC\u30EB\u5358\u4F4D\u3067\u3059\u3002\u7570\u306A\u308BChatGPT\u30A2\u30AB\u30A6\u30F3\u30C8\u306B\u306F\u5225\u306EChrome\u30D7\u30ED\u30D5\u30A3\u30FC\u30EB\u3092\u4F7F\u7528\u3057\u3066\u304F\u3060\u3055\u3044\u3002": ["If organization controls are missing, open the project once. Settings belong to your Chrome profile. Use separate Chrome profiles for different ChatGPT accounts.", "\u5982\u679C\u672A\u663E\u793A\u6574\u7406\u6309\u94AE\uFF0C\u8BF7\u5148\u6253\u5F00\u8BE5\u9879\u76EE\u3002\u8BBE\u7F6E\u6309 Chrome \u4E2A\u4EBA\u8D44\u6599\u4FDD\u5B58\u3002\u4E0D\u540C ChatGPT \u8D26\u53F7\u8BF7\u4F7F\u7528\u4E0D\u540C\u7684 Chrome \u4E2A\u4EBA\u8D44\u6599\u3002", "\u5982\u679C\u672A\u986F\u793A\u6574\u7406\u6309\u9215\uFF0C\u8ACB\u5148\u958B\u555F\u8A72\u5C08\u6848\u3002\u8A2D\u5B9A\u4F9D Chrome \u500B\u4EBA\u8CC7\u6599\u5132\u5B58\u3002\u4E0D\u540C ChatGPT \u5E33\u865F\u8ACB\u4F7F\u7528\u4E0D\u540C\u7684 Chrome \u500B\u4EBA\u8CC7\u6599\u3002", "\uC815\uB9AC \uBC84\uD2BC\uC774 \uBCF4\uC774\uC9C0 \uC54A\uC73C\uBA74 \uD574\uB2F9 \uD504\uB85C\uC81D\uD2B8\uB97C \uD55C \uBC88 \uC5EC\uC138\uC694. \uC124\uC815\uC740 Chrome \uD504\uB85C\uD544 \uB2E8\uC704\uC785\uB2C8\uB2E4. \uB2E4\uB978 ChatGPT \uACC4\uC815\uC5D0\uB294 \uBCC4\uB3C4\uC758 Chrome \uD504\uB85C\uD544\uC744 \uC0AC\uC6A9\uD558\uC138\uC694."]
+    "\u30D7\u30ED\u30B8\u30A7\u30AF\u30C8\u306E\u6574\u7406\u30DC\u30BF\u30F3\u304C\u898B\u3064\u304B\u3089\u306A\u3044\u5834\u5408\u306F\u3001\u305D\u306E\u30D7\u30ED\u30B8\u30A7\u30AF\u30C8\u3092\u4E00\u5EA6\u958B\u3044\u3066\u304F\u3060\u3055\u3044\u3002\u8A2D\u5B9A\u306FChrome\u30D7\u30ED\u30D5\u30A3\u30FC\u30EB\u5358\u4F4D\u3067\u3059\u3002\u7570\u306A\u308BChatGPT\u30A2\u30AB\u30A6\u30F3\u30C8\u306B\u306F\u5225\u306EChrome\u30D7\u30ED\u30D5\u30A3\u30FC\u30EB\u3092\u4F7F\u7528\u3057\u3066\u304F\u3060\u3055\u3044\u3002": ["If organization controls are missing, open the project once. Settings belong to your Chrome profile. Use separate Chrome profiles for different ChatGPT accounts.", "\u5982\u679C\u672A\u663E\u793A\u6574\u7406\u6309\u94AE\uFF0C\u8BF7\u5148\u6253\u5F00\u8BE5\u9879\u76EE\u3002\u8BBE\u7F6E\u6309 Chrome \u4E2A\u4EBA\u8D44\u6599\u4FDD\u5B58\u3002\u4E0D\u540C ChatGPT \u8D26\u53F7\u8BF7\u4F7F\u7528\u4E0D\u540C\u7684 Chrome \u4E2A\u4EBA\u8D44\u6599\u3002", "\u5982\u679C\u672A\u986F\u793A\u6574\u7406\u6309\u9215\uFF0C\u8ACB\u5148\u958B\u555F\u8A72\u5C08\u6848\u3002\u8A2D\u5B9A\u4F9D Chrome \u500B\u4EBA\u8CC7\u6599\u5132\u5B58\u3002\u4E0D\u540C ChatGPT \u5E33\u865F\u8ACB\u4F7F\u7528\u4E0D\u540C\u7684 Chrome \u500B\u4EBA\u8CC7\u6599\u3002", "\uC815\uB9AC \uBC84\uD2BC\uC774 \uBCF4\uC774\uC9C0 \uC54A\uC73C\uBA74 \uD574\uB2F9 \uD504\uB85C\uC81D\uD2B8\uB97C \uD55C \uBC88 \uC5EC\uC138\uC694. \uC124\uC815\uC740 Chrome \uD504\uB85C\uD544 \uB2E8\uC704\uC785\uB2C8\uB2E4. \uB2E4\uB978 ChatGPT \uACC4\uC815\uC5D0\uB294 \uBCC4\uB3C4\uC758 Chrome \uD504\uB85C\uD544\uC744 \uC0AC\uC6A9\uD558\uC138\uC694."],
+    "\u30D7\u30ED\u30B8\u30A7\u30AF\u30C8ID\u3092\u78BA\u8A8D\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F\u3002\u958B\u3044\u3066\u304B\u3089\u518D\u5EA6\u79FB\u52D5\u3057\u3066\u304F\u3060\u3055\u3044\u3002": ["Could not verify the project ID. Open the project and try moving it again.", "\u65E0\u6CD5\u786E\u8BA4\u9879\u76EE ID\u3002\u8BF7\u6253\u5F00\u9879\u76EE\u540E\u518D\u5C1D\u8BD5\u79FB\u52A8\u3002", "\u7121\u6CD5\u78BA\u8A8D\u5C08\u6848 ID\u3002\u8ACB\u958B\u555F\u5C08\u6848\u5F8C\u518D\u5617\u8A66\u79FB\u52D5\u3002", "\uD504\uB85C\uC81D\uD2B8 ID\uB97C \uD655\uC778\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4. \uD504\uB85C\uC81D\uD2B8\uB97C \uC5F4\uACE0 \uB2E4\uC2DC \uC774\uB3D9\uD558\uC138\uC694."]
   };
   var messages_default = messages;
 
@@ -550,6 +552,10 @@
       list.pop();
     return list;
   }
+  function renew(next, prev) {
+    for (const k of ["orderTime", "starsTime", "pinsTime"])
+      next[k] = Math.max(Date.now(), (prev[k] || 0) + 1);
+  }
 
   // src/disk.ts
   var sessionID = "pdLocalKey";
@@ -773,6 +779,16 @@
       await disk.set({ native3: next });
       return true;
     }
+    if (internal && op === "restoreState") {
+      if (!arg?.expected || !arg?.next) throw Error("Invalid restore");
+      const current = (await disk.get("native3")).native3;
+      const canonical = (value) => JSON.stringify(value, (_, item) => item && typeof item === "object" && !Array.isArray(item) ? Object.fromEntries(Object.keys(item).sort().map((k) => [k, item[k]])) : item);
+      if (canonical(current) !== canonical(arg.expected)) return false;
+      const next = check(structuredClone(arg.next));
+      renew(next, current);
+      await disk.set({ native3: next, previousImport: current });
+      return next;
+    }
     if (op === "undoState") {
       if (!arg || !arg.expected || !arg.previous) throw Error("Invalid undo");
       const current = (await disk.get("native3")).native3;
@@ -934,6 +950,17 @@
     ) : item
   );
   var same = (a, b) => stable(a) === stable(b);
+  function mergeFolder(local2, remote, base) {
+    const folder = {};
+    const l = local2.folder;
+    const r = remote.folder;
+    const b = base.folder;
+    for (const k of /* @__PURE__ */ new Set([...Object.keys(l), ...Object.keys(r), ...Object.keys(b)])) {
+      const value = !same(l[k], b[k]) ? l[k] : r[k];
+      if (value !== void 0) folder[k] = value;
+    }
+    return { folder, index: local2.index !== base.index ? local2.index : remote.index };
+  }
   async function reconcile() {
     const local2 = await disk.get([
       "native3",
@@ -960,6 +987,10 @@
       if (!k.startsWith("fd:") && !k.startsWith("loc:") && !identity && !k.startsWith("appearance:")) continue;
       const changed = !same(here[k], base[k]);
       let value = changed ? here[k] ?? null : remote[k] === void 0 ? here[k] : remote[k];
+      if (k.startsWith("fd:") && base[k]) {
+        if (remote[k] === null || here[k] === void 0) value = null;
+        else if (here[k] && remote[k]) value = mergeFolder(here[k], remote[k], base[k]);
+      }
       if (identity && here[k] && remote[k] && !same(here[k], remote[k]))
         value = { id: null };
       if (value != null) merged[k] = value;
@@ -974,7 +1005,7 @@
         const item = v;
         if (item.folder.id !== k.slice(3) || !Number.isInteger(item.index))
           throw Error("Invalid folder");
-        list.push(item);
+        list.push(structuredClone(item));
       } else if (k.startsWith("identity:")) {
         const id = v?.id;
         if (id !== null && typeof id !== "string") throw Error("Invalid identity");
@@ -987,6 +1018,49 @@
       (a, b) => a.index - b.index || a.folder.id.localeCompare(b.folder.id)
     );
     const folders = list.map((item) => item.folder);
+    const byId = new Map(folders.map((f) => [f.id, f]));
+    function survivingParent(id) {
+      const seen = /* @__PURE__ */ new Set();
+      while (id && !byId.has(id)) {
+        if (seen.has(id)) return "";
+        seen.add(id);
+        if (patch["fd:" + id] !== null && remote["fd:" + id] !== null) throw Error("Missing folder");
+        const prior = here["fd:" + id] ?? base["fd:" + id];
+        id = prior?.folder.parent || "";
+      }
+      return id;
+    }
+    for (const f of folders) {
+      const parent = survivingParent(f.parent);
+      if (parent !== f.parent) f.parent = parent;
+    }
+    for (const [key2, id] of Object.entries(locations)) {
+      const target = survivingParent(id);
+      if (target !== id) {
+        if (target) locations[key2] = target;
+        else delete locations[key2];
+        patch["loc:" + key2] = target || null;
+      }
+    }
+    for (const f of folders) {
+      const path = [];
+      let id = f.id;
+      while (id) {
+        if (path.includes(id)) {
+          const first = path.slice(path.indexOf(id)).sort()[0];
+          byId.get(first).parent = "";
+          break;
+        }
+        path.push(id);
+        id = byId.get(id).parent;
+      }
+    }
+    for (const [index, item] of list.entries()) {
+      item.index = index;
+      const key2 = "fd:" + item.folder.id;
+      if (!same(item, remote[key2])) patch[key2] = item;
+      else delete patch[key2];
+    }
     const next = check({
       ...current,
       folders,
@@ -1010,6 +1084,7 @@
     Object.assign(next, ordered);
     const updated = {};
     if (!local2.encryptedReady) updated.encryptedReady = true;
+    updated.syncSalt = key.salt;
     if (!same(base, entries(next))) updated.folderBase = entries(next);
     if (!same(current, next)) {
       updated.folderBackup = current;
@@ -1022,6 +1097,30 @@
     }
     if (!orderOK) throw Error("Order sync pending");
     return folders.length;
+  }
+  async function setupSync(arg) {
+    const { mode, password } = arg || {};
+    if (!["enable", "join"].includes(mode) || typeof password !== "string" || Array.from(password.trim()).length < 4 || password.length > 512) throw Error("Password");
+    const current = await disk.get(["native3", "syncSalt", "folderBase"]);
+    const raw = await chrome.storage.sync.get(null);
+    const box = envelope(raw);
+    if (mode === "join" && !box) return "missing";
+    if (mode === "enable" && box) return "existing";
+    if (mode === "enable" && await keyStore()) return "key";
+    const key = await derive(password, box?.salt ?? salt());
+    await openSync(raw, key);
+    if (!same(raw, await chrome.storage.sync.get(null))) throw Error("Sync changed");
+    if (mode === "enable" || current.syncSalt !== key.salt) {
+      await disk.set({
+        encryptedReady: mode === "join",
+        syncSalt: key.salt,
+        // Joining an unrelated sync group: remote data wins for overlapping IDs;
+        // non-overlapping local settings are still retained.
+        folderBase: mode === "enable" ? {} : entries(check(structuredClone(current.native3 ?? blank())))
+      });
+    }
+    await keyStore(key);
+    return await reconcile().catch(() => null);
   }
   function reconcileLater() {
     void queue();
@@ -1072,12 +1171,16 @@
     if (!message?.localVault) return;
     const internal = sender.id === chrome.runtime.id && sender.url?.startsWith(chrome.runtime.getURL("")) === true;
     const { localVault: op, arg } = message;
-    serial(() => dispatch(op, arg, internal)).then(
+    serial(() => {
+      if (internal && op === "setupSync") return setupSync(arg);
+      if (internal && op === "stopSync") return keyStore(null).then(() => true);
+      return dispatch(op, arg, internal);
+    }).then(
       (value) => {
         reply({ ok: true, value });
         if (op === "unlock" || op === "status" || op === "protect" || op === "auto")
           void badge(op === "status" ? value : "open");
-        if (op === "unlock" || (op === "undoState" || op === "saveState") && value === true || op === "set" && (arg.native3 || "syncPins" in arg))
+        if (op === "unlock" || (op === "undoState" || op === "saveState" || op === "restoreState") && !!value || op === "set" && (arg.native3 || "syncPins" in arg))
           void queue();
       },
       () => reply({ ok: false })

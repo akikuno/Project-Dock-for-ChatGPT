@@ -1,5 +1,5 @@
 import { appearanceAllowed, renderAppearance } from "./appearance";
-import { resolveIdentities, noteProjectIntent, hasLegacy } from "./identity";
+import { resolveIdentities, noteLayoutIntent, hasLegacy } from "./identity";
 import { tr, initLanguage } from "./i18n";
 import { local, request } from "./local";
 import { matchPins } from "./pinMatch";
@@ -190,14 +190,16 @@ function live(r: Row) {
     x.el === r.el && x.key === r.key && !x.layoutOnly && !!x.entry === !!r.entry &&
     (!r.entry || x.entry?.url === r.entry.url));
 }
-for (const type of ["click", "keydown"] as const) document.addEventListener(type, e => {
+// A remembered visual slot may survive a replacement of the native row, but
+// only on the already known project's route; the row remains unverified.
+for (const type of ["pointerdown","keydown"] as const) window.addEventListener(type,e=>{
   if (!e.isTrusted || !(e.target instanceof Element) ||
       e.target.closest("pd-control,pd-folder,pd-create,dialog,[aria-haspopup]") ||
       (e instanceof KeyboardEvent && !["Enter"," "].includes(e.key)) ||
-      (e instanceof MouseEvent && (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey))) return;
-  const row = nativeRows.find(r => !r.entry && r.el.contains(e.target as Node));
-  if (row) noteProjectIntent(row);
-}, true);
+      (e instanceof PointerEvent && (e.button!==0 || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey))) return;
+  noteLayoutIntent(rows.find(r=>!r.entry && r.el.contains(e.target as Node)),rows);
+},true);
+window.addEventListener("popstate",()=>noteLayoutIntent());
 function like(r: Row) {
   if (!live(r)) return;
   if (r.entry) toggle(r.key, r.entry);
@@ -335,6 +337,54 @@ function control(r: Row) {
   el.dataset.pdRow = "";
   el.append(box);
 }
+// A closed title-only row can be dragged to a folder. We expand it only after
+// a deliberate drop and wait for independent, native identity evidence. Never
+// infer identity from the route, title, or a historical association alone.
+let pendingDrop = 0;
+window.addEventListener("pointerdown", e => { if (e.isTrusted) pendingDrop++; }, true);
+window.addEventListener("keydown", e => { if (e.isTrusted) pendingDrop++; }, true);
+window.addEventListener("blur", () => pendingDrop++);
+function verifyClosedDrop(source: Row, folder: string, activation: HTMLElement) {
+  const epoch = ++pendingDrop, seq = saveSequence, initialPath = location.pathname;
+  const initialRows = resolveIdentities(findRows());
+  const initial = initialRows.find(r => !r.entry && r.el === source.el && r.nameKey === source.nameKey);
+  if (!initial || !source.el.isConnected || (folder && !state.folders.some(f=>f.id===folder))) return;
+  const conflicting = new Set(initialRows.filter(r=>!r.entry && !r.layoutOnly && r.el!==source.el &&
+    (r.section===source.section || r.nameKey!==source.nameKey)).map(r=>r.key));
+  const cutoff = performance.now() + 3500;
+  let witness:{key:string;el:HTMLElement;at:number}|undefined;
+  function finish() {
+    if (epoch !== pendingDrop || document.hidden) return;
+    if (seq !== saveSequence || (folder && !state.folders.some(f=>f.id===folder))) {
+      notice(tr("設定が更新されました。開き直してください。")); return;
+    }
+    const found=resolveIdentities(findRows()).filter(r=>!r.entry && !r.layoutOnly &&
+        r.key.startsWith("p:") && !conflicting.has(r.key) && r.nameKey===source.nameKey &&
+        r.section===source.section && (!source.key.startsWith("p:") || source.key===r.key));
+    const current=found.length===1 && (found[0].el===source.el ||
+      (source.key.startsWith("p:") && found[0].key===source.key) ||
+      (!source.el.isConnected && source.nativeParent?.isConnected &&
+        found[0].el.parentElement===source.nativeParent)) ? found[0] : undefined;
+    const route = project(location.pathname) ||
+      (location.pathname.match(/^\/g\/(g-p-[\w-]+)\/c\/[\w-]+\/?$/)?.[1] ? "p:"+location.pathname.split("/")[2] : "");
+    if (current && (location.pathname===initialPath || !route || route===current.key)) {
+      if (!witness || witness.el!==current.el || witness.key!==current.key) witness={key:current.key,el:current.el,at:performance.now()};
+      else if (performance.now()-witness.at >= 300) {
+        pendingDrop++;
+        assign(state,current.key,folder);
+        save();
+        return;
+      }
+    } else witness=undefined;
+    if (performance.now() < cutoff) window.setTimeout(finish,70);
+    else notice(tr("プロジェクトIDを確認できませんでした。開いてから再度移動してください。"));
+  }
+  if (initial.layoutOnly && initial.el.ariaExpanded !== "true") {
+    // Trigger the source row's original navigation, not a guessed URL.
+    (initial.el.contains(activation) && activation.isConnected ? activation : initial.el).click();
+  }
+  window.setTimeout(finish,0);
+}
 listenForProjects(
   () => rows,
   (key, target) => {
@@ -359,7 +409,12 @@ listenForProjects(
       after: group.length ? favorite : !favorite,
     };
   },
-  (key, dest) => {
+  (source, dest, activation) => {
+    if (source.layoutOnly) {
+      if (dest.folder !== undefined) verifyClosedDrop(source,dest.folder,activation);
+      return;
+    }
+    const key = source.key;
     if (!rows.some(r => !r.entry && r.key === key && !r.layoutOnly && live(r)) || (dest.row && !live(dest.row))) return;
     if (dest.folder !== undefined) {
       if (dest.folder && !state.folders.some((f) => f.id === dest.folder))
@@ -481,6 +536,7 @@ function tabs() {
   );
   if (!key || !title || !rows.some(r => !r.entry && !r.layoutOnly && r.key === key)) {
     existing?.remove();
+    panel = "";
     return;
   }
   const sig = JSON.stringify([key, panel, state.pins[key], state.links[key]]);
@@ -622,6 +678,7 @@ function render() {
     const before = rows.filter(r => !r.entry && !r.layoutOnly);
     nativeRows = findRows();
     rows = resolveIdentities(nativeRows);
+    if (rows.some(r=>r.evidencePending)) window.setTimeout(schedule,260);
     if (before.some(r => !rows.some(x => !x.entry && !x.layoutOnly && x.el === r.el && x.key === r.key))) {
       document.querySelectorAll<HTMLDialogElement>("dialog[data-pd-tree][open]").forEach(d => d.close());
       document.querySelectorAll("[data-pd-menu]").forEach(e => e.remove());
@@ -630,12 +687,13 @@ function render() {
     if (migrated) save(false);
     if (state.pendingPins?.length) {
       const original = state,
+        initialPins = stable([state.pins,state.pendingPins]),
         copy = structuredClone(state);
       void matchPins(copy, rows).then((changed) => {
         if (
           changed &&
           original === state &&
-          original.pinsTime === copy.pinsTime && stable(original.pins) === stable(state.pins)
+          original.pinsTime === copy.pinsTime && initialPins === stable([state.pins,state.pendingPins])
         ) {
           state.pins = copy.pins;
           state.pendingPins = copy.pendingPins;
@@ -678,6 +736,7 @@ function render() {
         "data-state",
         "data-project-id",
         "data-conversation-id",
+        "data-thread-id",
       ],
     });
   }

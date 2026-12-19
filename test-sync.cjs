@@ -268,6 +268,28 @@ const state = {
   await machine(x)(); await machine(y)();
   assert.deepEqual(y.native3.projectAppearance, {});
   console.log("PASS encrypted project appearance, cross-device edit, reset, restart, preserved folders/order");
+  // Concurrent non-overlapping folder edits must merge rather than revert.
+  const f = x.native3.folders[0].id;
+  x.native3.folders[0].name = "Renamed concurrently";
+  x.native3.folders[0].starred = true;
+  y.native3.folders[0].closed = !x.native3.folders[0].closed;
+  await left(); await right(); await left();
+  assert.equal(x.native3.folders.find(z=>z.id===f).name,"Renamed concurrently");
+  assert.equal(y.native3.folders.find(z=>z.id===f).starred,true);
+  assert.equal(x.native3.folders.find(z=>z.id===f).closed,y.native3.folders.find(z=>z.id===f).closed);
+  console.log("PASS concurrent rename/star and collapse merged");
+  // A deleted empty folder and a concurrent assignment into it must converge.
+  const fresh = {id:"f-deleted-concurrently",name:"Temporary",parent:"",closed:false};
+  x.native3.folders.push(fresh); await left(); await right();
+  x.native3.folders = x.native3.folders.filter(z=>z.id!==fresh.id);
+  y.native3.locations["p:g-p-concurrent"]=fresh.id;
+  await left(); await right(); await left();
+  assert(!x.native3.folders.some(z=>z.id===fresh.id));
+  assert(!y.native3.folders.some(z=>z.id===fresh.id));
+  assert.equal(y.native3.locations["p:g-p-concurrent"],undefined);
+  assert.equal(x.native3.locations["p:g-p-concurrent"],undefined);
+  assert.deepEqual(x.native3.folders,y.native3.folders);
+  console.log("PASS concurrent deletion/assignment safely returns project to root");
   const lastGood = structuredClone(cloud);
   const savedLocalOrder = structuredClone(x.native3.order);
   x.native3.order = Array.from({length: 5000}, (_, i) => "p:g-p-oversize-" + i + "-" + "z".repeat(60));

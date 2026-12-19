@@ -10,6 +10,8 @@ export type Row = {
   owner?: Row;
   nativeParent?: HTMLElement | null;
   layoutOnly?: boolean;
+  inferred?: boolean;
+  evidencePending?: boolean;
 };
 export const rootSelector =
   '#stage-slideover-sidebar,#sidebar,[data-testid="sidebar"],[data-testid="sidebar-container"],nav,aside,[role=navigation],[aria-label*="サイドバー"],[aria-label*="sidebar" i],[aria-label*="侧边栏"],[aria-label*="側邊欄"],[aria-label*="사이드바"]';
@@ -245,17 +247,16 @@ export function findRows() {
         if (
           !boundary &&
           (isolated || adjacent || (indented && !(fromUrl && prev.key.startsWith("n:")))) &&
-          (!fromUrl || prev.key.startsWith("n:") || prev.key === "p:" + fromUrl)
+          (!fromUrl || (prev.key.startsWith("n:") && prev.el.ariaExpanded !== "false") || prev.key === "p:" + fromUrl)
         )
           key = fromUrl ? "p:" + fromUrl : prev.key;
       }
-      if (!key && fromUrl && !marks.length) key = "p:" + fromUrl;
       if (key) rows.push({ el: c, key, entry, section: sectionOf(c),
         owner: prev && prev.section === sectionOf(c) ? prev : undefined });
     }
     // An ID in a nested chat URL is stronger than a display name.
     for (const h of heads) {
-      if (!h.key.startsWith("n:")) continue;
+      if (!h.key.startsWith("n:") || h.el.ariaExpanded === "false") continue;
       const next = heads[heads.indexOf(h) + 1];
       const members = rows.filter(
         (r) =>
@@ -274,6 +275,7 @@ export function findRows() {
         for (const member of members)
           if (member.key === h.key) member.key = stable;
         h.key = stable;
+        h.inferred = true;
       }
     }
   }
@@ -283,7 +285,8 @@ export function findRows() {
       if (!local(el) || el.closest("aside,nav,article,[contenteditable]"))
         continue;
       const entry = readChat(el);
-      if (entry) rows.push({ el, key, entry });
+      const explicit = entry && new URL(entry.url).pathname.match(/^\/g\/(g-p-[\w-]+)\/c\//)?.[1];
+      if (entry && (explicit ? key === "p:" + explicit : rows.some(r => r.entry && r.key === key && chatId(r.entry.url) === chatId(entry.url)))) rows.push({ el, key, entry });
     }
   return rows;
 }

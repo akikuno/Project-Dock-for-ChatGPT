@@ -93,8 +93,8 @@ export function search() {
   // Ambiguous or disconnected native rows must not be clicked or edited.
   function liveRow(key: string) {
     const matches = ctx.rows.filter(r => !r.entry && !r.layoutOnly && r.key === key && r.el.isConnected);
-    return matches.length === 1 && !(key.startsWith("n:") && ctx.state.projectIds?.[key] === null)
-      ? matches[0] : undefined;
+    if (!key.startsWith("p:")) return;
+    return matches.find(r => r.kind === "projects") ?? matches[0];
   }
   const selected = new Set<string>();
   const bulk = document.createElement("div"), to = document.createElement("select");
@@ -277,9 +277,10 @@ export function view(rows: Row[], state: State, save: () => void) {
     if (prefs.compact) r.el.dataset.pdSmall = "";
     if (r.layoutOnly) continue;
     if (r.entry) {
-      if (prefs.auto && active && active !== r.key) r.el.dataset.pdFolded = "";
+      if (state.hidden?.[r.key] || (prefs.auto && active && active !== r.key)) r.el.dataset.pdFolded = "";
       continue;
     }
+    if (state.hidden?.[r.key]) { r.el.dataset.pdFolded = ""; continue; }
     const alias = state.aliases?.[r.key];
     if (alias) {
       const target = all(r.el, ".truncate,[dir=auto],span,div").find(

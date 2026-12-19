@@ -38,9 +38,13 @@ Install the same edition on both computers. Sign in to Chrome with the same Goog
 
 Folders, assignments, stars and order sync together. To include pins, enable **Sync project pins** on each computer.
 
+Pin sync uses the most recently edited pin list, not a union of both computers. Check which list you want to keep before activating pin sync on multiple computers. If devices concurrently delete a folder and move a project into it, the project returns to a surviving parent or the root; previous local settings remain in encrypted history.
+
 ## Missing a project or a pin?
 
 If a project has no visible stable ID, open it in ChatGPT first. Its organization controls become available when the extension can verify the ID. Legacy name-based settings are not attached automatically; use **Recover legacy settings** only after checking that it is the same project. Saved pins outside the loaded chat list are available in the project’s pin panel, not injected into the sidebar. Search lists verified projects from the loaded sidebar only. Settings are per Chrome profile, not per ChatGPT account; use separate profiles for different accounts.
+
+If the ID cannot be verified even after opening the project, its native row stays unchanged for safety.
 
 Expand the project in ChatGPT and load more items. Project Dock can only recognize entries ChatGPT has loaded. If the toolbar icon says **LOCK**, unlock it first. Reload any tab that was open during installation.
 

@@ -1,14 +1,12 @@
 import { tr, language, localizePage } from "./i18n";
 import { local, request } from "./local";
 import {
-  derive,
-  salt,
   keyStore,
   openSync,
   oldKeys,
   envelope,
 } from "./vault";
-import { Snapshot, renew } from "./history";
+import { Snapshot } from "./history";
 import { load, check, State } from "./data";
 function setupOpen() {
   const historyMenu = document.querySelector<HTMLSelectElement>("#history")!;
@@ -56,10 +54,9 @@ function setupOpen() {
     preview.hidden = true;
     try {
       const prev = await load();
-      renew(native3, prev);
-
-      await local.set({ native3, previousImport: prev });
-      show("now", native3);
+      const restored = await request("restoreState", {expected:prev, next:native3});
+      if (!restored) throw Error("Settings changed");
+      show("now", restored as State);
       reset();
       message.textContent = tr(
         "復元しました。このタブを閉じ、ChatGPTを再読み込みしてください。",
@@ -153,22 +150,12 @@ function setupOpen() {
   for (const mode of ["enable", "join"])
     bind(mode, async () => {
       const pw = password();
-      const raw = await chrome.storage.sync.get(null);
-      const box = envelope(raw);
-      if (!box && mode === "join")
-        return tr(
-          "まだ同期データが届いていません。Chromeの同期設定を確認し、後で接続してください。",
-        );
-      if (box && mode === "enable")
-        return tr(
-          "暗号化データがあります。「既存の同期に接続」を選んでください。",
-        );
-      const key = await derive(pw, box?.salt ?? salt());
-      await openSync(raw, key);
-      if (mode === "enable" && (await keyStore()))
-        return tr("このPCには鍵があります。同期を確認してください。");
-      await keyStore(key);
-      const result = await chrome.runtime.sendMessage("syncFolders");
+      const result = await request("setupSync", {mode, password:pw});
+      if (result === "missing") return tr(
+        "まだ同期データが届いていません。Chromeの同期設定を確認し、後で接続してください。");
+      if (result === "existing") return tr(
+        "暗号化データがあります。「既存の同期に接続」を選んでください。");
+      if (result === "key") return tr("このPCには鍵があります。同期を確認してください。");
       return typeof result === "number" && result >= 0
         ? tr(
             "暗号化同期を有効にしました。他のPCでも同じパスフレーズを設定してください。",
@@ -178,7 +165,7 @@ function setupOpen() {
           );
     });
   bind("stop", async () => {
-    await keyStore(null);
+    await request("stopSync");
     return tr("このPCの同期鍵を削除しました。同期済みのデータは残ります。");
   });
   bind("cleanup", async () => {

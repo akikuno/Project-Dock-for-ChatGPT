@@ -1,6 +1,6 @@
 import { seal, unseal, derive, salt, Key } from "./vault";
 import { State, blank, check, migrate } from "./data";
-import { backup } from "./history";
+import { backup, renew } from "./history";
 type Data = Record<string, any>;
 type Box = Awaited<ReturnType<typeof seal>> & { device?: CryptoKey };
 const sessionID = "pdLocalKey";
@@ -252,6 +252,18 @@ export async function dispatch(op: string, arg: any, internal: boolean) {
     const next = check(structuredClone(arg.next as State));
     await disk.set({native3: next});
     return true;
+  }
+  if (internal && op === "restoreState") {
+    if (!arg?.expected || !arg?.next) throw Error("Invalid restore");
+    const current = (await disk.get("native3")).native3 as State;
+    const canonical = (value: unknown) => JSON.stringify(value, (_, item) =>
+      item && typeof item === "object" && !Array.isArray(item)
+        ? Object.fromEntries(Object.keys(item).sort().map(k => [k,item[k]])) : item);
+    if (canonical(current) !== canonical(arg.expected)) return false;
+    const next = check(structuredClone(arg.next as State));
+    renew(next, current);
+    await disk.set({native3:next, previousImport:current});
+    return next;
   }
   if (op === "undoState") {
     if (!arg || !arg.expected || !arg.previous) throw Error("Invalid undo");
