@@ -4,7 +4,7 @@ import { extraOwners } from "./tools";
 import { tr, initLanguage } from "./i18n";
 import { local, request } from "./local";
 import { matchPins } from "./pinMatch";
-import { search, resetView, view, prefs, shortcuts } from "./tools";
+import { search, resetView, view, prefs, shortcuts, resetVisits } from "./tools";
 import { diag, diagnostics } from "./diagnose";
 import { renew } from "./history";
 import { listenForProjects } from "./projectDrag";
@@ -693,13 +693,15 @@ function start() {
         if (
           area !== "local" ||
           !fields ||
-          !fields.some((k) => ["pdPrefs", "native3"].includes(k))
+          !fields.some((k) => ["pdPrefs", "native3", "visitsCleared"].includes(k))
         )
           return;
-        const latest = await local.get(fields).catch(() => null);
+        if (fields.includes("visitsCleared")) resetVisits();
+        const latest = await local.get(fields.filter(k => ["pdPrefs", "native3"].includes(k))).catch(() => null);
         if (!latest) return;
         if (fields.includes("pdPrefs") && latest.pdPrefs) {
           Object.assign(prefs, latest.pdPrefs);
+          if (!prefs.trackVisits) resetVisits();
           schedule();
         }
         if (fields.includes("native3") && latest.native3) {

@@ -201,6 +201,16 @@ export const disk = {
       ),
     ) as Data;
   },
+  async clearVisits() {
+    const current = await open();
+    const data = Object.fromEntries(Object.entries(current.data).filter(([k]) => !k.startsWith("visit:")));
+    const encrypted: Box = await seal(data, current.key, "local");
+    if (current.box.device) encrypted.device = current.box.device;
+    await record(encrypted, current.box);
+    current.box = encrypted;
+    current.data = data;
+    await notify(["visitsCleared"]);
+  },
   async set(values: Data) {
     const current = await open(),
       old = current.data;
@@ -230,12 +240,23 @@ export async function dispatch(op: string, arg: any, internal: boolean) {
   if (internal && op === "automatic") return !!(await open()).box.device;
   if (internal && (op === "protect" || op === "auto"))
     return changeMode(arg, op === "auto");
+  if (internal && op === "clearVisits") return disk.clearVisits();
+  if (internal && op === "setPref") {
+    if (!arg || !["compact", "auto", "trackVisits"].includes(arg.key) || typeof arg.value !== "boolean") throw Error();
+    const { pdPrefs } = await disk.get("pdPrefs");
+    await disk.set({ pdPrefs: { ...pdPrefs, [arg.key]: arg.value } });
+    return true;
+  }
   const allowed = (k: string) =>
     ["native3", "sections", "pdPrefs"].includes(k) ||
     k.startsWith("visit:") ||
     (internal && ["syncPins", "previousImport", "history"].includes(k));
-  if (op === "get" && (Array.isArray(arg) ? arg : [arg]).every(allowed))
+  if (op === "get" && (Array.isArray(arg) ? arg : [arg]).every(allowed)) {
+    const keys: string[] = Array.isArray(arg) ? arg : [arg];
+    if (!internal && keys.some(k => k.startsWith("visit:")) && !(await disk.get("pdPrefs")).pdPrefs?.trackVisits)
+      return disk.get(keys.filter(k => !k.startsWith("visit:")));
     return disk.get(arg);
+  }
   if (
     op === "set" &&
     arg &&
@@ -243,6 +264,14 @@ export async function dispatch(op: string, arg: any, internal: boolean) {
       (k) => allowed(k) && !["sections", "history"].includes(k),
     )
   ) {
+    const visitKeys = Object.keys(arg).filter(k => k.startsWith("visit:"));
+    if (visitKeys.length && !internal) {
+      if (!(await disk.get("pdPrefs")).pdPrefs?.trackVisits) return false;
+      if (Object.keys(arg).length !== visitKeys.length || visitKeys.some(k =>
+        !/^visit:p:[\w-]+$/.test(k) || !Number.isSafeInteger(arg[k]) || arg[k] <= 0 || arg[k] > Date.now() + 1000))
+        throw Error("Invalid visit");
+    }
+    if (!internal && Object.hasOwn(arg, "pdPrefs")) throw Error("Preferences must be changed in extension settings");
     await disk.set(arg);
     return true;
   }

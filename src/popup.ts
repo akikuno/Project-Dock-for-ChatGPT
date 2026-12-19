@@ -67,21 +67,39 @@ function setupOpen() {
   async function setup() {
     const s = await local.get(["syncPins", "pdPrefs"]);
     const prefs = (s.pdPrefs || {}) as Record<string, boolean>;
-    for (const key of ["compact", "auto", "syncPins"]) {
+    for (const key of ["compact", "auto", "trackVisits", "syncPins"]) {
       const input = document.getElementById(key) as HTMLInputElement;
       input.checked = key === "syncPins" ? s.syncPins === true : !!prefs[key];
-      input.onchange = async () => {
+      input.onchange = async (e) => {
+        if (!e.isTrusted) return;
+        input.disabled = true;
+        try {
         if (key === "syncPins") {
           await local.set({ syncPins: input.checked });
           await status();
         } else {
+          await request("setPref", { key, value: input.checked });
           prefs[key] = input.checked;
-          await local.set({ pdPrefs: prefs });
         }
+        } catch {
+          input.checked = !input.checked;
+          info.textContent = tr("設定を保存できませんでした");
+        } finally { input.disabled = false; }
       };
     }
   }
   setup();
+  const clear = document.getElementById("clearVisits") as HTMLButtonElement;
+  clear.onclick = async e => {
+    if (!e.isTrusted) return;
+    clear.disabled = true;
+    try {
+      await request("clearVisits");
+      document.getElementById("visitStatus")!.textContent = tr("利用履歴を削除しました");
+    } catch {
+      document.getElementById("visitStatus")!.textContent = tr("利用履歴を削除できませんでした");
+    } finally { clear.disabled = false; }
+  };
   for (const key of ["undo", "search"]) {
     document.getElementById(key)!.onclick = async () => {
       try {

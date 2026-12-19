@@ -23,6 +23,8 @@ For example, put **Brand refresh** and **Field notes** in a **Design studio** fo
 | Pin a conversation in just one project | Expand the project, hover over the conversation and click the round pin. |
 | Find a project | Press **Alt + Shift + K** and search by name, alias or folder. |
 
+Search supports the full folder path and filters for starred and hidden projects. Hidden projects are only restored from the Hidden filter. Recent use is off by default; enable or clear it in the toolbar popup under **Recent use (optional)**. Visits are encrypted on this PC and never synced.
+
 Folders and pins belong to Project Dock. Organizing a project here leaves the original ChatGPT project and its conversations in place.
 
 ## Use another computer
