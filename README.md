@@ -17,6 +17,7 @@ For example, put **Brand refresh** and **Field notes** in a **Design studio** fo
 | I want to… | How |
 | --- | --- |
 | Move a project without dragging | Click the folder icon next to ☆ and choose a destination. |
+| Customize a project icon | Click its folder icon, choose an emoji and optionally pick any color, then Save. |
 | Keep a project at the top | Click ☆. Click it again to remove the star. |
 | Reorder projects | Drag a name up or down within the starred or unstarred group. |
 | Pin a conversation in just one project | Expand the project, hover over the conversation and click the round pin. |

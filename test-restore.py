@@ -82,8 +82,11 @@ with sync_playwright() as w:
  assert 'SecretTitle' not in str(first) and set(first)=={'format','salt','iv','data'}
  assert not p.evaluate("new Promise(resolve=>handler({localVault:'get',arg:'history'},{id:'test',url:'https://chatgpt.com/'},r=>resolve(r.ok)))")
  print('PASS migration, encrypted disk, metadata only, history permission')
- sample=dict(folders=[dict(id='f-one',name='研究',emoji='🔬',closed=False,parent='')],locations={'p:g-p-test2':'f-one'},parents={},folded=[],order=[],stars=[],pins={},links={})
+ sample=dict(projectAppearance={'p:g-p-test2':{'emoji':'🧪','color':'#abc123'}},folders=[dict(id='f-one',name='研究',emoji='🔬',closed=False,parent='')],locations={'p:g-p-test2':'f-one'},parents={},folded=[],order=[],stars=[],pins={},links={})
+ invalid={**sample,'projectAppearance':{'p:g-p-test2':{'color':'url(https://example.org/private)'}}}
+ assert not p.evaluate("s=>op('set',{native3:s}).then(r=>r.ok)",invalid)
  assert p.evaluate("s=>op('set',{native3:s}).then(r=>r.ok)",sample)
+ assert 'abc123' not in str(p.evaluate("box()")) and '🧪' not in str(p.evaluate("box()"))
  assert p.evaluate("s=>op('set',{native3:s}).then(r=>r.ok)",initial['native3'])
  p.reload();unlock()
  checkpoint=saved()

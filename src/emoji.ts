@@ -33,7 +33,7 @@ function action(title: string, fn: () => void) {
   b.onclick = fn;
   return b;
 }
-export function picker(initial = "") {
+export function picker(initial = "", defaultGlyph = "📁") {
   const host = document.createElement("section");
   host.className = "pd-picker";
   const line = document.createElement("section");
@@ -77,7 +77,7 @@ export function picker(initial = "") {
   preview.className = "pd-preview";
   function sync() {
     const v = input.value.trim();
-    preview.textContent = validIcon(v) ? v : "📁";
+    preview.textContent = validIcon(v) ? v : defaultGlyph;
     preview.setAttribute("aria-expanded", String(!panel.hidden));
     input.setCustomValidity(
       v && !validIcon(v) ? tr("絵文字を1つ入力してください。") : "",

@@ -13,6 +13,12 @@ function promote(s: State, old: string, id: string) {
     delete map[old];
     changed = true;
   }
+  if (s.projectAppearance && Object.hasOwn(s.projectAppearance, old)) {
+    if (!Object.hasOwn(s.projectAppearance, id))
+      s.projectAppearance[id] = s.projectAppearance[old];
+    delete s.projectAppearance[old];
+    changed = true;
+  }
   for (const f of s.folders) {
     if (f.legacy === old) {
       f.legacy = id;

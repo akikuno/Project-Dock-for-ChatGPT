@@ -92,7 +92,7 @@ with sync_playwright() as w:
   assert emoji.get_attribute('aria-label')==translated('絵文字を入力',lang)
   assert d.locator('.pd-icon-line button').last.inner_text()==translated('標準に戻す',lang)
   color=d.locator('select').last
-  assert color.locator('option').all_text_contents()==[translated(k,lang) for k in ['標準の色','ブルー','グリーン','オレンジ','パープル','ピンク','レッド']]
+  assert color.locator('option').all_text_contents()==[translated(k,lang) for k in ['標準の色','ブルー','グリーン','オレンジ','パープル','ピンク','レッド','任意の色']]
   assert d.locator('button[type=submit]').inner_text()==translated('作成',lang)
   d.locator('button[type=submit]').click()
   assert d.locator('[role=alert]').inner_text()==translated('フォルダー名を入力してください',lang)
@@ -106,7 +106,17 @@ with sync_playwright() as w:
   name.fill('研究')
   assert name.input_value()=='研究' # Never translate a user's folder name.
   d.get_by_role('button',name=translated('キャンセル',lang),exact=True).click()
-  print('PASS',lang,'folder editor, emoji, colors, validation')
+  p.locator('nav a [data-pd-move]').first.click()
+  d=p.locator('dialog[data-pd-tree]')
+  group=d.locator('.pd-appearance-fields')
+  assert group.locator('legend').inner_text()==translated('プロジェクトのアイコンと色',lang)
+  select=group.locator('.pd-colors select')
+  assert select.get_attribute('aria-label')==translated('プロジェクトの色',lang)
+  assert select.locator('option').last.inner_text()==translated('任意の色',lang)
+  select.select_option('custom')
+  assert group.locator('input[type=color]').get_attribute('aria-label')==translated('色を選択',lang)
+  d.get_by_role('button',name=translated('キャンセル',lang),exact=True).click()
+  print('PASS',lang,'folder/project editor, emoji, colors, validation')
  p.goto('https://extension.test/popup.html?lang=ja')
  p.select_option('#locale','zh-TW')
  p.wait_for_function("document.documentElement.lang==='zh-TW'")

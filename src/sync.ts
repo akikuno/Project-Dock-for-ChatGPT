@@ -3,7 +3,7 @@ import { keyStore, openSync, publish } from "./vault";
 import { disk, dispatch } from "./disk";
 import { reconcileOrder } from "./orderSync";
 // A missing remote key is never a deletion. Only an explicit tombstone deletes.
-import { check, blank, State, Folder } from "./data";
+import { check, blank, State, Folder, Appearance } from "./data";
 type Entries = Record<string, unknown>;
 function entries(s: State) {
   const result: Entries = {};
@@ -14,6 +14,8 @@ function entries(s: State) {
     result["loc:" + key] = id;
   for (const [name, id] of Object.entries(s.projectIds || {}))
     result["identity:" + name] = { id };
+  for (const [key, value] of Object.entries(s.projectAppearance || {}))
+    result["appearance:" + key] = value;
   return result;
 }
 const stable = (v: unknown) =>
@@ -53,7 +55,7 @@ async function reconcile() {
     ...Object.keys(here),
   ])) {
     const identity = k.startsWith("identity:");
-    if (!k.startsWith("fd:") && !k.startsWith("loc:") && !identity) continue;
+    if (!k.startsWith("fd:") && !k.startsWith("loc:") && !identity && !k.startsWith("appearance:")) continue;
     const changed = !same(here[k], base[k]);
     let value = changed
       ? (here[k] ?? null)
@@ -69,6 +71,7 @@ async function reconcile() {
   const list: { folder: Folder; index: number }[] = [];
   const locations: Record<string, string> = {};
   const projectIds: Record<string, string | null> = {};
+  const projectAppearance: Record<string, Appearance> = {};
   for (const [k, v] of Object.entries(merged)) {
     if (k.startsWith("fd:")) {
       const item = v as { folder: Folder; index: number };
@@ -79,6 +82,8 @@ async function reconcile() {
       const id = (v as { id: string | null })?.id;
       if (id !== null && typeof id !== "string") throw Error("Invalid identity");
       projectIds[k.slice("identity:".length)] = id;
+    } else if (k.startsWith("appearance:")) {
+      projectAppearance[k.slice("appearance:".length)] = v as Appearance;
     } else locations[k.slice(4)] = v as string;
   }
   list.sort(
@@ -88,6 +93,7 @@ async function reconcile() {
   // Wait for the remaining keys if Chrome delivers a tree in several events.
   const next = check({ ...current, folders, locations,
     ...(current.projectIds || Object.keys(projectIds).length ? { projectIds } : {}),
+    ...(current.projectAppearance || Object.keys(projectAppearance).length ? { projectAppearance } : {}),
   });
   const orderPatch: Entries = {};
   const ordered = { ...next };

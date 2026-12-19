@@ -9,7 +9,7 @@ with sync_playwright() as pw:
     page.set_default_timeout(2500)
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
-    state=dict(folders=[dict(id='f-life',name='Personal',parent='',closed=False)],locations={'n:Daily journal':'f-life'},parents={},folded=[],stars=['n:Daily journal'],order=['n:Daily journal','p:g-p-study'],pins={'n:Daily journal':[{'name':'Synthetic pin','url':'https://chatgpt.com/g/g-p-journal/c/synthetic-chat'}]},links={'n:Daily journal':[{'name':'Synthetic link','url':'https://example.org/'}]})
+    state=dict(folders=[dict(id='f-life',name='Personal',parent='',closed=False)],locations={'n:Daily journal':'f-life'},projectAppearance={'n:Daily journal':{'emoji':'🧬','color':'#a1b2c3'}},parents={},folded=[],stars=['n:Daily journal'],order=['n:Daily journal','p:g-p-study'],pins={'n:Daily journal':[{'name':'Synthetic pin','url':'https://chatgpt.com/g/g-p-journal/c/synthetic-chat'}]},links={'n:Daily journal':[{'name':'Synthetic link','url':'https://example.org/'}]})
     opener=os.environ.get('PTO_ZIP')
     pto=''
     if opener:
@@ -40,6 +40,9 @@ with sync_playwright() as pw:
         daily.locator('[data-pd-star]').wait_for()
         page.wait_for_function("""()=>{const b=document.querySelector('#daily'),f=document.querySelector('pd-folder');return b.dataset.pdDepth==='1' && b.querySelector('[data-pd-star]').getAttribute('aria-pressed')==='true' && b.getBoundingClientRect().top>f.getBoundingClientRect().top && b.getBoundingClientRect().top<document.querySelector('#study').getBoundingClientRect().top}""")
     filed()
+    assert daily.locator('pd-appearance').get_attribute('data-emoji')=='🧬'
+    assert daily.evaluate("e=>e.innerText.trim()")=='Daily journal'
+    assert daily.locator('svg[data-pd-glyph=replaced]').count()==1
     daily.locator('span').click()
     page.locator('#daily-chats a').wait_for()
     daily.locator('[data-pd-star]').wait_for()
@@ -54,6 +57,7 @@ with sync_playwright() as pw:
         raise SystemExit(0)
     filed()
     migrated=page.evaluate('JSON.parse(localStorage.dock).native3')
+    assert migrated['projectAppearance']=={'p:g-p-journal':{'emoji':'🧬','color':'#a1b2c3'}}
     assert migrated['locations']=={'p:g-p-journal':'f-life'}
     assert migrated['stars']==['p:g-p-journal'] and migrated['order'][0]=='p:g-p-journal'
     assert migrated['projectIds']=={'n:Daily journal':'p:g-p-journal'}
@@ -88,8 +92,52 @@ with sync_playwright() as pw:
     page.locator('#duplicate [data-pd-star]').wait_for()
     assert page.locator('#duplicate [data-pd-star]').get_attribute('aria-pressed')=='false'
     assert page.locator('#duplicate').get_attribute('data-pd-depth') is None
+    assert page.locator('#duplicate pd-appearance').count()==0
+    study=page.locator('#study a')
+    def edit():
+        study.locator('[data-pd-move]').click()
+        d=page.locator('dialog[data-pd-tree]')
+        d.wait_for()
+        return d
+    d=edit()
+    group=d.locator('.pd-appearance-fields')
+    group.locator('.pd-icon-line input').fill('🔬')
+    group.locator('select[aria-label="Project color"]').select_option('custom')
+    group.locator('input[type=color]').fill('#35a8c7')
+    d.locator('button[type=submit]').click()
+    d.wait_for(state='detached')
+    page.wait_for_function("()=>document.querySelector('#study pd-appearance')?.dataset.emoji==='🔬'")
+    assert study.inner_text()=='Study notes'
+    assert study.get_attribute('href')=='/g/g-p-study/project'
+    assert page.evaluate("JSON.parse(localStorage.dock).native3.projectAppearance['p:g-p-study']")=={'emoji':'🔬','color':'#35a8c7'}
+    page.reload()
+    study.locator('pd-appearance[data-emoji="🔬"]').wait_for()
+    d=edit()
+    group=d.locator('.pd-appearance-fields')
+    assert group.locator('input[type=color]').input_value()=='#35a8c7'
+    group.locator('.pd-icon-line input').fill('not emoji')
+    assert group.locator('.pd-icon-line input').evaluate('e=>!e.checkValidity()')
+    group.locator('.pd-icon-line input').fill('🧪')
+    d.get_by_role('button',name='Cancel').click()
+    assert study.locator('pd-appearance').get_attribute('data-emoji')=='🔬'
+    d=edit()
+    group=d.locator('.pd-appearance-fields')
+    group.locator('.pd-icon-line button').last.click()
+    d.locator('button[type=submit]').click()
+    d.wait_for(state='detached')
+    study.locator('svg[data-pd-glyph=color]').wait_for()
+    assert study.locator('svg[data-pd-glyph=color]').evaluate("e=>getComputedStyle(e).stroke")=='rgb(53, 168, 199)'
+    d=edit()
+    d.locator('.pd-appearance-fields select[aria-label="Project color"]').select_option('')
+    d.locator('button[type=submit]').click()
+    d.wait_for(state='detached')
+    page.wait_for_function("()=>!document.querySelector('#study [data-pd-glyph],#study pd-appearance')")
+    assert study.locator('svg').first.evaluate("e=>getComputedStyle(e).stroke")=='rgb(57, 139, 233)'
+    assert not page.evaluate("'p:g-p-study' in JSON.parse(localStorage.dock).native3.projectAppearance")
+    # Reload returned to the fixture root; select the original project before testing navigation modifiers.
+    daily.locator('span').click()
+    print('PASS project emoji/custom color, cancel, invalid input, persistence, native color and reset')
     if opener:
-        study=page.locator('#study a')
         page.evaluate('window.ptoMessages=[]')
         study.click(modifiers=['Control'])
         page.wait_for_function("""()=>window.ptoMessages.some(m=>m.path==='/g/g-p-study/project')""")
