@@ -11,7 +11,9 @@ export type Folder = {
   legacy?: string;
   showLegacy?: boolean;
 };
+export type Appearance = { emoji?: string; color?: string };
 export type State = {
+  projectAppearance?: Record<string, Appearance>;
   aliases?: Record<string, string>;
   projectIds?: Record<string, string | null>;
   hidden?: Record<string, string>;
@@ -54,6 +56,18 @@ export function check(x: State) {
       Object.entries(x.projectIds).some(([name, id]) =>
         !/^n:.+$/.test(name) || (id !== null && (typeof id !== "string" || !/^p:[\w-]+$/.test(id)))))
   ) throw Error("Invalid project identity");
+  if (x.projectAppearance !== undefined) {
+    const map = x.projectAppearance;
+    if (!map || typeof map !== "object" || Array.isArray(map)) throw Error("Invalid appearance map");
+    for (const [key, value] of Object.entries(map)) {
+      if (!/^(p|n):.+$/.test(key) || !value || typeof value !== "object" ||
+          Array.isArray(value) || Object.keys(value).some(k => k !== "emoji" && k !== "color") ||
+          (!value.emoji && !value.color) ||
+          (value.emoji !== undefined && !validIcon(value.emoji)) ||
+          (value.color !== undefined && (typeof value.color !== "string" || !/^#[0-9a-f]{6}$/i.test(value.color))))
+        throw Error("Invalid project appearance");
+    }
+  }
   for (const map of [x.aliases, x.hidden])
     if (
       map !== undefined &&

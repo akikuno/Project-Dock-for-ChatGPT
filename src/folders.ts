@@ -1,5 +1,6 @@
 import { tr } from "./i18n";
-import { picker } from "./emoji";
+import { picker, validIcon } from "./emoji";
+import { colors } from "./color";
 import { bindReorder } from "./reorder";
 import { Row, label, all, common, branch, rootSelector } from "./discover";
 import { Folder, State } from "./data";
@@ -90,7 +91,7 @@ let revealFolder = "";
 function editor(
   s: State,
   save: () => void,
-  opts: { row?: Row; edit?: Folder; parent?: string },
+  opts: { row?: Row; edit?: Folder; parent?: string; allowAppearance?: boolean; stillCurrent?: () => boolean },
 ) {
   const { row, edit } = opts;
   const d = document.createElement("dialog"),
@@ -107,6 +108,9 @@ function editor(
   input.maxLength = 80;
   input.value = edit?.name || "";
   const symbols = picker(edit?.emoji);
+  const color = colors(edit?.color);
+  const projectSymbols = picker(row ? s.projectAppearance?.[row.key]?.emoji : undefined, "◇");
+  const projectColor = colors(row ? s.projectAppearance?.[row.key]?.color : undefined, "プロジェクトの色");
   const select = document.createElement("select");
   select.setAttribute("aria-label", tr("移動先"));
   select.add(new Option(tr("プロジェクト一覧（フォルダーの外）"), ""));
@@ -139,12 +143,14 @@ function editor(
     select.onchange = () => {
       input.hidden = select.value !== "new";
       symbols.host.hidden = input.hidden;
+      color.host.hidden = input.hidden;
       symbols.host.querySelector("input")!.disabled = input.hidden;
       if (!input.hidden) input.focus();
     };
   }
   symbols.host.hidden = input.hidden;
-  form.append(select, input, symbols.host, error);
+  color.host.hidden = input.hidden;
+  form.append(select, input, symbols.host, color.host, error);
   const alias = document.createElement("input"),
     hide = document.createElement("input");
   if (row) {
@@ -156,7 +162,16 @@ function editor(
     hide.checked = !!s.hidden?.[row.key];
     const line = document.createElement("label");
     line.append(hide, tr(" 一覧から非表示（検索から戻せます）"));
-    form.append(alias, line);
+    const appearance = document.createElement("fieldset");
+    appearance.className = "pd-appearance-fields";
+    const legend = document.createElement("legend");
+    legend.textContent = tr("プロジェクトのアイコンと色");
+    const hint = document.createElement("small");
+    hint.textContent = tr("絵文字を設定した場合、色はアイコンの背景に反映されます。");
+    appearance.append(legend, projectSymbols.host, projectColor.host, hint);
+    appearance.disabled = opts.allowAppearance === false;
+    appearance.hidden = opts.allowAppearance === false;
+    form.append(alias, appearance, line);
     ok.textContent = tr("保存");
     title.textContent = tr("プロジェクトの整理");
     if (!s.folders.length) {
@@ -164,20 +179,6 @@ function editor(
       select.dispatchEvent(new Event("change"));
     }
   }
-  const color = document.createElement("select");
-  color.ariaLabel = tr("フォルダーの色");
-  for (const [name, hex] of Object.entries({
-    [tr("標準の色")]: "",
-    [tr("ブルー")]: "#398be9",
-    [tr("グリーン")]: "#28ac78",
-    [tr("オレンジ")]: "#ed9135",
-    [tr("パープル")]: "#9c76ea",
-    [tr("ピンク")]: "#e96398",
-    [tr("レッド")]: "#ed5b52",
-  }))
-    color.add(new Option(name, hex));
-  color.value = edit?.color || "";
-  if (!row) form.append(color);
   const reveal = document.createElement("input");
   if (edit?.legacy) {
     const line = document.createElement("label");
@@ -210,6 +211,11 @@ function editor(
   form.append(actions);
   form.onsubmit = (e) => {
     e.preventDefault();
+    if (!e.isTrusted) return;
+    if (opts.stillCurrent && !opts.stillCurrent()) {
+      error.textContent = tr("プロジェクトが更新されました。開き直してください。");
+      return;
+    }
     const name = input.value.trim(),
       parent = select.value === "new" ? "" : select.value;
     if (!input.hidden) {
@@ -229,11 +235,18 @@ function editor(
     function create(parentId: string) {
       const created = newFolder(s, name, parentId);
       created.emoji = symbols.value();
-      if (color.value) created.color = color.value;
+      if (color.value()) created.color = color.value();
       revealFolder = created.id;
       return created;
     }
     if (row) {
+      const emoji = projectSymbols.value(), color = projectColor.value();
+      if (emoji && !validIcon(emoji)) return;
+      if (opts.allowAppearance !== false && (emoji || color)) {
+        (s.projectAppearance ??= {})[row.key] = {
+          ...(emoji ? { emoji } : {}), ...(color ? { color } : {}),
+        };
+      } else if (opts.allowAppearance !== false && s.projectAppearance) delete s.projectAppearance[row.key];
       if (alias.value.trim()) (s.aliases ??= {})[row.key] = alias.value.trim();
       else if (s.aliases) delete s.aliases[row.key];
       if (hide.checked) (s.hidden ??= {})[row.key] = label(row.el);
@@ -242,7 +255,7 @@ function editor(
     } else {
       if (edit) {
         edit.name = name;
-        if (color.value) edit.color = color.value;
+        if (color.value()) edit.color = color.value();
         else delete edit.color;
         edit.emoji = symbols.value();
         edit.parent = parent;
@@ -260,8 +273,8 @@ function editor(
   if (input.hidden) select.focus();
   else input.focus();
 }
-export function moveDialog(row: Row, state: State, save: () => void) {
-  editor(state, save, { row });
+export function moveDialog(row: Row, state: State, save: () => void, allowAppearance = true, stillCurrent?: () => boolean) {
+  editor(state, save, { row, allowAppearance, stillCurrent });
 }
 export function resetFolders() {
   for (const el of all(

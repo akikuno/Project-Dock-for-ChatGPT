@@ -242,6 +242,25 @@ const state = {
   assert.equal(x.native3.projectIds["n:Private journal"], null);
   assert.equal(y.native3.projectIds["n:Private journal"], null);
   console.log("PASS encrypted identity sync and ambiguous-name conflict");
+  // Upgrading an existing profile must preserve organization and sync opt-in.
+  const tree = structuredClone(x.native3.folders);
+  const order = structuredClone(x.native3.order);
+  x.native3.projectAppearance = {"p:g-p-journal": {emoji: "🧬", color: "#a1b2c3"}};
+  await left(); await right();
+  assert.deepEqual(y.native3.projectAppearance, x.native3.projectAppearance);
+  assert.deepEqual(y.native3.folders, tree);
+  assert.deepEqual(y.native3.order, order);
+  assert(!JSON.stringify(cloud).includes("🧬"));
+  assert(!JSON.stringify(cloud).includes("#a1b2c3"));
+  y.native3.projectAppearance["p:g-p-journal"] = {color: "#f0e1d2"};
+  await right(); await left();
+  assert.deepEqual(x.native3.projectAppearance, y.native3.projectAppearance);
+  delete y.native3.projectAppearance["p:g-p-journal"];
+  await right(); await left();
+  assert.deepEqual(x.native3.projectAppearance, {});
+  await machine(x)(); await machine(y)();
+  assert.deepEqual(y.native3.projectAppearance, {});
+  console.log("PASS encrypted project appearance, cross-device edit, reset, restart, preserved folders/order");
   console.log("PASS opt-in pin sync, removal");
   console.log(
     "PASS legacy, newest edit wins, independent stars, clear, 600 projects, partial delivery, restart",

@@ -1,3 +1,4 @@
+import { appearanceAllowed, renderAppearance } from "./appearance";
 import { resolveIdentities } from "./identity";
 import { extraOwners } from "./tools";
 import { tr, initLanguage } from "./i18n";
@@ -175,6 +176,13 @@ function roundPin(on: boolean, activate: () => void) {
   svg.append(head);
   return b;
 }
+function organize(r: Row) {
+  const current = rows.find(x => x.el === r.el && x.key === r.key && !x.entry);
+  if (!current) return;
+  const opening = state;
+  moveDialog(current, state, save, appearanceAllowed(current, rows, state),
+    () => state === opening && rows.some(x => x.el === current.el && x.key === current.key));
+}
 function control(r: Row) {
   const { el, entry, key } = r;
   const on = entry ? pinned(key, entry) : state.stars.includes(key);
@@ -194,13 +202,13 @@ function control(r: Row) {
       );
   if (!entry) {
     b.dataset.pdStar = "";
-    const edit = () => moveDialog(r, state, save);
+    const edit = () => organize(r);
     b.oncontextmenu = (e) => {
       e.preventDefault();
       stop(e);
       if (e.isTrusted) edit();
     };
-    const h = button(tr("フォルダーに移動"), edit, grip);
+    const h = button(tr("プロジェクトの整理"), edit, grip);
     h.dataset.pdDrag = "";
     h.dataset.pdMove = "";
     h.onkeydown = (e) => {
@@ -478,13 +486,13 @@ function menu() {
   if (!host) return;
   const b = button(
     !r.entry
-      ? tr("フォルダーに移動")
+      ? tr("プロジェクトの整理")
       : pinned(r.key, r.entry)
         ? tr("プロジェクト内の固定を解除")
         : tr("プロジェクト内に固定"),
     () => {
       if (r.entry) like(r);
-      else setTimeout(() => moveDialog(r, state, save), 0);
+      else setTimeout(() => organize(r), 0);
       host.dispatchEvent(
         new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
       );
@@ -585,6 +593,7 @@ function render() {
     layout();
     renderFolders(rows, state, save, rank);
     view(rows, state, save);
+    renderAppearance(rows, state);
     const ranked = all(document, "[data-pd-rank],[data-pd-place]");
     const ports = ranked.filter((el) =>
       /auto|scroll/.test(getComputedStyle(el).overflowY),
@@ -614,7 +623,7 @@ function schedule() {
   if (!frame) frame = requestAnimationFrame(render);
 }
 const owned =
-  "pd-control,pd-folder,pd-create,pd-preview,pd-extra,pd-tabs,[data-pd-menu],[data-pd-tree]";
+  "pd-control,pd-folder,pd-create,pd-preview,pd-extra,pd-tabs,pd-appearance,[data-pd-menu],[data-pd-tree]";
 const relevant =
   rootSelector + ", [role=menu],main h1,main h2,main [role=heading]";
 const observer = new MutationObserver((records) => {
