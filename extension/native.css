@@ -629,7 +629,7 @@ dialog.pd-finder {
 .pd-finder .pd-bulk select {
   margin: 0;
 }
-.pd-finder [aria-pressed="true"]::before {
+.pd-finder > div:last-child [aria-pressed="true"]::before {
   content: attr(data-pd-selected);
   color: light-dark(#493abb, #c1baff);
   font-size: 12px;
@@ -699,4 +699,21 @@ pd-appearance:not([data-emoji])::before {
   padding: 4px;
   margin-top: 6px;
   cursor: pointer;
+}
+
+/* Finder filters do not change the native sidebar layout. */
+.pd-finder .pd-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.pd-finder .pd-filters button {
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+.pd-finder .pd-filters button[aria-pressed="true"] {
+  background: light-dark(#ebe8fd, #3b345b);
+  border-color: light-dark(#6955c6, #a69af3);
 }

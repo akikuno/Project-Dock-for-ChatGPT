@@ -491,8 +491,15 @@ with sync_playwright() as w,tempfile.TemporaryDirectory() as d:
   page.locator('[data-pd-alias="企画"]').wait_for()
   page.keyboard.press('Alt+Shift+k')
   query=page.locator('.pd-finder input')
-  query.fill('企画')
+  query.fill('test 企画')
   assert page.locator('.pd-finder [data-current]').count()==1
+  assert not page.locator('.pd-filters [data-filter=recent]').is_visible()
+  page.locator('.pd-filters [data-filter=stars]').click()
+  assert page.locator('.pd-finder [data-current]').count()==0
+  query.fill('')
+  assert page.locator('.pd-finder > div:last-child button').count()==2
+  page.locator('.pd-filters [data-filter=all]').click()
+  assert page.evaluate("Object.keys(JSON.parse(localStorage.dock)).every(k=>!k.startsWith('visit:'))")
   page.keyboard.press('Escape')
   page.locator('#p3 [data-pd-move]').click()
   page.locator('dialog input[type=checkbox]').check()
@@ -500,6 +507,11 @@ with sync_playwright() as w,tempfile.TemporaryDirectory() as d:
   page.locator('#p3').wait_for(state='hidden')
   page.locator('.pd-tools button').first.click()
   query.fill('企画')
+  assert page.locator('.pd-finder [data-current]').count()==0
+  page.locator('.pd-filters [data-filter=hidden]').click()
+  page.locator('.pd-finder [data-current]').wait_for()
+  page.evaluate("document.querySelector('.pd-finder [data-current]').click()")
+  assert page.locator('.pd-finder').is_visible() and not page.locator('#p3').is_visible()
   page.locator('.pd-finder [data-current]').click()
   page.locator('#p3').wait_for()
   edit('test')

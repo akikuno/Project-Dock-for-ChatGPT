@@ -229,7 +229,19 @@
     "\u540C\u671F\u30C7\u30FC\u30BF\u304C\u3042\u308A\u307E\u3059\u3002\u65E2\u5B58\u306E\u540C\u671F\u306B\u63A5\u7D9A\u3057\u3066\u304F\u3060\u3055\u3044\u3002": ["Sync data is available. Connect to existing sync.", "\u5DF2\u6709\u540C\u6B65\u6570\u636E\uFF0C\u8BF7\u8FDE\u63A5\u73B0\u6709\u540C\u6B65\u3002", "\u5DF2\u6709\u540C\u6B65\u8CC7\u6599\uFF0C\u8ACB\u9023\u63A5\u73FE\u6709\u540C\u6B65\u3002", "\uB3D9\uAE30\uD654 \uB370\uC774\uD130\uAC00 \uC788\uC2B5\uB2C8\uB2E4. \uAE30\uC874 \uB3D9\uAE30\uD654\uC5D0 \uC5F0\uACB0\uD558\uC138\uC694."],
     "\u3053\u306EPC\u306E\u540C\u671F\u306F\u672A\u8A2D\u5B9A\u3067\u3059\u3002": ["Sync has not been set up on this PC.", "\u672C\u673A\u5C1A\u672A\u8BBE\u7F6E\u540C\u6B65\u3002", "\u672C\u6A5F\u5C1A\u672A\u8A2D\u5B9A\u540C\u6B65\u3002", "\uC774 PC\uC5D0\uB294 \uB3D9\uAE30\uD654\uAC00 \uC124\uC815\uB418\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4."],
     "\u540C\u671F\u7528\u30D1\u30B9\u30D5\u30EC\u30FC\u30BA\u30924\u6587\u5B57\u4EE5\u4E0A\u30672\u56DE\u540C\u3058\u3088\u3046\u306B\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044\u3002": ["Enter the same sync passphrase (4+ characters) twice.", "\u8BF7\u8F93\u5165\u4E24\u6B21\u76F8\u540C\u7684\u540C\u6B65\u5BC6\u7801\u77ED\u8BED\uFF08\u81F3\u5C114\u4E2A\u5B57\u7B26\uFF09\u3002", "\u8ACB\u8F38\u5165\u5169\u6B21\u76F8\u540C\u7684\u540C\u6B65\u901A\u95DC\u5BC6\u8A9E\uFF08\u81F3\u5C114\u500B\u5B57\u5143\uFF09\u3002", "\uAC19\uC740 \uB3D9\uAE30\uD654 \uC554\uD638(4\uC790 \uC774\uC0C1)\uB97C \uB450 \uBC88 \uC785\uB825\uD558\uC138\uC694."],
-    "\u3053\u306EPC\u3060\u3051\u3067\u5229\u7528\u4E2D\u3067\u3059\u3002\u5225\u306EPC\u3067\u3082\u4F7F\u3046\u5834\u5408\u306F\u300C\u540C\u671F\u8A2D\u5B9A\u300D\u3092\u958B\u3044\u3066\u304F\u3060\u3055\u3044\u3002": ["Local only. To use another computer, open Sync settings.", "\u4EC5\u5728\u672C\u673A\u4F7F\u7528\u3002\u8DE8\u7535\u8111\u4F7F\u7528\u8BF7\u6253\u5F00\u201C\u540C\u6B65\u8BBE\u7F6E\u201D\u3002", "\u50C5\u5728\u672C\u6A5F\u4F7F\u7528\u3002\u8DE8\u96FB\u8166\u4F7F\u7528\u8ACB\u958B\u555F\u300C\u540C\u6B65\u8A2D\u5B9A\u300D\u3002", "\uC774 PC\uC5D0\uC11C\uB9CC \uC0AC\uC6A9 \uC911\uC785\uB2C8\uB2E4. \uB2E4\uB978 PC\uC5D0\uC11C\uB3C4 \uC4F0\uB824\uBA74 \uB3D9\uAE30\uD654 \uC124\uC815\uC744 \uC5EC\uC138\uC694."]
+    "\u3053\u306EPC\u3060\u3051\u3067\u5229\u7528\u4E2D\u3067\u3059\u3002\u5225\u306EPC\u3067\u3082\u4F7F\u3046\u5834\u5408\u306F\u300C\u540C\u671F\u8A2D\u5B9A\u300D\u3092\u958B\u3044\u3066\u304F\u3060\u3055\u3044\u3002": ["Local only. To use another computer, open Sync settings.", "\u4EC5\u5728\u672C\u673A\u4F7F\u7528\u3002\u8DE8\u7535\u8111\u4F7F\u7528\u8BF7\u6253\u5F00\u201C\u540C\u6B65\u8BBE\u7F6E\u201D\u3002", "\u50C5\u5728\u672C\u6A5F\u4F7F\u7528\u3002\u8DE8\u96FB\u8166\u4F7F\u7528\u8ACB\u958B\u555F\u300C\u540C\u6B65\u8A2D\u5B9A\u300D\u3002", "\uC774 PC\uC5D0\uC11C\uB9CC \uC0AC\uC6A9 \uC911\uC785\uB2C8\uB2E4. \uB2E4\uB978 PC\uC5D0\uC11C\uB3C4 \uC4F0\uB824\uBA74 \uB3D9\uAE30\uD654 \uC124\uC815\uC744 \uC5EC\uC138\uC694."],
+    "\u691C\u7D22\u5BFE\u8C61": ["Search scope", "\u641C\u7D22\u8303\u56F4", "\u641C\u5C0B\u7BC4\u570D", "\uAC80\uC0C9 \uBC94\uC704"],
+    "\u3059\u3079\u3066": ["All", "\u5168\u90E8", "\u5168\u90E8", "\uC804\uCCB4"],
+    "\u30B9\u30BF\u30FC\u4ED8\u304D": ["Starred", "\u5DF2\u52A0\u661F\u6807", "\u5DF2\u52A0\u661F\u865F", "\uBCC4\uD45C"],
+    "\u6700\u8FD1\u4F7F\u3063\u305F\u9805\u76EE": ["Recent", "\u6700\u8FD1\u4F7F\u7528", "\u6700\u8FD1\u4F7F\u7528", "\uCD5C\uADFC \uC0AC\uC6A9"],
+    "\u975E\u8868\u793A": ["Hidden", "\u5DF2\u9690\u85CF", "\u5DF2\u96B1\u85CF", "\uC228\uAE40"],
+    "\u8A2D\u5B9A\u3092\u4FDD\u5B58\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F": ["Could not save settings.", "\u65E0\u6CD5\u4FDD\u5B58\u8BBE\u7F6E\u3002", "\u7121\u6CD5\u5132\u5B58\u8A2D\u5B9A\u3002", "\uC124\uC815\uC744 \uC800\uC7A5\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4."],
+    "\u5229\u7528\u5C65\u6B74\uFF08\u4EFB\u610F\uFF09": ["Recent use (optional)", "\u4F7F\u7528\u8BB0\u5F55\uFF08\u53EF\u9009\uFF09", "\u4F7F\u7528\u7D00\u9304\uFF08\u9078\u586B\uFF09", "\uC0AC\uC6A9 \uAE30\uB85D(\uC120\uD0DD)"],
+    "\u6700\u8FD1\u4F7F\u3063\u305F\u30D7\u30ED\u30B8\u30A7\u30AF\u30C8\u3092\u8A18\u9332": ["Record recently used projects", "\u8BB0\u5F55\u6700\u8FD1\u4F7F\u7528\u7684\u9879\u76EE", "\u8A18\u9304\u6700\u8FD1\u4F7F\u7528\u7684\u5C08\u6848", "\uCD5C\uADFC \uC0AC\uC6A9\uD55C \uD504\uB85C\uC81D\uD2B8 \uAE30\uB85D"],
+    "\u3053\u306EPC\u5185\u306E\u307F\u6697\u53F7\u5316\u3057\u3066\u4FDD\u5B58\u3057\u307E\u3059\u3002\u540C\u671F\u3057\u307E\u305B\u3093\u3002": ["Stored encrypted only on this PC. Not synced.", "\u4EC5\u5728\u672C\u673A\u52A0\u5BC6\u4FDD\u5B58\uFF0C\u4E0D\u540C\u6B65\u3002", "\u50C5\u5728\u672C\u6A5F\u52A0\u5BC6\u5132\u5B58\uFF0C\u4E0D\u540C\u6B65\u3002", "\uC774 PC\uC5D0\uB9CC \uC554\uD638\uD654\uD558\uC5EC \uC800\uC7A5\uD558\uBA70 \uB3D9\uAE30\uD654\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4."],
+    "\u5229\u7528\u5C65\u6B74\u3092\u524A\u9664": ["Clear recent use", "\u5220\u9664\u4F7F\u7528\u8BB0\u5F55", "\u6E05\u9664\u4F7F\u7528\u7D00\u9304", "\uC0AC\uC6A9 \uAE30\uB85D \uC0AD\uC81C"],
+    "\u5229\u7528\u5C65\u6B74\u3092\u524A\u9664\u3057\u307E\u3057\u305F": ["Recent use cleared.", "\u5DF2\u5220\u9664\u4F7F\u7528\u8BB0\u5F55\u3002", "\u5DF2\u6E05\u9664\u4F7F\u7528\u7D00\u9304\u3002", "\uC0AC\uC6A9 \uAE30\uB85D\uC744 \uC0AD\uC81C\uD588\uC2B5\uB2C8\uB2E4."],
+    "\u5229\u7528\u5C65\u6B74\u3092\u524A\u9664\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F": ["Could not clear recent use.", "\u65E0\u6CD5\u5220\u9664\u4F7F\u7528\u8BB0\u5F55\u3002", "\u7121\u6CD5\u6E05\u9664\u4F7F\u7528\u7D00\u9304\u3002", "\uC0AC\uC6A9 \uAE30\uB85D\uC744 \uC0AD\uC81C\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4."]
   };
   var messages_default = messages;
 
@@ -695,6 +707,16 @@
         )
       );
     },
+    async clearVisits() {
+      const current = await open();
+      const data = Object.fromEntries(Object.entries(current.data).filter(([k]) => !k.startsWith("visit:")));
+      const encrypted = await seal(data, current.key, "local");
+      if (current.box.device) encrypted.device = current.box.device;
+      await record(encrypted, current.box);
+      current.box = encrypted;
+      current.data = data;
+      await notify(["visitsCleared"]);
+    },
     async set(values) {
       const current = await open(), old = current.data;
       const data = { ...old, ...structuredClone(values) };
@@ -723,12 +745,30 @@
     if (internal && op === "automatic") return !!(await open()).box.device;
     if (internal && (op === "protect" || op === "auto"))
       return changeMode(arg, op === "auto");
+    if (internal && op === "clearVisits") return disk.clearVisits();
+    if (internal && op === "setPref") {
+      if (!arg || !["compact", "auto", "trackVisits"].includes(arg.key) || typeof arg.value !== "boolean") throw Error();
+      const { pdPrefs } = await disk.get("pdPrefs");
+      await disk.set({ pdPrefs: { ...pdPrefs, [arg.key]: arg.value } });
+      return true;
+    }
     const allowed = (k) => ["native3", "sections", "pdPrefs"].includes(k) || k.startsWith("visit:") || internal && ["syncPins", "previousImport", "history"].includes(k);
-    if (op === "get" && (Array.isArray(arg) ? arg : [arg]).every(allowed))
+    if (op === "get" && (Array.isArray(arg) ? arg : [arg]).every(allowed)) {
+      const keys = Array.isArray(arg) ? arg : [arg];
+      if (!internal && keys.some((k) => k.startsWith("visit:")) && !(await disk.get("pdPrefs")).pdPrefs?.trackVisits)
+        return disk.get(keys.filter((k) => !k.startsWith("visit:")));
       return disk.get(arg);
+    }
     if (op === "set" && arg && Object.keys(arg).every(
       (k) => allowed(k) && !["sections", "history"].includes(k)
     )) {
+      const visitKeys = Object.keys(arg).filter((k) => k.startsWith("visit:"));
+      if (visitKeys.length && !internal) {
+        if (!(await disk.get("pdPrefs")).pdPrefs?.trackVisits) return false;
+        if (Object.keys(arg).length !== visitKeys.length || visitKeys.some((k) => !/^visit:p:[\w-]+$/.test(k) || !Number.isSafeInteger(arg[k]) || arg[k] <= 0 || arg[k] > Date.now() + 1e3))
+          throw Error("Invalid visit");
+      }
+      if (!internal && Object.hasOwn(arg, "pdPrefs")) throw Error("Preferences must be changed in extension settings");
       await disk.set(arg);
       return true;
     }
