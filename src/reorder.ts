@@ -1,6 +1,9 @@
 import { tr } from "./i18n";
 import { Folder, State } from "./data";
-let source = "";
+let source = "", shiftPressed = false;
+document.addEventListener("keydown", e => { if (e.isTrusted && e.key === "Shift") shiftPressed = true; }, true);
+document.addEventListener("keyup", e => { if (e.isTrusted && e.key === "Shift") shiftPressed = false; }, true);
+window.addEventListener("blur", () => { shiftPressed = false; });
 function markNone() {
   for (const el of document.querySelectorAll("[data-pd-drop]"))
     el.removeAttribute("data-pd-drop");
@@ -35,6 +38,8 @@ function move(
     );
     return;
   }
+  // Starred folders are an independent priority group. Reorder within that group.
+  if (target && where !== "inside" && parent === item.parent && !!target.starred !== !!item.starred) return;
   const rest = s.folders.filter((f) => f !== item);
   const index =
     target && where !== "inside"
@@ -59,20 +64,22 @@ export function bindReorder(
       f.name +
       tr("（ドラッグで並べ替え、Shiftを押しながらドロップで中に移動）");
     handle.ondragstart = (e) => {
+      if (!e.isTrusted) return;
       source = f.id;
       e.stopPropagation();
       if (e.dataTransfer) {
         e.dataTransfer.effectAllowed = "move";
-        e.dataTransfer.setData("text/plain", f.name);
+        // Do not copy a potentially confidential folder name outside Chrome.
+        e.dataTransfer.setData("text/plain", "Project Dock");
       }
       document.body.dataset.pdMovingFolder = source;
     };
     handle.ondragend = finish;
     handle.onkeydown = (e) => {
-      if (!e.altKey || !["ArrowUp", "ArrowDown"].includes(e.key)) return;
+      if (!e.isTrusted || !e.altKey || !["ArrowUp", "ArrowDown"].includes(e.key)) return;
       e.preventDefault();
       e.stopPropagation();
-      const siblings = s.folders.filter((t) => t.parent === f.parent);
+      const siblings = s.folders.filter((t) => t.parent === f.parent && !!t.starred === !!f.starred);
       const down = e.key === "ArrowDown",
         dest = siblings[siblings.indexOf(f) + (down ? 1 : -1)];
       if (dest) move(s, f.id, dest, down ? "after" : "before", save);
@@ -80,7 +87,7 @@ export function bindReorder(
   }
   function spot(e: DragEvent) {
     if (!f) return "root";
-    if (e.shiftKey) return "inside";
+    if (e.shiftKey || shiftPressed) return "inside";
     const box = el.getBoundingClientRect();
     const ratio = (e.clientY - box.top) / box.height;
     if (ratio < 0.4) return "before";
@@ -114,11 +121,11 @@ export function bindReorder(
       delete el.dataset.pdDrop;
   };
   el.ondrop = (e) => {
-    if (!source) return;
+    if (!e.isTrusted || !source) return;
     e.preventDefault();
     e.stopPropagation();
     const id = source,
-      where = el.dataset.pdDrop || spot(e);
+      where = f && (e.shiftKey || shiftPressed) ? "inside" : el.dataset.pdDrop || spot(e);
     finish();
     move(s, id, f, where, save);
   };

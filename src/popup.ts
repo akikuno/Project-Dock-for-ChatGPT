@@ -35,6 +35,9 @@ function setupOpen() {
   };
   async function status() {
     const el = document.querySelector("#cloud")!;
+    const refresh = document.getElementById("refresh") as HTMLButtonElement;
+    refresh.disabled = true;
+    el.textContent = tr("同期を確認中…");
     try {
       const count = await chrome.runtime.sendMessage("syncFolders");
       el.textContent =
@@ -43,15 +46,14 @@ function setupOpen() {
               "このPCだけで利用中です。別のPCでも使う場合は「同期設定」を開いてください。",
             )
           : typeof count === "number" && count >= 0
-            ? tr("Chrome同期用の保存領域にフォルダー") +
-              count +
-              tr(
-                "件。手動順とスターは最新の編集を優先します。各PCでChromeの拡張機能の同期をオンにしてください。",
-              )
+            ? tr("このPCの同期確認に成功しました。") + " " +
+              new Intl.DateTimeFormat(document.documentElement.lang, {hour:"2-digit", minute:"2-digit"}).format(new Date()) +
+              " · " + tr("{n}フォルダー").replace("{n}", String(count)) + "\n" +
+              tr("他のPCへの反映は、そのPCで確認してください。")
             : tr("同期できませんでした。端末の設定は保持しています。");
     } catch {
       el.textContent = tr("同期状況を取得できませんでした。");
-    }
+    } finally { refresh.disabled = false; }
   }
   document.getElementById("refresh")!.onclick = status;
   status();
@@ -67,21 +69,39 @@ function setupOpen() {
   async function setup() {
     const s = await local.get(["syncPins", "pdPrefs"]);
     const prefs = (s.pdPrefs || {}) as Record<string, boolean>;
-    for (const key of ["compact", "auto", "syncPins"]) {
+    for (const key of ["compact", "auto", "trackVisits", "syncPins"]) {
       const input = document.getElementById(key) as HTMLInputElement;
       input.checked = key === "syncPins" ? s.syncPins === true : !!prefs[key];
-      input.onchange = async () => {
+      input.onchange = async (e) => {
+        if (!e.isTrusted) return;
+        input.disabled = true;
+        try {
         if (key === "syncPins") {
           await local.set({ syncPins: input.checked });
           await status();
         } else {
+          await request("setPref", { key, value: input.checked });
           prefs[key] = input.checked;
-          await local.set({ pdPrefs: prefs });
         }
+        } catch {
+          input.checked = !input.checked;
+          info.textContent = tr("設定を保存できませんでした");
+        } finally { input.disabled = false; }
       };
     }
   }
   setup();
+  const clear = document.getElementById("clearVisits") as HTMLButtonElement;
+  clear.onclick = async e => {
+    if (!e.isTrusted) return;
+    clear.disabled = true;
+    try {
+      await request("clearVisits");
+      document.getElementById("visitStatus")!.textContent = tr("利用履歴を削除しました");
+    } catch {
+      document.getElementById("visitStatus")!.textContent = tr("利用履歴を削除できませんでした");
+    } finally { clear.disabled = false; }
+  };
   for (const key of ["undo", "search"]) {
     document.getElementById(key)!.onclick = async () => {
       try {

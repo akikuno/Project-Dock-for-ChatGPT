@@ -6,6 +6,7 @@ export type Folder = {
   name: string;
   parent: string;
   closed: boolean;
+  starred?: boolean;
   color?: string;
   emoji?: string;
   legacy?: string;
@@ -108,6 +109,7 @@ export function check(x: State) {
       typeof f.closed !== "boolean"
     )
       throw Error();
+    if (f.starred !== undefined && typeof f.starred !== "boolean") throw Error("Invalid folder star");
     if (
       f.legacy !== undefined &&
       (typeof f.legacy !== "string" || !/^(p|n):.+/.test(f.legacy))

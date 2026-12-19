@@ -4,9 +4,8 @@ import { extraOwners } from "./tools";
 import { tr, initLanguage } from "./i18n";
 import { local, request } from "./local";
 import { matchPins } from "./pinMatch";
-import { search, resetView, view, prefs, shortcuts } from "./tools";
+import { search, resetView, view, prefs, shortcuts, resetVisits } from "./tools";
 import { diag, diagnostics } from "./diagnose";
-import { renew } from "./history";
 import { listenForProjects } from "./projectDrag";
 import {
   renderFolders,
@@ -71,26 +70,81 @@ function button(
 }
 let snapshot: State;
 const past: State[] = [];
+const stable = (v: unknown) => JSON.stringify(v, (_, item) =>
+  item && typeof item === "object" && !Array.isArray(item)
+    ? Object.fromEntries(Object.keys(item).sort().map(k => [k, item[k]])) : item);
+function organization(v: State) {
+  // Opening or closing a folder is navigation, not a reason to interrupt the user.
+  const { folded, orderTime, starsTime, pinsTime, ...rest } = v;
+  return stable({...rest, folders: v.folders.map(({closed, ...f}) => f)});
+}
+let noticeTimer = 0, saveSequence = 0, undoBusy = false, pendingUndo = "";
+function undoSignature(v: State) {
+  const {orderTime, starsTime, pinsTime, ...rest} = v;
+  return stable(rest);
+}
+function dismissNotice() {
+  clearTimeout(noticeTimer);
+  document.querySelector("pd-undo-toast")?.remove();
+}
+function notice(text: string, action = false) {
+  dismissNotice();
+  const el = document.createElement("pd-undo-toast");
+  const message = document.createElement("span");
+  message.setAttribute("role", "status");
+  message.textContent = text;
+  el.append(message);
+  if (action) {
+    const b = button(tr("元に戻す"), () => { undo(); });
+    b.className = "pd-undo-action";
+    el.append(b);
+  }
+  document.body.append(el);
+  noticeTimer = window.setTimeout(dismissNotice, 6000);
+}
 function undo() {
-  const previous = past.pop();
-  if (!previous) return false;
-  renew(previous, state);
-  state = previous;
-  save(false);
+  if (undoBusy || !past.length) return false;
+  const previous = past.pop()!;
+  const expected = structuredClone(state);
+  undoBusy = true;
+  pendingUndo = undoSignature(previous);
+  saveSequence++;
+  dismissNotice();
+  // Never restore a stale whole-state snapshot over another tab/device.
+  void request("undoState", {expected, previous}).then(ok => {
+    if (!ok) {
+      pendingUndo = "";
+      past.length = 0;
+      notice(tr("設定が更新されたため、元に戻せませんでした"));
+    }
+  }).catch(() => {
+    pendingUndo = "";
+    past.length = 0;
+    notice(tr("変更を元に戻せませんでした"));
+  }).finally(() => { undoBusy = false; });
   return true;
 }
 function save(record = true) {
+  const seq = ++saveSequence;
+  pendingUndo = "";
+  dismissNotice();
+  const edited = record && snapshot && organization(snapshot) !== organization(state);
+  if (snapshot && stable(snapshot) === stable(state)) { schedule(); return; }
   if (record && snapshot) {
     past.push(snapshot);
     if (past.length > 30) past.shift();
-  }
+  } else if (!record) past.length = 0;
   snapshot = structuredClone(state);
+  const saved = stable(snapshot);
   schedule();
-  local
-    .set({ native3: state })
-    .catch(() =>
-      alert(tr("設定を保存できませんでした。タブを再読み込みしてください。")),
-    );
+  local.set({native3: state}).then(() => {
+    if (edited && seq === saveSequence && !undoBusy && past.length && saved === stable(state))
+      notice(tr("整理を更新しました"), true);
+  }).catch(() => {
+    past.length = 0;
+    dismissNotice();
+    alert(tr("設定を保存できませんでした。タブを再読み込みしてください。"));
+  });
 }
 function pinned(key: string, entry: Entry) {
   return (
@@ -591,7 +645,8 @@ function render() {
     for (const row of rows) control(row);
     missing();
     layout();
-    renderFolders(rows, state, save, rank);
+    const displayed = state;
+    renderFolders(rows, displayed, save, rank, () => state === displayed);
     view(rows, state, save);
     renderAppearance(rows, state);
     const ranked = all(document, "[data-pd-rank],[data-pd-place]");
@@ -623,7 +678,7 @@ function schedule() {
   if (!frame) frame = requestAnimationFrame(render);
 }
 const owned =
-  "pd-control,pd-folder,pd-create,pd-preview,pd-extra,pd-tabs,pd-appearance,[data-pd-menu],[data-pd-tree]";
+  "pd-control,pd-folder,pd-create,pd-preview,pd-extra,pd-tabs,pd-appearance,pd-undo-toast,[data-pd-menu],[data-pd-tree]";
 const relevant =
   rootSelector + ", [role=menu],main h1,main h2,main [role=heading]";
 const observer = new MutationObserver((records) => {
@@ -693,28 +748,29 @@ function start() {
         if (
           area !== "local" ||
           !fields ||
-          !fields.some((k) => ["pdPrefs", "native3"].includes(k))
+          !fields.some((k) => ["pdPrefs", "native3", "visitsCleared"].includes(k))
         )
           return;
-        const latest = await local.get(fields).catch(() => null);
+        if (fields.includes("visitsCleared")) resetVisits();
+        const latest = await local.get(fields.filter(k => ["pdPrefs", "native3"].includes(k))).catch(() => null);
         if (!latest) return;
         if (fields.includes("pdPrefs") && latest.pdPrefs) {
           Object.assign(prefs, latest.pdPrefs);
+          if (!prefs.trackVisits) resetVisits();
           schedule();
         }
         if (fields.includes("native3") && latest.native3) {
-          state = check(latest.native3 as State);
-          const stable = (v: unknown) =>
-            JSON.stringify(v, (_, item) =>
-              item && typeof item === "object" && !Array.isArray(item)
-                ? Object.fromEntries(
-                    Object.keys(item)
-                      .sort()
-                      .map((k) => [k, item[k]]),
-                  )
-                : item,
-            );
-          if (stable(snapshot) !== stable(state)) past.length = 0;
+          const received = check(latest.native3 as State);
+          if (stable(state) === stable(received)) return;
+          state = received;
+          if (stable(snapshot) !== stable(state)) {
+            const ownUndo = pendingUndo && pendingUndo === undoSignature(state);
+            pendingUndo = "";
+            saveSequence++;
+            dismissNotice();
+            if (ownUndo) notice(tr("変更を元に戻しました"));
+            else past.length = 0;
+          }
           snapshot = structuredClone(state);
           schedule();
         }

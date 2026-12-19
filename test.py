@@ -4,7 +4,7 @@ ext=os.path.abspath("extension")
 with sync_playwright() as w,tempfile.TemporaryDirectory() as d:
  c=w.chromium.launch_persistent_context(d,executable_path=os.getenv('CHROMIUM','/usr/bin/chromium'),ignore_default_args=['--disable-extensions'],headless=True,args=['--disable-extensions-except='+ext,'--load-extension='+ext,'--no-sandbox'])
  if os.getenv('MOCK_EXTENSION')=='1':
-  c.add_init_script("""if(location.origin==='https://chatgpt.com') {window.chrome=window.chrome||{};chrome.storage={local:{get:async()=>JSON.parse(localStorage.getItem('dock')||'{}'),set:async v=>{localStorage.setItem('dock',JSON.stringify({...await chrome.storage.local.get(),...v}));window.storageEvent?.({pdRevision:{newValue:{changed:Object.keys(v)}}},'local')}},onChanged:{addListener(fn){window.storageEvent=fn}}};chrome.runtime={sendMessage:async({localVault:op,arg})=>({ok:true,value:await chrome.storage.local[op](arg)}),onMessage:{addListener(){}}};"""+open('extension/main.js').read()+'\n}')
+  c.add_init_script("""if(location.origin==='https://chatgpt.com') {window.chrome=window.chrome||{};chrome.storage={local:{get:async()=>JSON.parse(localStorage.getItem('dock')||'{}'),set:async v=>{localStorage.setItem('dock',JSON.stringify({...await chrome.storage.local.get(),...v}));window.storageEvent?.({pdRevision:{newValue:{changed:Object.keys(v)}}},'local')}},onChanged:{addListener(fn){window.storageEvent=fn}}};chrome.runtime={sendMessage:async({localVault:op,arg})=>({ok:true,value:op==="undoState"?(await chrome.storage.local.set({native3:arg.previous}),true):await chrome.storage.local[op](arg)}),onMessage:{addListener(){}}};"""+open('extension/main.js').read()+'\n}')
   c.add_init_script("document.addEventListener('DOMContentLoaded',()=>{let css=document.createElement('style');css.textContent="+__import__('json').dumps(open('extension/native.css').read())+";document.head.append(css)})")
  page=c.new_page()
  page.set_default_timeout(3000)
@@ -259,7 +259,7 @@ with sync_playwright() as w,tempfile.TemporaryDirectory() as d:
   adjacent('pd-folder','#p4')
   assert not page.locator('#p1').is_visible()
   page.locator('pd-folder button[title="フォルダーを編集"]').click()
-  page.locator('dialog input[type=checkbox]').check()
+  page.locator('dialog input[type=checkbox]:not([data-pd-folder-star])').check()
   submit()
   assert page.locator('#p1').is_visible()
   page.evaluate("""() => {const a=document.createElement('div'),b=document.createElement('div');const n=document.querySelector('nav');n.append(a,b);for(const i of [1,2])a.append(document.querySelector('#p'+i));for(const i of [3,4,5])b.append(document.querySelector('#p'+i))}""")
@@ -460,6 +460,20 @@ with sync_playwright() as w,tempfile.TemporaryDirectory() as d:
     assert page.locator('#p%d > a'%i).get_attribute('data-pd-depth')=='1'
   def reorder(a,b):
    page.locator('#p%d > a'%a).drag_to(page.locator('#p%d > a'%b),source_position={'x':35,'y':18},target_position={'x':35,'y':19})
+  assert folder('test').locator('.pd-folder-count').inner_text()=='4'
+  page.locator('[data-pd-new]').click();new('priority')
+  edit('priority')
+  page.locator('[data-pd-folder-star]').check()
+  submit()
+  folder('priority').locator('.pd-folder-star').wait_for()
+  above('priority','test')
+  page.reload();setup()
+  above('priority','test')
+  assert folder('priority').locator('.pd-folder-count').inner_text()=='0'
+  edit('priority')
+  page.locator('[data-pd-folder-star]').uncheck()
+  submit()
+  above('test','priority')
   verify([2,3,4,5],[])
   reorder(2,3)
   verify([3,2,4,5],[])
@@ -491,8 +505,15 @@ with sync_playwright() as w,tempfile.TemporaryDirectory() as d:
   page.locator('[data-pd-alias="企画"]').wait_for()
   page.keyboard.press('Alt+Shift+k')
   query=page.locator('.pd-finder input')
-  query.fill('企画')
+  query.fill('test 企画')
   assert page.locator('.pd-finder [data-current]').count()==1
+  assert not page.locator('.pd-filters [data-filter=recent]').is_visible()
+  page.locator('.pd-filters [data-filter=stars]').click()
+  assert page.locator('.pd-finder [data-current]').count()==0
+  query.fill('')
+  assert page.locator('.pd-finder > div:last-child button').count()==2
+  page.locator('.pd-filters [data-filter=all]').click()
+  assert page.evaluate("Object.keys(JSON.parse(localStorage.dock)).every(k=>!k.startsWith('visit:'))")
   page.keyboard.press('Escape')
   page.locator('#p3 [data-pd-move]').click()
   page.locator('dialog input[type=checkbox]').check()
@@ -500,6 +521,11 @@ with sync_playwright() as w,tempfile.TemporaryDirectory() as d:
   page.locator('#p3').wait_for(state='hidden')
   page.locator('.pd-tools button').first.click()
   query.fill('企画')
+  assert page.locator('.pd-finder [data-current]').count()==0
+  page.locator('.pd-filters [data-filter=hidden]').click()
+  page.locator('.pd-finder [data-current]').wait_for()
+  page.evaluate("document.querySelector('.pd-finder [data-current]').click()")
+  assert page.locator('.pd-finder').is_visible() and not page.locator('#p3').is_visible()
   page.locator('.pd-finder [data-current]').click()
   page.locator('#p3').wait_for()
   edit('test')

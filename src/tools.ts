@@ -3,9 +3,16 @@ import { local, request } from "./local";
 import { assign } from "./folders";
 export const extraOwners = new WeakMap<Element, string>();
 const visits: Record<string, number> = {};
+let visitEpoch = 0;
+let redrawFinder: (() => void) | undefined;
+export function resetVisits() {
+  visitEpoch++;
+  for (const key of Object.keys(visits)) delete visits[key];
+  redrawFinder?.();
+}
 function visit(key: string) {
   const now = Date.now();
-  if (!key || now - (visits[key] || 0) < 60000) return;
+  if (!prefs.trackVisits || !/^p:[\w-]+$/.test(key) || now - (visits[key] || 0) < 60000) return;
   visits[key] = now;
   void local.set({ ["visit:" + key]: now }).catch(() => {});
 }
@@ -15,7 +22,7 @@ type Context = { rows: Row[]; state: State; save: () => void };
 let ctx: Context,
   active = "",
   path = "";
-export const prefs = { compact: false, auto: false };
+export const prefs = { compact: false, auto: false, trackVisits: false };
 const title = (r: Row) => ctx.state.aliases?.[r.key] || label(r.el);
 function btn(name: string, run: () => void) {
   const b = document.createElement("button");
@@ -23,7 +30,7 @@ function btn(name: string, run: () => void) {
   b.title = name;
   b.ariaLabel = name;
   b.textContent = name;
-  b.onclick = run;
+  b.onclick = (e) => { if (e.isTrusted) run(); };
   return b;
 }
 function fold(yes: boolean) {
@@ -32,16 +39,17 @@ function fold(yes: boolean) {
 }
 function reveal(key: string) {
   const s = ctx.state;
+  let changed = !!s.hidden?.[key];
   if (s.hidden) delete s.hidden[key];
   let id = s.locations[key];
   while (id) {
     const f = s.folders.find((f) => f.id === id);
     if (!f) break;
-    f.closed = false;
+    if (f.closed) { f.closed = false; changed = true; }
     id = f.parent;
   }
   active = key;
-  ctx.save();
+  if (changed) ctx.save();
 }
 export function search() {
   if (!ctx || document.querySelector("dialog[open]")) return;
@@ -55,35 +63,63 @@ export function search() {
   const close = btn(tr("閉じる"), () => d.close());
   const top = document.createElement("div");
   top.append(input, close);
+  const filters = document.createElement("div");
+  filters.className = "pd-filters";
+  filters.setAttribute("role", "group");
+  filters.ariaLabel = tr("検索対象");
+  type Filter = "all" | "stars" | "recent" | "hidden";
+  let filter: Filter = "all";
+  const choices: [Filter, string][] = [
+    ["all", tr("すべて")], ["stars", tr("スター付き")],
+    ["recent", tr("最近使った項目")], ["hidden", tr("非表示")],
+  ];
+  const filterButtons = choices.map(([key, name]) => {
+    const b = btn(name, () => { filter = key; draw(); });
+    b.dataset.filter = key;
+    filters.append(b);
+    return b;
+  });
+  function folderPath(state: State, id: string) {
+    const names: string[] = [], seen = new Set<string>();
+    while (id && !seen.has(id)) {
+      seen.add(id);
+      const f = state.folders.find(f => f.id === id);
+      if (!f) break;
+      names.unshift(f.name);
+      id = f.parent;
+    }
+    return names.join(" / ");
+  }
+  // Ambiguous or disconnected native rows must not be clicked or edited.
+  function liveRow(key: string) {
+    const matches = ctx.rows.filter(r => !r.entry && r.key === key && r.el.isConnected);
+    return matches.length === 1 && !(key.startsWith("n:") && ctx.state.projectIds?.[key] === null)
+      ? matches[0] : undefined;
+  }
   const selected = new Set<string>();
-  const bulk = document.createElement("div"),
-    to = document.createElement("select");
+  const bulk = document.createElement("div"), to = document.createElement("select");
   to.ariaLabel = tr("一括移動先");
   to.add(new Option(tr("一覧に戻す"), ""));
-  for (const folder of ctx.state.folders) {
-    let name = folder.name,
-      p = folder.parent;
-    while (p) {
-      const parent = ctx.state.folders.find((f) => f.id === p);
-      if (!parent) break;
-      name = parent.name + " / " + name;
-      p = parent.parent;
-    }
-    to.add(new Option(name, folder.id));
-  }
+  for (const folder of ctx.state.folders)
+    to.add(new Option(folderPath(ctx.state, folder.id), folder.id));
   const commit = btn(tr("移動"), () => {
-    if (
-      !selected.size ||
-      (to.value && !ctx.state.folders.some((f) => f.id === to.value))
-    )
-      return;
+    if (!selected.size || (to.value && !ctx.state.folders.some(f => f.id === to.value))) return;
+    if ([...selected].some(k => !liveRow(k) || ctx.state.hidden?.[k])) {
+      selected.clear(); updateCount(); draw(); return;
+    }
     for (const k of selected) assign(ctx.state, k, to.value);
     ctx.save();
     d.close();
   });
-  commit.disabled = true;
+  function updateCount() {
+    commit.disabled = !selected.size;
+    commit.textContent = selected.size ? tr("{n}件を移動").replace("{n}", String(selected.size)) : tr("移動");
+  }
+  updateCount();
   const multiple = btn(tr("複数選択"), () => {
     bulk.hidden = !bulk.hidden;
+    selected.clear();
+    updateCount();
     multiple.textContent = bulk.hidden ? tr("複数選択") : tr("選択を終了");
     draw();
   });
@@ -91,11 +127,10 @@ export function search() {
   bulk.className = "pd-bulk";
   bulk.hidden = true;
   bulk.append(to, commit);
-  d.append(top, bulk, results);
-  d.onclose = () => d.remove();
+  d.append(top, filters, bulk, results);
+  d.onclose = () => { if (redrawFinder === draw) redrawFinder = undefined; d.remove(); };
   const norm = (v: string) => v.normalize("NFKC").toLowerCase();
-  let index = 0,
-    buttons: HTMLButtonElement[] = [];
+  let index = 0, buttons: HTMLButtonElement[] = [], actions: (() => void)[] = [];
   function select(i: number) {
     if (!buttons.length) return;
     index = (i + buttons.length) % buttons.length;
@@ -103,114 +138,112 @@ export function search() {
     buttons[index].scrollIntoView({ block: "nearest" });
   }
   function draw() {
+    if (!d.open) return;
+    if (!prefs.trackVisits && filter === "recent") filter = "all";
+    filterButtons.forEach((b, i) => {
+      b.hidden = (choices[i][0] === "recent" && !prefs.trackVisits);
+      b.setAttribute("aria-pressed", String(choices[i][0] === filter));
+    });
+    multiple.disabled = filter === "hidden";
+    if (filter === "hidden" && !bulk.hidden) {
+      bulk.hidden = true; selected.clear(); updateCount(); multiple.textContent = tr("複数選択");
+    }
     results.replaceChildren();
-    buttons = [];
+    buttons = []; actions = [];
     const s = ctx.state;
-    const seen = new Set<string>();
-    const terms = norm(input.value).split(/\s+/);
-    const add = (key: string, name: string, original: string, r?: Row) => {
-      if (seen.has(key)) return;
-      seen.add(key);
-      const folder =
-        s.folders.find((f) => f.id === s.locations[key])?.name || "";
-      if (
-        !terms.every((t) =>
-          norm(name + " " + original + " " + folder).includes(t),
-        )
-      )
-        return;
+    const terms = norm(input.value).trim().split(/\s+/);
+    const candidates = new Map<string, {name: string; original: string}>();
+    for (const r of ctx.rows)
+      if (!r.entry && liveRow(r.key) === r)
+        candidates.set(r.key, {name: title(r), original: label(r.el)});
+    if (filter === "hidden")
+      for (const [k, v] of Object.entries(s.hidden || {}))
+        if (!(k.startsWith("n:") && (s.projectIds?.[k] === null || ctx.rows.filter(r => !r.entry && r.key === k).length > 1)))
+          candidates.set(k, {name: s.aliases?.[k] || v, original: v});
+    const ordered = [...candidates];
+    if (filter === "recent") ordered.sort(([a], [b]) => (visits[b] || 0) - (visits[a] || 0));
+    for (const [key, {name, original}] of ordered) {
       const hidden = !!s.hidden?.[key];
-      const b = btn(name, () => {
+      if (filter === "hidden" ? !hidden : hidden) continue;
+      if (filter === "stars" && !s.stars.includes(key)) continue;
+      if (filter === "recent" && (!prefs.trackVisits || !visits[key])) continue;
+      const folder = folderPath(s, s.locations[key]);
+      if (!terms.every(t => norm(name + " " + original + " " + folder).includes(t))) continue;
+      const action = () => {
+        if (!d.open) return;
+        const current = ctx.state;
+        if (hidden !== !!current.hidden?.[key]) { draw(); return; }
         if (!bulk.hidden) {
-          if (selected.has(key)) selected.delete(key);
-          else selected.add(key);
+          if (!liveRow(key) || hidden) return;
+          if (selected.has(key)) selected.delete(key); else selected.add(key);
           b.setAttribute("aria-pressed", String(selected.has(key)));
-          commit.disabled = !selected.size;
-          commit.textContent = tr("{n}件を移動").replace(
-            "{n}",
-            String(selected.size),
-          );
+          updateCount();
           return;
         }
+        if (hidden) {
+          if (key.startsWith("n:") && (current.projectIds?.[key] === null || ctx.rows.filter(r => !r.entry && r.key === key).length > 1)) return;
+          reveal(key); d.close(); return;
+        }
+        if (!liveRow(key)) { draw(); return; }
         d.close();
-        if (hidden || s.locations[key]) reveal(key);
-        if (!r || hidden) return;
+        reveal(key);
         requestAnimationFrame(() => {
-          const row = ctx.rows.find(
-            (x) => !x.entry && x.key === key && x.el.getClientRects().length,
-          );
-          if (row) {
-            row.el.scrollIntoView({ block: "nearest" });
-            const link = row.el.querySelector<HTMLElement>(
-              'a[href*="/project"]',
-            );
-            (link || row.el).click();
-          }
+          const row = liveRow(key);
+          if (!row || !row.el.getClientRects().length || ctx.state.hidden?.[key]) return;
+          const links = [row.el, ...all(row.el, 'a[href*="/project"]')].filter(
+            (el): el is HTMLAnchorElement => el instanceof HTMLAnchorElement);
+          const link = links.find(el => el.origin === location.origin && project(el.pathname) === key);
+          if (links.length && !link) return;
+          row.el.scrollIntoView({ block: "nearest" });
+          (link || row.el).click();
+          visit(key);
         });
-      });
+      };
+      const b = btn(name, action);
       b.dataset.pdSelected = tr("✓ 選択中");
-      if (!bulk.hidden)
-        b.setAttribute("aria-pressed", String(selected.has(key)));
-      const days = Math.floor((Date.now() - visits[key]) / 86400000);
-      const age = visits[key]
-        ? days > 0
-          ? tr("{n}日前に表示").replace("{n}", String(days))
-          : tr("本日表示")
-        : "";
+      if (!bulk.hidden) b.setAttribute("aria-pressed", String(selected.has(key)));
+      const days = Math.max(0, Math.floor((Date.now() - visits[key]) / 86400000));
+      const age = prefs.trackVisits && visits[key] ? (days > 0 ? tr("{n}日前に表示").replace("{n}", String(days)) : tr("本日表示")) : "";
       const note = document.createElement("small");
-      note.textContent = [
-        hidden ? tr("再表示") : "",
-        folder,
-        original !== name ? original : "",
-        age,
-      ]
-        .filter(Boolean)
-        .join(tr(" ・ "));
+      note.textContent = [hidden ? tr("再表示") : "", folder, original !== name ? original : "", age]
+        .filter(Boolean).join(tr(" ・ "));
       b.append(note);
-      buttons.push(b);
-      results.append(b);
-    };
-    for (const r of ctx.rows)
-      if (!r.entry) add(r.key, title(r), label(r.el), r);
-    for (const [k, v] of Object.entries(s.hidden || {}))
-      add(k, s.aliases?.[k] || v, v);
-    if (!buttons.length)
-      results.textContent = tr("該当するプロジェクトがありません");
+      actions.push(action); buttons.push(b); results.append(b);
+    }
+    if (!buttons.length) results.textContent = tr("該当するプロジェクトがありません");
     select(0);
   }
-  input.oninput = draw;
+  input.oninput = (e) => { if (e.isTrusted) draw(); };
   input.onkeydown = (e) => {
-    if (e.isComposing) return;
+    if (!e.isTrusted || e.isComposing) return;
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-      e.preventDefault();
-      select(index + (e.key === "ArrowDown" ? 1 : -1));
+      e.preventDefault(); select(index + (e.key === "ArrowDown" ? 1 : -1));
     }
-    if (e.key === "Enter") {
-      e.preventDefault();
-      buttons[index]?.click();
-    }
+    if (e.key === "Enter") { e.preventDefault(); actions[index]?.(); }
   };
   document.body.append(d);
   d.showModal();
+  redrawFinder = draw;
   draw();
   input.focus();
-  const keys = ctx.rows.filter((r) => !r.entry).map((r) => "visit:" + r.key);
-  local.get(keys).then((values) => {
-    let changed = false;
+  if (!prefs.trackVisits) return;
+  const epoch = visitEpoch;
+  const keys = ctx.rows.filter(r => !r.entry && /^p:[\w-]+$/.test(r.key)).map(r => "visit:" + r.key);
+  local.get(keys).then(values => {
+    if (epoch !== visitEpoch || !prefs.trackVisits) return;
     for (const k of keys)
-      if (typeof values[k] === "number" && !visits[k.slice(6)]) {
-        visits[k.slice(6)] = values[k] as number;
-        changed = true;
-      }
-    if (changed && d.open) draw();
-  });
+      if (typeof values[k] === "number") visits[k.slice(6)] = Math.max(visits[k.slice(6)] || 0, values[k]);
+    if (d.open) draw();
+  }).catch(() => {});
 }
+
 export function resetView() {
   for (const el of all(document, "[data-pd-alias]")) delete el.dataset.pdAlias;
   for (const el of all(document, "[data-pd-small]")) delete el.dataset.pdSmall;
 }
 export function view(rows: Row[], state: State, save: () => void) {
   ctx = { rows, state, save };
+  for (const el of all(document, "pd-folder,pd-create")) el.toggleAttribute("data-pd-small", prefs.compact);
   const create = document.querySelector("pd-create");
   if (create) {
     if (!create.querySelector(".pd-tools")) {
@@ -272,6 +305,7 @@ export function shortcuts(refresh: () => void, undo: () => boolean) {
     "click",
     (e) => {
       if (
+        !e.isTrusted ||
         !ctx ||
         !(e.target instanceof Element) ||
         e.target.closest("pd-control,[aria-haspopup],pd-folder,pd-create")

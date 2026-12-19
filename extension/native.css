@@ -629,7 +629,7 @@ dialog.pd-finder {
 .pd-finder .pd-bulk select {
   margin: 0;
 }
-.pd-finder [aria-pressed="true"]::before {
+.pd-finder > div:last-child [aria-pressed="true"]::before {
   content: attr(data-pd-selected);
   color: light-dark(#493abb, #c1baff);
   font-size: 12px;
@@ -700,3 +700,65 @@ pd-appearance:not([data-emoji])::before {
   margin-top: 6px;
   cursor: pointer;
 }
+
+/* Finder filters do not change the native sidebar layout. */
+.pd-finder .pd-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.pd-finder .pd-filters button {
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+.pd-finder .pd-filters button[aria-pressed="true"] {
+  background: light-dark(#ebe8fd, #3b345b);
+  border-color: light-dark(#6955c6, #a69af3);
+}
+
+/* The count and priority mark reserve a fixed width inside the folder name,
+   not another action column. Only the name truncates in a narrow sidebar. */
+pd-folder .pd-open .pd-folder-name { flex: 1; min-width: 0; }
+pd-folder .pd-open .pd-folder-count {
+  flex: none; min-width: 1.5ch; text-align: end;
+  font-size: 11px; font-weight: 400; opacity: .65; font-variant-numeric: tabular-nums;
+}
+pd-folder .pd-open .pd-folder-star { flex: none; color: #e7ad30; font-size: 12px; }
+pd-folder[data-pd-small],pd-create[data-pd-small] { min-height: 29px!important; }
+pd-folder[data-pd-small] button,pd-create[data-pd-small] button { padding-block: 3px; }
+[data-pd-small][data-pd-alias]::before,[data-pd-small] [data-pd-alias]::before { font-size: 13px; }
+/* Transient, title-free feedback; never changes the sidebar flow. */
+pd-undo-toast {
+  position: fixed;
+  inset-inline-end: 12px;
+  bottom: 84px;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(320px, calc(100vw - 24px));
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid light-dark(#dedee5, #414147);
+  background: light-dark(#fafafa, #242428);
+  color: light-dark(#222, #f2f2f2);
+  box-shadow: 0 4px 16px #0003;
+  font: 12px/1.4 system-ui;
+  box-sizing: border-box;
+}
+pd-undo-toast button {
+  border: 0;
+  padding: 4px 6px;
+  border-radius: 5px;
+  background: light-dark(#eae7ff, #423a64);
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+/* Shift must select a nesting drop, not a text selection inside draggable headers. */
+pd-folder .pd-open, pd-folder .pd-open * { user-select: none; -webkit-user-select: none; }
+/* Keep the header itself as the drag target even over the flexible name area. */
+pd-folder .pd-open .pd-folder-name { pointer-events: none; }

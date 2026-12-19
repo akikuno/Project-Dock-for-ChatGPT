@@ -179,6 +179,15 @@ function editor(
       select.dispatchEvent(new Event("change"));
     }
   }
+  const priority = document.createElement("input");
+  if (!row) {
+    priority.type = "checkbox";
+    priority.checked = !!edit?.starred;
+    priority.dataset.pdFolderStar = "";
+    const line = document.createElement("label");
+    line.append(priority, tr(" スター付きフォルダーとして優先表示"));
+    form.append(line);
+  }
   const reveal = document.createElement("input");
   if (edit?.legacy) {
     const line = document.createElement("label");
@@ -189,6 +198,7 @@ function editor(
   }
   if (edit) {
     const remove = btn(tr("フォルダーを削除"), () => {
+      if (opts.stillCurrent && !opts.stillCurrent()) { error.textContent = tr("設定が更新されました。開き直してください。"); return; }
       if (
         !confirm(
           tr(
@@ -213,7 +223,7 @@ function editor(
     e.preventDefault();
     if (!e.isTrusted) return;
     if (opts.stillCurrent && !opts.stillCurrent()) {
-      error.textContent = tr("プロジェクトが更新されました。開き直してください。");
+      error.textContent = row ? tr("プロジェクトが更新されました。開き直してください。") : tr("設定が更新されました。開き直してください。");
       return;
     }
     const name = input.value.trim(),
@@ -235,6 +245,7 @@ function editor(
     function create(parentId: string) {
       const created = newFolder(s, name, parentId);
       created.emoji = symbols.value();
+      if (!row && priority.checked) created.starred = true;
       if (color.value()) created.color = color.value();
       revealFolder = created.id;
       return created;
@@ -259,6 +270,7 @@ function editor(
         else delete edit.color;
         edit.emoji = symbols.value();
         edit.parent = parent;
+        if (priority.checked) edit.starred = true; else delete edit.starred;
         if (edit.legacy) edit.showLegacy = reveal.checked;
       } else create(parent);
       for (const f of pathFor(s, parent)) f.closed = false;
@@ -316,6 +328,7 @@ export function renderFolders(
   s: State,
   save: () => void,
   rank: (key: string) => number,
+  stillCurrent: () => boolean,
 ) {
   const heads = rows.filter((r) => !r.entry);
   const first =
@@ -409,7 +422,7 @@ export function renderFolders(
     (create as any)._state = s;
     const add = btn(
       tr("フォルダーを作成"),
-      () => editor(s, save, {}),
+      () => editor(s, save, { stillCurrent }),
       "M3 5h6l3 3h9v12H3zM12 11v6M9 14h6",
     );
     add.append(tr("フォルダーを作成"));
@@ -441,8 +454,16 @@ export function renderFolders(
   bindReorder(create, undefined, s, save);
   const sequence: HTMLElement[] = [create];
   const sorted = group.slice().sort((a, b) => rank(a.key) - rank(b.key));
+  // Count unique saved project assignments, including descendants, excluding hidden items.
+  // This is not a count from the ChatGPT backend; entries not loaded may still be registered.
+  const counts = new Map<string, number>();
+  for (const [key, id] of Object.entries(s.locations)) {
+    if (s.hidden?.[key]) continue;
+    for (const f of pathFor(s, id)) counts.set(f.id, (counts.get(f.id) || 0) + 1);
+  }
   function descend(id: string, depth: number, hidden: boolean) {
-    for (const f of s.folders.filter((f) => f.parent === id)) {
+    const siblings = s.folders.filter(f => f.parent === id).sort((a,b) => Number(!!b.starred) - Number(!!a.starred));
+    for (const f of siblings) {
       const el = reuse("pd-folder", f.id);
       el.style.borderInlineStart = f.color ? "3px solid " + f.color : "";
       const sig = JSON.stringify([
@@ -451,6 +472,8 @@ export function renderFolders(
         f.parent,
         f.showLegacy,
         f.emoji,
+        !!f.starred,
+        counts.get(f.id) || 0,
       ]);
       if (folderSignatures.get(el) !== sig || (el as any)._state !== s) {
         folderSignatures.set(el, sig);
@@ -474,17 +497,31 @@ export function renderFolders(
           glyph.setAttribute("aria-hidden", "true");
           open.append(glyph);
         } else open.append(icon(folderIcon));
+        if (f.starred) {
+          const star = document.createElement("span");
+          star.className = "pd-folder-star";
+          star.textContent = "★";
+          star.ariaLabel = tr("スター付き");
+          open.append(star);
+        }
+        name.className = "pd-folder-name";
         open.append(name);
+        const count = document.createElement("span");
+        count.className = "pd-folder-count";
+        count.textContent = String(counts.get(f.id) || 0);
+        count.title = tr("登録済みプロジェクト数（サブフォルダーを含む・非表示を除く）");
+        count.setAttribute("aria-label", count.title + ": " + count.textContent);
+        open.append(count);
         el.replaceChildren(
           open,
           btn(
             tr("サブフォルダーを作成"),
-            () => editor(s, save, { parent: f.id }),
+            () => editor(s, save, { parent: f.id, stillCurrent }),
             "M12 5v14M5 12h14",
           ),
           btn(
             tr("フォルダーを編集"),
-            () => editor(s, save, { edit: f }),
+            () => editor(s, save, { edit: f, stillCurrent }),
             "M5 12h.5M12 12h.5M19 12h.5",
           ),
         );

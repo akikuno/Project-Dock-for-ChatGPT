@@ -386,7 +386,31 @@
     "\u540C\u671F\u30C7\u30FC\u30BF\u304C\u3042\u308A\u307E\u3059\u3002\u65E2\u5B58\u306E\u540C\u671F\u306B\u63A5\u7D9A\u3057\u3066\u304F\u3060\u3055\u3044\u3002": ["Sync data is available. Connect to existing sync.", "\u5DF2\u6709\u540C\u6B65\u6570\u636E\uFF0C\u8BF7\u8FDE\u63A5\u73B0\u6709\u540C\u6B65\u3002", "\u5DF2\u6709\u540C\u6B65\u8CC7\u6599\uFF0C\u8ACB\u9023\u63A5\u73FE\u6709\u540C\u6B65\u3002", "\uB3D9\uAE30\uD654 \uB370\uC774\uD130\uAC00 \uC788\uC2B5\uB2C8\uB2E4. \uAE30\uC874 \uB3D9\uAE30\uD654\uC5D0 \uC5F0\uACB0\uD558\uC138\uC694."],
     "\u3053\u306EPC\u306E\u540C\u671F\u306F\u672A\u8A2D\u5B9A\u3067\u3059\u3002": ["Sync has not been set up on this PC.", "\u672C\u673A\u5C1A\u672A\u8BBE\u7F6E\u540C\u6B65\u3002", "\u672C\u6A5F\u5C1A\u672A\u8A2D\u5B9A\u540C\u6B65\u3002", "\uC774 PC\uC5D0\uB294 \uB3D9\uAE30\uD654\uAC00 \uC124\uC815\uB418\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4."],
     "\u540C\u671F\u7528\u30D1\u30B9\u30D5\u30EC\u30FC\u30BA\u30924\u6587\u5B57\u4EE5\u4E0A\u30672\u56DE\u540C\u3058\u3088\u3046\u306B\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044\u3002": ["Enter the same sync passphrase (4+ characters) twice.", "\u8BF7\u8F93\u5165\u4E24\u6B21\u76F8\u540C\u7684\u540C\u6B65\u5BC6\u7801\u77ED\u8BED\uFF08\u81F3\u5C114\u4E2A\u5B57\u7B26\uFF09\u3002", "\u8ACB\u8F38\u5165\u5169\u6B21\u76F8\u540C\u7684\u540C\u6B65\u901A\u95DC\u5BC6\u8A9E\uFF08\u81F3\u5C114\u500B\u5B57\u5143\uFF09\u3002", "\uAC19\uC740 \uB3D9\uAE30\uD654 \uC554\uD638(4\uC790 \uC774\uC0C1)\uB97C \uB450 \uBC88 \uC785\uB825\uD558\uC138\uC694."],
-    "\u3053\u306EPC\u3060\u3051\u3067\u5229\u7528\u4E2D\u3067\u3059\u3002\u5225\u306EPC\u3067\u3082\u4F7F\u3046\u5834\u5408\u306F\u300C\u540C\u671F\u8A2D\u5B9A\u300D\u3092\u958B\u3044\u3066\u304F\u3060\u3055\u3044\u3002": ["Local only. To use another computer, open Sync settings.", "\u4EC5\u5728\u672C\u673A\u4F7F\u7528\u3002\u8DE8\u7535\u8111\u4F7F\u7528\u8BF7\u6253\u5F00\u201C\u540C\u6B65\u8BBE\u7F6E\u201D\u3002", "\u50C5\u5728\u672C\u6A5F\u4F7F\u7528\u3002\u8DE8\u96FB\u8166\u4F7F\u7528\u8ACB\u958B\u555F\u300C\u540C\u6B65\u8A2D\u5B9A\u300D\u3002", "\uC774 PC\uC5D0\uC11C\uB9CC \uC0AC\uC6A9 \uC911\uC785\uB2C8\uB2E4. \uB2E4\uB978 PC\uC5D0\uC11C\uB3C4 \uC4F0\uB824\uBA74 \uB3D9\uAE30\uD654 \uC124\uC815\uC744 \uC5EC\uC138\uC694."]
+    "\u3053\u306EPC\u3060\u3051\u3067\u5229\u7528\u4E2D\u3067\u3059\u3002\u5225\u306EPC\u3067\u3082\u4F7F\u3046\u5834\u5408\u306F\u300C\u540C\u671F\u8A2D\u5B9A\u300D\u3092\u958B\u3044\u3066\u304F\u3060\u3055\u3044\u3002": ["Local only. To use another computer, open Sync settings.", "\u4EC5\u5728\u672C\u673A\u4F7F\u7528\u3002\u8DE8\u7535\u8111\u4F7F\u7528\u8BF7\u6253\u5F00\u201C\u540C\u6B65\u8BBE\u7F6E\u201D\u3002", "\u50C5\u5728\u672C\u6A5F\u4F7F\u7528\u3002\u8DE8\u96FB\u8166\u4F7F\u7528\u8ACB\u958B\u555F\u300C\u540C\u6B65\u8A2D\u5B9A\u300D\u3002", "\uC774 PC\uC5D0\uC11C\uB9CC \uC0AC\uC6A9 \uC911\uC785\uB2C8\uB2E4. \uB2E4\uB978 PC\uC5D0\uC11C\uB3C4 \uC4F0\uB824\uBA74 \uB3D9\uAE30\uD654 \uC124\uC815\uC744 \uC5EC\uC138\uC694."],
+    "\u691C\u7D22\u5BFE\u8C61": ["Search scope", "\u641C\u7D22\u8303\u56F4", "\u641C\u5C0B\u7BC4\u570D", "\uAC80\uC0C9 \uBC94\uC704"],
+    "\u3059\u3079\u3066": ["All", "\u5168\u90E8", "\u5168\u90E8", "\uC804\uCCB4"],
+    "\u30B9\u30BF\u30FC\u4ED8\u304D": ["Starred", "\u5DF2\u52A0\u661F\u6807", "\u5DF2\u52A0\u661F\u865F", "\uBCC4\uD45C"],
+    "\u6700\u8FD1\u4F7F\u3063\u305F\u9805\u76EE": ["Recent", "\u6700\u8FD1\u4F7F\u7528", "\u6700\u8FD1\u4F7F\u7528", "\uCD5C\uADFC \uC0AC\uC6A9"],
+    "\u975E\u8868\u793A": ["Hidden", "\u5DF2\u9690\u85CF", "\u5DF2\u96B1\u85CF", "\uC228\uAE40"],
+    "\u8A2D\u5B9A\u3092\u4FDD\u5B58\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F": ["Could not save settings.", "\u65E0\u6CD5\u4FDD\u5B58\u8BBE\u7F6E\u3002", "\u7121\u6CD5\u5132\u5B58\u8A2D\u5B9A\u3002", "\uC124\uC815\uC744 \uC800\uC7A5\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4."],
+    "\u5229\u7528\u5C65\u6B74\uFF08\u4EFB\u610F\uFF09": ["Recent use (optional)", "\u4F7F\u7528\u8BB0\u5F55\uFF08\u53EF\u9009\uFF09", "\u4F7F\u7528\u7D00\u9304\uFF08\u9078\u586B\uFF09", "\uC0AC\uC6A9 \uAE30\uB85D(\uC120\uD0DD)"],
+    "\u6700\u8FD1\u4F7F\u3063\u305F\u30D7\u30ED\u30B8\u30A7\u30AF\u30C8\u3092\u8A18\u9332": ["Record recently used projects", "\u8BB0\u5F55\u6700\u8FD1\u4F7F\u7528\u7684\u9879\u76EE", "\u8A18\u9304\u6700\u8FD1\u4F7F\u7528\u7684\u5C08\u6848", "\uCD5C\uADFC \uC0AC\uC6A9\uD55C \uD504\uB85C\uC81D\uD2B8 \uAE30\uB85D"],
+    "\u3053\u306EPC\u5185\u306E\u307F\u6697\u53F7\u5316\u3057\u3066\u4FDD\u5B58\u3057\u307E\u3059\u3002\u540C\u671F\u3057\u307E\u305B\u3093\u3002": ["Stored encrypted only on this PC. Not synced.", "\u4EC5\u5728\u672C\u673A\u52A0\u5BC6\u4FDD\u5B58\uFF0C\u4E0D\u540C\u6B65\u3002", "\u50C5\u5728\u672C\u6A5F\u52A0\u5BC6\u5132\u5B58\uFF0C\u4E0D\u540C\u6B65\u3002", "\uC774 PC\uC5D0\uB9CC \uC554\uD638\uD654\uD558\uC5EC \uC800\uC7A5\uD558\uBA70 \uB3D9\uAE30\uD654\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4."],
+    "\u5229\u7528\u5C65\u6B74\u3092\u524A\u9664": ["Clear recent use", "\u5220\u9664\u4F7F\u7528\u8BB0\u5F55", "\u6E05\u9664\u4F7F\u7528\u7D00\u9304", "\uC0AC\uC6A9 \uAE30\uB85D \uC0AD\uC81C"],
+    "\u5229\u7528\u5C65\u6B74\u3092\u524A\u9664\u3057\u307E\u3057\u305F": ["Recent use cleared.", "\u5DF2\u5220\u9664\u4F7F\u7528\u8BB0\u5F55\u3002", "\u5DF2\u6E05\u9664\u4F7F\u7528\u7D00\u9304\u3002", "\uC0AC\uC6A9 \uAE30\uB85D\uC744 \uC0AD\uC81C\uD588\uC2B5\uB2C8\uB2E4."],
+    "\u5229\u7528\u5C65\u6B74\u3092\u524A\u9664\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F": ["Could not clear recent use.", "\u65E0\u6CD5\u5220\u9664\u4F7F\u7528\u8BB0\u5F55\u3002", "\u7121\u6CD5\u6E05\u9664\u4F7F\u7528\u7D00\u9304\u3002", "\uC0AC\uC6A9 \uAE30\uB85D\uC744 \uC0AD\uC81C\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4."],
+    " \u30B9\u30BF\u30FC\u4ED8\u304D\u30D5\u30A9\u30EB\u30C0\u30FC\u3068\u3057\u3066\u512A\u5148\u8868\u793A": [" Prioritize this starred folder", " \u5C06\u6B64\u6587\u4EF6\u5939\u52A0\u661F\u5E76\u4F18\u5148\u663E\u793A", " \u5C07\u6B64\u8CC7\u6599\u593E\u52A0\u661F\u4E26\u512A\u5148\u986F\u793A", " \uBCC4\uD45C \uD3F4\uB354\uB85C \uC6B0\uC120 \uD45C\uC2DC"],
+    "\u767B\u9332\u6E08\u307F\u30D7\u30ED\u30B8\u30A7\u30AF\u30C8\u6570\uFF08\u30B5\u30D6\u30D5\u30A9\u30EB\u30C0\u30FC\u3092\u542B\u3080\u30FB\u975E\u8868\u793A\u3092\u9664\u304F\uFF09": ["Saved project count (includes subfolders, excludes hidden)", "\u5DF2\u767B\u8BB0\u9879\u76EE\u6570\uFF08\u542B\u5B50\u6587\u4EF6\u5939\uFF0C\u4E0D\u542B\u9690\u85CF\u9879\u76EE\uFF09", "\u5DF2\u767B\u8A18\u5C08\u6848\u6578\uFF08\u542B\u5B50\u8CC7\u6599\u593E\uFF0C\u4E0D\u542B\u96B1\u85CF\u5C08\u6848\uFF09", "\uB4F1\uB85D\uB41C \uD504\uB85C\uC81D\uD2B8 \uC218(\uD558\uC704 \uD3F4\uB354 \uD3EC\uD568, \uC228\uAE40 \uC81C\uC678)"],
+    "\u3053\u306EPC\u306E\u540C\u671F\u78BA\u8A8D\u306B\u6210\u529F\u3057\u307E\u3057\u305F\u3002": ["Sync check succeeded on this PC.", "\u672C\u673A\u540C\u6B65\u68C0\u67E5\u6210\u529F\u3002", "\u672C\u6A5F\u540C\u6B65\u6AA2\u67E5\u6210\u529F\u3002", "\uC774 PC\uC758 \uB3D9\uAE30\uD654 \uD655\uC778\uC5D0 \uC131\uACF5\uD588\uC2B5\uB2C8\uB2E4."],
+    "{n}\u30D5\u30A9\u30EB\u30C0\u30FC": ["Folders: {n}", "\u6587\u4EF6\u5939\uFF1A{n}", "\u8CC7\u6599\u593E\uFF1A{n}", "\uD3F4\uB354: {n}"],
+    "\u4ED6\u306EPC\u3078\u306E\u53CD\u6620\u306F\u3001\u305D\u306EPC\u3067\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044\u3002": ["Check the other PC to confirm its changes.", "\u8BF7\u5728\u5176\u4ED6\u7535\u8111\u4E0A\u786E\u8BA4\u540C\u6B65\u7ED3\u679C\u3002", "\u8ACB\u5728\u5176\u4ED6\u96FB\u8166\u4E0A\u78BA\u8A8D\u540C\u6B65\u7D50\u679C\u3002", "\uB2E4\uB978 PC\uC5D0\uC11C \uB3D9\uAE30\uD654 \uACB0\uACFC\uB97C \uD655\uC778\uD558\uC138\uC694."],
+    "\u6574\u7406\u3092\u66F4\u65B0\u3057\u307E\u3057\u305F": ["Organization updated", "\u6574\u7406\u5DF2\u66F4\u65B0", "\u6574\u7406\u5DF2\u66F4\u65B0", "\uC815\uB9AC\uAC00 \uC5C5\uB370\uC774\uD2B8\uB418\uC5C8\uC2B5\uB2C8\uB2E4"],
+    "\u5909\u66F4\u3092\u5143\u306B\u623B\u3057\u307E\u3057\u305F": ["Change undone", "\u5DF2\u64A4\u9500\u66F4\u6539", "\u5DF2\u5FA9\u539F\u8B8A\u66F4", "\uBCC0\uACBD\uC744 \uCDE8\uC18C\uD588\uC2B5\uB2C8\uB2E4"],
+    "\u8A2D\u5B9A\u304C\u66F4\u65B0\u3055\u308C\u305F\u305F\u3081\u3001\u5143\u306B\u623B\u305B\u307E\u305B\u3093\u3067\u3057\u305F": ["Settings changed elsewhere. Undo skipped.", "\u8BBE\u7F6E\u5DF2\u66F4\u65B0\uFF0C\u65E0\u6CD5\u64A4\u9500\u3002", "\u8A2D\u5B9A\u5DF2\u66F4\u65B0\uFF0C\u7121\u6CD5\u5FA9\u539F\u3002", "\uC124\uC815\uC774 \uBCC0\uACBD\uB418\uC5B4 \uCDE8\uC18C\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4."],
+    "\u5909\u66F4\u3092\u5143\u306B\u623B\u305B\u307E\u305B\u3093\u3067\u3057\u305F": ["Could not undo the change.", "\u65E0\u6CD5\u64A4\u9500\u66F4\u6539\u3002", "\u7121\u6CD5\u5FA9\u539F\u8B8A\u66F4\u3002", "\uBCC0\uACBD\uC744 \uCDE8\uC18C\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4."],
+    "\u30D5\u30A9\u30EB\u30C0\u30FC\u306E\u300C\u22EF\u300D\u304B\u3089\u30B9\u30BF\u30FC\u4ED8\u304D\u306B\u3067\u304D\u307E\u3059\u3002\u53F3\u5074\u306E\u6570\u5B57\u306F\u767B\u9332\u6E08\u307F\u30D7\u30ED\u30B8\u30A7\u30AF\u30C8\u6570\u3067\u3059\uFF08\u975E\u8868\u793A\u3092\u9664\u304F\uFF09\u3002": ["Star a folder from its \u22EF menu. The number on the right counts saved projects, excluding hidden ones.", "\u901A\u8FC7\u6587\u4EF6\u5939\u7684\u201C\u22EF\u201D\u83DC\u5355\u6DFB\u52A0\u661F\u6807\u3002\u53F3\u4FA7\u6570\u5B57\u662F\u5DF2\u767B\u8BB0\u9879\u76EE\u6570\uFF08\u4E0D\u542B\u9690\u85CF\u9879\u76EE\uFF09\u3002", "\u900F\u904E\u8CC7\u6599\u593E\u7684\u300C\u22EF\u300D\u9078\u55AE\u52A0\u661F\u3002\u53F3\u5074\u6578\u5B57\u662F\u5DF2\u767B\u8A18\u5C08\u6848\u6578\uFF08\u4E0D\u542B\u96B1\u85CF\u5C08\u6848\uFF09\u3002", "\uD3F4\uB354\uC758 \u22EF \uBA54\uB274\uC5D0\uC11C \uBCC4\uD45C\uB97C \uC9C0\uC815\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4. \uC624\uB978\uCABD \uC22B\uC790\uB294 \uC228\uAE40 \uD56D\uBAA9\uC744 \uC81C\uC678\uD55C \uB4F1\uB85D \uD504\uB85C\uC81D\uD2B8 \uC218\uC785\uB2C8\uB2E4."],
+    "Alt\uFF0BShift\uFF0BK\u3067\u691C\u7D22\u3057\u3001\u30B9\u30BF\u30FC\u4ED8\u304D\u3084\u975E\u8868\u793A\u306E\u9805\u76EE\u3092\u7D5E\u308A\u8FBC\u3081\u307E\u3059\u3002\u6574\u7406\u306E\u5909\u66F4\u76F4\u5F8C\u306F\u300C\u5143\u306B\u623B\u3059\u300D\u3092\u62BC\u305B\u307E\u3059\u3002": ["Press Alt+Shift+K to search and filter starred or hidden items. Use Undo immediately after an organization change.", "\u6309Alt+Shift+K\u641C\u7D22\u5E76\u7B5B\u9009\u661F\u6807\u6216\u9690\u85CF\u9879\u76EE\u3002\u6574\u7406\u540E\u53EF\u7ACB\u5373\u64A4\u9500\u3002", "\u6309Alt+Shift+K\u641C\u5C0B\u4E26\u7BE9\u9078\u661F\u865F\u6216\u96B1\u85CF\u5C08\u6848\u3002\u6574\u7406\u5F8C\u53EF\u7ACB\u5373\u5FA9\u539F\u3002", "Alt+Shift+K\uB85C \uAC80\uC0C9\uD558\uACE0 \uBCC4\uD45C \uB610\uB294 \uC228\uAE40 \uD56D\uBAA9\uC744 \uD544\uD130\uB9C1\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4. \uC815\uB9AC \uC9C1\uD6C4 \uC2E4\uD589 \uCDE8\uC18C\uB97C \uB204\uB974\uC138\uC694."],
+    "\u8A2D\u5B9A\u304C\u66F4\u65B0\u3055\u308C\u307E\u3057\u305F\u3002\u958B\u304D\u76F4\u3057\u3066\u304F\u3060\u3055\u3044\u3002": ["Settings changed. Reopen this dialog.", "\u8BBE\u7F6E\u5DF2\u66F4\u65B0\uFF0C\u8BF7\u91CD\u65B0\u6253\u5F00\u5BF9\u8BDD\u6846\u3002", "\u8A2D\u5B9A\u5DF2\u66F4\u65B0\uFF0C\u8ACB\u91CD\u65B0\u958B\u555F\u5C0D\u8A71\u6846\u3002", "\uC124\uC815\uC774 \uBCC0\uACBD\uB418\uC5C8\uC2B5\uB2C8\uB2E4. \uB300\uD654 \uC0C1\uC790\uB97C \uB2E4\uC2DC \uC5EC\uC138\uC694."]
   };
   var messages_default = messages;
 
@@ -561,6 +585,16 @@
 
   // src/reorder.ts
   var source = "";
+  var shiftPressed = false;
+  document.addEventListener("keydown", (e) => {
+    if (e.isTrusted && e.key === "Shift") shiftPressed = true;
+  }, true);
+  document.addEventListener("keyup", (e) => {
+    if (e.isTrusted && e.key === "Shift") shiftPressed = false;
+  }, true);
+  window.addEventListener("blur", () => {
+    shiftPressed = false;
+  });
   function markNone() {
     for (const el of document.querySelectorAll("[data-pd-drop]"))
       el.removeAttribute("data-pd-drop");
@@ -587,6 +621,7 @@
       );
       return;
     }
+    if (target && where !== "inside" && parent === item.parent && !!target.starred !== !!item.starred) return;
     const rest = s.folders.filter((f) => f !== item);
     const index = target && where !== "inside" ? rest.indexOf(target) + Number(where === "after") : rest.length;
     item.parent = parent;
@@ -601,27 +636,28 @@
       handle.draggable = true;
       handle.title = f.name + tr("\uFF08\u30C9\u30E9\u30C3\u30B0\u3067\u4E26\u3079\u66FF\u3048\u3001Shift\u3092\u62BC\u3057\u306A\u304C\u3089\u30C9\u30ED\u30C3\u30D7\u3067\u4E2D\u306B\u79FB\u52D5\uFF09");
       handle.ondragstart = (e) => {
+        if (!e.isTrusted) return;
         source = f.id;
         e.stopPropagation();
         if (e.dataTransfer) {
           e.dataTransfer.effectAllowed = "move";
-          e.dataTransfer.setData("text/plain", f.name);
+          e.dataTransfer.setData("text/plain", "Project Dock");
         }
         document.body.dataset.pdMovingFolder = source;
       };
       handle.ondragend = finish;
       handle.onkeydown = (e) => {
-        if (!e.altKey || !["ArrowUp", "ArrowDown"].includes(e.key)) return;
+        if (!e.isTrusted || !e.altKey || !["ArrowUp", "ArrowDown"].includes(e.key)) return;
         e.preventDefault();
         e.stopPropagation();
-        const siblings = s.folders.filter((t) => t.parent === f.parent);
+        const siblings = s.folders.filter((t) => t.parent === f.parent && !!t.starred === !!f.starred);
         const down = e.key === "ArrowDown", dest = siblings[siblings.indexOf(f) + (down ? 1 : -1)];
         if (dest) move(s, f.id, dest, down ? "after" : "before", save2);
       };
     }
     function spot(e) {
       if (!f) return "root";
-      if (e.shiftKey) return "inside";
+      if (e.shiftKey || shiftPressed) return "inside";
       const box = el.getBoundingClientRect();
       const ratio = (e.clientY - box.top) / box.height;
       if (ratio < 0.4) return "before";
@@ -652,10 +688,10 @@
         delete el.dataset.pdDrop;
     };
     el.ondrop = (e) => {
-      if (!source) return;
+      if (!e.isTrusted || !source) return;
       e.preventDefault();
       e.stopPropagation();
-      const id = source, where = el.dataset.pdDrop || spot(e);
+      const id = source, where = f && (e.shiftKey || shiftPressed) ? "inside" : el.dataset.pdDrop || spot(e);
       finish();
       move(s, id, f, where, save2);
     };
@@ -706,6 +742,7 @@
     for (const f of x.folders) {
       if (!f || typeof f.id !== "string" || !/^f-[a-zA-Z0-9-]+$/.test(f.id) || ids.has(f.id) || typeof f.name !== "string" || !f.name.trim() || typeof f.parent !== "string" || typeof f.closed !== "boolean")
         throw Error();
+      if (f.starred !== void 0 && typeof f.starred !== "boolean") throw Error("Invalid folder star");
       if (f.legacy !== void 0 && (typeof f.legacy !== "string" || !/^(p|n):.+/.test(f.legacy)))
         throw Error();
       if (f.emoji !== void 0 && f.emoji !== "" && !validIcon(f.emoji))
@@ -944,10 +981,10 @@
           members.map((r) => r.key).filter((k) => k.startsWith("p:"))
         );
         if (ids.size === 1) {
-          const stable = [...ids][0];
+          const stable2 = [...ids][0];
           for (const member of members)
-            if (member.key === h.key) member.key = stable;
-          h.key = stable;
+            if (member.key === h.key) member.key = stable2;
+          h.key = stable2;
         }
       }
     }
@@ -1131,6 +1168,15 @@
         select.dispatchEvent(new Event("change"));
       }
     }
+    const priority = document.createElement("input");
+    if (!row) {
+      priority.type = "checkbox";
+      priority.checked = !!edit?.starred;
+      priority.dataset.pdFolderStar = "";
+      const line = document.createElement("label");
+      line.append(priority, tr(" \u30B9\u30BF\u30FC\u4ED8\u304D\u30D5\u30A9\u30EB\u30C0\u30FC\u3068\u3057\u3066\u512A\u5148\u8868\u793A"));
+      form.append(line);
+    }
     const reveal2 = document.createElement("input");
     if (edit?.legacy) {
       const line = document.createElement("label");
@@ -1141,6 +1187,10 @@
     }
     if (edit) {
       const remove = btn(tr("\u30D5\u30A9\u30EB\u30C0\u30FC\u3092\u524A\u9664"), () => {
+        if (opts.stillCurrent && !opts.stillCurrent()) {
+          error.textContent = tr("\u8A2D\u5B9A\u304C\u66F4\u65B0\u3055\u308C\u307E\u3057\u305F\u3002\u958B\u304D\u76F4\u3057\u3066\u304F\u3060\u3055\u3044\u3002");
+          return;
+        }
         if (!confirm(
           tr(
             "\u3053\u306E\u30D5\u30A9\u30EB\u30C0\u30FC\u3092\u524A\u9664\u3057\u3001\u4E2D\u8EAB\u30921\u3064\u4E0A\u306E\u968E\u5C64\u306B\u623B\u3057\u307E\u3059\u3002\u30D7\u30ED\u30B8\u30A7\u30AF\u30C8\u3068\u30C1\u30E3\u30C3\u30C8\u306F\u6B8B\u308A\u307E\u3059\u3002"
@@ -1163,7 +1213,7 @@
       e.preventDefault();
       if (!e.isTrusted) return;
       if (opts.stillCurrent && !opts.stillCurrent()) {
-        error.textContent = tr("\u30D7\u30ED\u30B8\u30A7\u30AF\u30C8\u304C\u66F4\u65B0\u3055\u308C\u307E\u3057\u305F\u3002\u958B\u304D\u76F4\u3057\u3066\u304F\u3060\u3055\u3044\u3002");
+        error.textContent = row ? tr("\u30D7\u30ED\u30B8\u30A7\u30AF\u30C8\u304C\u66F4\u65B0\u3055\u308C\u307E\u3057\u305F\u3002\u958B\u304D\u76F4\u3057\u3066\u304F\u3060\u3055\u3044\u3002") : tr("\u8A2D\u5B9A\u304C\u66F4\u65B0\u3055\u308C\u307E\u3057\u305F\u3002\u958B\u304D\u76F4\u3057\u3066\u304F\u3060\u3055\u3044\u3002");
         return;
       }
       const name = input.value.trim(), parent = select.value === "new" ? "" : select.value;
@@ -1182,6 +1232,7 @@
       function create(parentId) {
         const created = newFolder(s, name, parentId);
         created.emoji = symbols.value();
+        if (!row && priority.checked) created.starred = true;
         if (color.value()) created.color = color.value();
         revealFolder = created.id;
         return created;
@@ -1207,6 +1258,8 @@
           else delete edit.color;
           edit.emoji = symbols.value();
           edit.parent = parent;
+          if (priority.checked) edit.starred = true;
+          else delete edit.starred;
           if (edit.legacy) edit.showLegacy = reveal2.checked;
         } else create(parent);
         for (const f of pathFor(s, parent)) f.closed = false;
@@ -1258,7 +1311,7 @@
     el.dataset.pdDepth = String(n);
     el.style.setProperty("--pd-indent", Math.min(n * 14, 56) + "px");
   }
-  function renderFolders(rows2, s, save2, rank2) {
+  function renderFolders(rows2, s, save2, rank2, stillCurrent) {
     const heads = rows2.filter((r) => !r.entry);
     const first = heads.find((r) => r.kind === "projects") || heads.find((r) => r.kind !== "pinned") || heads[0];
     const ports = /* @__PURE__ */ new Map();
@@ -1335,7 +1388,7 @@
       create._state = s;
       const add = btn(
         tr("\u30D5\u30A9\u30EB\u30C0\u30FC\u3092\u4F5C\u6210"),
-        () => editor(s, save2, {}),
+        () => editor(s, save2, { stillCurrent }),
         "M3 5h6l3 3h9v12H3zM12 11v6M9 14h6"
       );
       add.append(tr("\u30D5\u30A9\u30EB\u30C0\u30FC\u3092\u4F5C\u6210"));
@@ -1366,8 +1419,14 @@
     bindReorder(create, void 0, s, save2);
     const sequence = [create];
     const sorted = group.slice().sort((a, b) => rank2(a.key) - rank2(b.key));
+    const counts = /* @__PURE__ */ new Map();
+    for (const [key, id] of Object.entries(s.locations)) {
+      if (s.hidden?.[key]) continue;
+      for (const f of pathFor(s, id)) counts.set(f.id, (counts.get(f.id) || 0) + 1);
+    }
     function descend(id, depth, hidden) {
-      for (const f of s.folders.filter((f2) => f2.parent === id)) {
+      const siblings = s.folders.filter((f) => f.parent === id).sort((a, b) => Number(!!b.starred) - Number(!!a.starred));
+      for (const f of siblings) {
         const el = reuse("pd-folder", f.id);
         el.style.borderInlineStart = f.color ? "3px solid " + f.color : "";
         const sig = JSON.stringify([
@@ -1375,7 +1434,9 @@
           f.closed,
           f.parent,
           f.showLegacy,
-          f.emoji
+          f.emoji,
+          !!f.starred,
+          counts.get(f.id) || 0
         ]);
         if (folderSignatures.get(el) !== sig || el._state !== s) {
           folderSignatures.set(el, sig);
@@ -1399,17 +1460,31 @@
             glyph2.setAttribute("aria-hidden", "true");
             open.append(glyph2);
           } else open.append(icon(folderIcon));
+          if (f.starred) {
+            const star2 = document.createElement("span");
+            star2.className = "pd-folder-star";
+            star2.textContent = "\u2605";
+            star2.ariaLabel = tr("\u30B9\u30BF\u30FC\u4ED8\u304D");
+            open.append(star2);
+          }
+          name.className = "pd-folder-name";
           open.append(name);
+          const count = document.createElement("span");
+          count.className = "pd-folder-count";
+          count.textContent = String(counts.get(f.id) || 0);
+          count.title = tr("\u767B\u9332\u6E08\u307F\u30D7\u30ED\u30B8\u30A7\u30AF\u30C8\u6570\uFF08\u30B5\u30D6\u30D5\u30A9\u30EB\u30C0\u30FC\u3092\u542B\u3080\u30FB\u975E\u8868\u793A\u3092\u9664\u304F\uFF09");
+          count.setAttribute("aria-label", count.title + ": " + count.textContent);
+          open.append(count);
           el.replaceChildren(
             open,
             btn(
               tr("\u30B5\u30D6\u30D5\u30A9\u30EB\u30C0\u30FC\u3092\u4F5C\u6210"),
-              () => editor(s, save2, { parent: f.id }),
+              () => editor(s, save2, { parent: f.id, stillCurrent }),
               "M12 5v14M5 12h14"
             ),
             btn(
               tr("\u30D5\u30A9\u30EB\u30C0\u30FC\u3092\u7DE8\u96C6"),
-              () => editor(s, save2, { edit: f }),
+              () => editor(s, save2, { edit: f, stillCurrent }),
               "M5 12h.5M12 12h.5M19 12h.5"
             )
           );
@@ -1473,9 +1548,16 @@
   // src/tools.ts
   var extraOwners = /* @__PURE__ */ new WeakMap();
   var visits = {};
+  var visitEpoch = 0;
+  var redrawFinder;
+  function resetVisits() {
+    visitEpoch++;
+    for (const key of Object.keys(visits)) delete visits[key];
+    redrawFinder?.();
+  }
   function visit(key) {
     const now = Date.now();
-    if (!key || now - (visits[key] || 0) < 6e4) return;
+    if (!prefs.trackVisits || !/^p:[\w-]+$/.test(key) || now - (visits[key] || 0) < 6e4) return;
     visits[key] = now;
     void local.set({ ["visit:" + key]: now }).catch(() => {
     });
@@ -1483,7 +1565,7 @@
   var ctx;
   var active = "";
   var path = "";
-  var prefs = { compact: false, auto: false };
+  var prefs = { compact: false, auto: false, trackVisits: false };
   var title = (r) => ctx.state.aliases?.[r.key] || label(r.el);
   function btn2(name, run) {
     const b = document.createElement("button");
@@ -1491,7 +1573,9 @@
     b.title = name;
     b.ariaLabel = name;
     b.textContent = name;
-    b.onclick = run;
+    b.onclick = (e) => {
+      if (e.isTrusted) run();
+    };
     return b;
   }
   function fold(yes) {
@@ -1500,16 +1584,20 @@
   }
   function reveal(key) {
     const s = ctx.state;
+    let changed = !!s.hidden?.[key];
     if (s.hidden) delete s.hidden[key];
     let id = s.locations[key];
     while (id) {
       const f = s.folders.find((f2) => f2.id === id);
       if (!f) break;
-      f.closed = false;
+      if (f.closed) {
+        f.closed = false;
+        changed = true;
+      }
       id = f.parent;
     }
     active = key;
-    ctx.save();
+    if (changed) ctx.save();
   }
   function search() {
     if (!ctx || document.querySelector("dialog[open]")) return;
@@ -1522,30 +1610,68 @@
     const close = btn2(tr("\u9589\u3058\u308B"), () => d.close());
     const top = document.createElement("div");
     top.append(input, close);
+    const filters = document.createElement("div");
+    filters.className = "pd-filters";
+    filters.setAttribute("role", "group");
+    filters.ariaLabel = tr("\u691C\u7D22\u5BFE\u8C61");
+    let filter = "all";
+    const choices2 = [
+      ["all", tr("\u3059\u3079\u3066")],
+      ["stars", tr("\u30B9\u30BF\u30FC\u4ED8\u304D")],
+      ["recent", tr("\u6700\u8FD1\u4F7F\u3063\u305F\u9805\u76EE")],
+      ["hidden", tr("\u975E\u8868\u793A")]
+    ];
+    const filterButtons = choices2.map(([key, name]) => {
+      const b = btn2(name, () => {
+        filter = key;
+        draw();
+      });
+      b.dataset.filter = key;
+      filters.append(b);
+      return b;
+    });
+    function folderPath(state2, id) {
+      const names = [], seen = /* @__PURE__ */ new Set();
+      while (id && !seen.has(id)) {
+        seen.add(id);
+        const f = state2.folders.find((f2) => f2.id === id);
+        if (!f) break;
+        names.unshift(f.name);
+        id = f.parent;
+      }
+      return names.join(" / ");
+    }
+    function liveRow(key) {
+      const matches = ctx.rows.filter((r) => !r.entry && r.key === key && r.el.isConnected);
+      return matches.length === 1 && !(key.startsWith("n:") && ctx.state.projectIds?.[key] === null) ? matches[0] : void 0;
+    }
     const selected = /* @__PURE__ */ new Set();
     const bulk = document.createElement("div"), to = document.createElement("select");
     to.ariaLabel = tr("\u4E00\u62EC\u79FB\u52D5\u5148");
     to.add(new Option(tr("\u4E00\u89A7\u306B\u623B\u3059"), ""));
-    for (const folder2 of ctx.state.folders) {
-      let name = folder2.name, p = folder2.parent;
-      while (p) {
-        const parent = ctx.state.folders.find((f) => f.id === p);
-        if (!parent) break;
-        name = parent.name + " / " + name;
-        p = parent.parent;
-      }
-      to.add(new Option(name, folder2.id));
-    }
+    for (const folder2 of ctx.state.folders)
+      to.add(new Option(folderPath(ctx.state, folder2.id), folder2.id));
     const commit = btn2(tr("\u79FB\u52D5"), () => {
-      if (!selected.size || to.value && !ctx.state.folders.some((f) => f.id === to.value))
+      if (!selected.size || to.value && !ctx.state.folders.some((f) => f.id === to.value)) return;
+      if ([...selected].some((k) => !liveRow(k) || ctx.state.hidden?.[k])) {
+        selected.clear();
+        updateCount();
+        draw();
         return;
+      }
       for (const k of selected) assign(ctx.state, k, to.value);
       ctx.save();
       d.close();
     });
-    commit.disabled = true;
+    function updateCount() {
+      commit.disabled = !selected.size;
+      commit.textContent = selected.size ? tr("{n}\u4EF6\u3092\u79FB\u52D5").replace("{n}", String(selected.size)) : tr("\u79FB\u52D5");
+    }
+    updateCount();
     const multiple = btn2(tr("\u8907\u6570\u9078\u629E"), () => {
       bulk.hidden = !bulk.hidden;
+      selected.clear();
+      updateCount();
       multiple.textContent = bulk.hidden ? tr("\u8907\u6570\u9078\u629E") : tr("\u9078\u629E\u3092\u7D42\u4E86");
       draw();
     });
@@ -1553,10 +1679,13 @@
     bulk.className = "pd-bulk";
     bulk.hidden = true;
     bulk.append(to, commit);
-    d.append(top, bulk, results);
-    d.onclose = () => d.remove();
+    d.append(top, filters, bulk, results);
+    d.onclose = () => {
+      if (redrawFinder === draw) redrawFinder = void 0;
+      d.remove();
+    };
     const norm = (v) => v.normalize("NFKC").toLowerCase();
-    let index = 0, buttons = [];
+    let index = 0, buttons = [], actions = [];
     function select(i) {
       if (!buttons.length) return;
       index = (i + buttons.length) % buttons.length;
@@ -1564,97 +1693,125 @@
       buttons[index].scrollIntoView({ block: "nearest" });
     }
     function draw() {
+      if (!d.open) return;
+      if (!prefs.trackVisits && filter === "recent") filter = "all";
+      filterButtons.forEach((b, i) => {
+        b.hidden = choices2[i][0] === "recent" && !prefs.trackVisits;
+        b.setAttribute("aria-pressed", String(choices2[i][0] === filter));
+      });
+      multiple.disabled = filter === "hidden";
+      if (filter === "hidden" && !bulk.hidden) {
+        bulk.hidden = true;
+        selected.clear();
+        updateCount();
+        multiple.textContent = tr("\u8907\u6570\u9078\u629E");
+      }
       results.replaceChildren();
       buttons = [];
+      actions = [];
       const s = ctx.state;
-      const seen = /* @__PURE__ */ new Set();
-      const terms = norm(input.value).split(/\s+/);
-      const add = (key, name, original, r) => {
-        if (seen.has(key)) return;
-        seen.add(key);
-        const folder2 = s.folders.find((f) => f.id === s.locations[key])?.name || "";
-        if (!terms.every(
-          (t) => norm(name + " " + original + " " + folder2).includes(t)
-        ))
-          return;
+      const terms = norm(input.value).trim().split(/\s+/);
+      const candidates = /* @__PURE__ */ new Map();
+      for (const r of ctx.rows)
+        if (!r.entry && liveRow(r.key) === r)
+          candidates.set(r.key, { name: title(r), original: label(r.el) });
+      if (filter === "hidden") {
+        for (const [k, v] of Object.entries(s.hidden || {}))
+          if (!(k.startsWith("n:") && (s.projectIds?.[k] === null || ctx.rows.filter((r) => !r.entry && r.key === k).length > 1)))
+            candidates.set(k, { name: s.aliases?.[k] || v, original: v });
+      }
+      const ordered = [...candidates];
+      if (filter === "recent") ordered.sort(([a], [b]) => (visits[b] || 0) - (visits[a] || 0));
+      for (const [key, { name, original }] of ordered) {
         const hidden = !!s.hidden?.[key];
-        const b = btn2(name, () => {
+        if (filter === "hidden" ? !hidden : hidden) continue;
+        if (filter === "stars" && !s.stars.includes(key)) continue;
+        if (filter === "recent" && (!prefs.trackVisits || !visits[key])) continue;
+        const folder2 = folderPath(s, s.locations[key]);
+        if (!terms.every((t) => norm(name + " " + original + " " + folder2).includes(t))) continue;
+        const action2 = () => {
+          if (!d.open) return;
+          const current = ctx.state;
+          if (hidden !== !!current.hidden?.[key]) {
+            draw();
+            return;
+          }
           if (!bulk.hidden) {
+            if (!liveRow(key) || hidden) return;
             if (selected.has(key)) selected.delete(key);
             else selected.add(key);
             b.setAttribute("aria-pressed", String(selected.has(key)));
-            commit.disabled = !selected.size;
-            commit.textContent = tr("{n}\u4EF6\u3092\u79FB\u52D5").replace(
-              "{n}",
-              String(selected.size)
-            );
+            updateCount();
+            return;
+          }
+          if (hidden) {
+            if (key.startsWith("n:") && (current.projectIds?.[key] === null || ctx.rows.filter((r) => !r.entry && r.key === key).length > 1)) return;
+            reveal(key);
+            d.close();
+            return;
+          }
+          if (!liveRow(key)) {
+            draw();
             return;
           }
           d.close();
-          if (hidden || s.locations[key]) reveal(key);
-          if (!r || hidden) return;
+          reveal(key);
           requestAnimationFrame(() => {
-            const row = ctx.rows.find(
-              (x) => !x.entry && x.key === key && x.el.getClientRects().length
+            const row = liveRow(key);
+            if (!row || !row.el.getClientRects().length || ctx.state.hidden?.[key]) return;
+            const links = [row.el, ...all(row.el, 'a[href*="/project"]')].filter(
+              (el) => el instanceof HTMLAnchorElement
             );
-            if (row) {
-              row.el.scrollIntoView({ block: "nearest" });
-              const link = row.el.querySelector(
-                'a[href*="/project"]'
-              );
-              (link || row.el).click();
-            }
+            const link = links.find((el) => el.origin === location.origin && project(el.pathname) === key);
+            if (links.length && !link) return;
+            row.el.scrollIntoView({ block: "nearest" });
+            (link || row.el).click();
+            visit(key);
           });
-        });
+        };
+        const b = btn2(name, action2);
         b.dataset.pdSelected = tr("\u2713 \u9078\u629E\u4E2D");
-        if (!bulk.hidden)
-          b.setAttribute("aria-pressed", String(selected.has(key)));
-        const days = Math.floor((Date.now() - visits[key]) / 864e5);
-        const age = visits[key] ? days > 0 ? tr("{n}\u65E5\u524D\u306B\u8868\u793A").replace("{n}", String(days)) : tr("\u672C\u65E5\u8868\u793A") : "";
+        if (!bulk.hidden) b.setAttribute("aria-pressed", String(selected.has(key)));
+        const days = Math.max(0, Math.floor((Date.now() - visits[key]) / 864e5));
+        const age = prefs.trackVisits && visits[key] ? days > 0 ? tr("{n}\u65E5\u524D\u306B\u8868\u793A").replace("{n}", String(days)) : tr("\u672C\u65E5\u8868\u793A") : "";
         const note = document.createElement("small");
-        note.textContent = [
-          hidden ? tr("\u518D\u8868\u793A") : "",
-          folder2,
-          original !== name ? original : "",
-          age
-        ].filter(Boolean).join(tr(" \u30FB "));
+        note.textContent = [hidden ? tr("\u518D\u8868\u793A") : "", folder2, original !== name ? original : "", age].filter(Boolean).join(tr(" \u30FB "));
         b.append(note);
+        actions.push(action2);
         buttons.push(b);
         results.append(b);
-      };
-      for (const r of ctx.rows)
-        if (!r.entry) add(r.key, title(r), label(r.el), r);
-      for (const [k, v] of Object.entries(s.hidden || {}))
-        add(k, s.aliases?.[k] || v, v);
-      if (!buttons.length)
-        results.textContent = tr("\u8A72\u5F53\u3059\u308B\u30D7\u30ED\u30B8\u30A7\u30AF\u30C8\u304C\u3042\u308A\u307E\u305B\u3093");
+      }
+      if (!buttons.length) results.textContent = tr("\u8A72\u5F53\u3059\u308B\u30D7\u30ED\u30B8\u30A7\u30AF\u30C8\u304C\u3042\u308A\u307E\u305B\u3093");
       select(0);
     }
-    input.oninput = draw;
+    input.oninput = (e) => {
+      if (e.isTrusted) draw();
+    };
     input.onkeydown = (e) => {
-      if (e.isComposing) return;
+      if (!e.isTrusted || e.isComposing) return;
       if (e.key === "ArrowDown" || e.key === "ArrowUp") {
         e.preventDefault();
         select(index + (e.key === "ArrowDown" ? 1 : -1));
       }
       if (e.key === "Enter") {
         e.preventDefault();
-        buttons[index]?.click();
+        actions[index]?.();
       }
     };
     document.body.append(d);
     d.showModal();
+    redrawFinder = draw;
     draw();
     input.focus();
-    const keys = ctx.rows.filter((r) => !r.entry).map((r) => "visit:" + r.key);
+    if (!prefs.trackVisits) return;
+    const epoch = visitEpoch;
+    const keys = ctx.rows.filter((r) => !r.entry && /^p:[\w-]+$/.test(r.key)).map((r) => "visit:" + r.key);
     local.get(keys).then((values) => {
-      let changed = false;
+      if (epoch !== visitEpoch || !prefs.trackVisits) return;
       for (const k of keys)
-        if (typeof values[k] === "number" && !visits[k.slice(6)]) {
-          visits[k.slice(6)] = values[k];
-          changed = true;
-        }
-      if (changed && d.open) draw();
+        if (typeof values[k] === "number") visits[k.slice(6)] = Math.max(visits[k.slice(6)] || 0, values[k]);
+      if (d.open) draw();
+    }).catch(() => {
     });
   }
   function resetView() {
@@ -1663,6 +1820,7 @@
   }
   function view(rows2, state2, save2) {
     ctx = { rows: rows2, state: state2, save: save2 };
+    for (const el of all(document, "pd-folder,pd-create")) el.toggleAttribute("data-pd-small", prefs.compact);
     const create = document.querySelector("pd-create");
     if (create) {
       if (!create.querySelector(".pd-tools")) {
@@ -1715,7 +1873,7 @@
     document.addEventListener(
       "click",
       (e) => {
-        if (!ctx || !(e.target instanceof Element) || e.target.closest("pd-control,[aria-haspopup],pd-folder,pd-create"))
+        if (!e.isTrusted || !ctx || !(e.target instanceof Element) || e.target.closest("pd-control,[aria-haspopup],pd-folder,pd-create"))
           return;
         const row = ctx.rows.find((r) => r.el.contains(e.target));
         if (row) {
@@ -1828,12 +1986,6 @@
     if (e.filename?.startsWith("chrome-extension://" + chrome.runtime.id + "/"))
       diag.errors++;
   });
-
-  // src/history.ts
-  function renew(next, prev) {
-    for (const k of ["orderTime", "starsTime", "pinsTime"])
-      next[k] = Math.max(Date.now(), (prev[k] || 0) + 1);
-  }
 
   // src/projectDrag.ts
   function listenForProjects(rows2, boundary, commit) {
@@ -2184,24 +2336,87 @@
   }
   var snapshot;
   var past = [];
+  var stable = (v) => JSON.stringify(v, (_, item) => item && typeof item === "object" && !Array.isArray(item) ? Object.fromEntries(Object.keys(item).sort().map((k) => [k, item[k]])) : item);
+  function organization(v) {
+    const { folded, orderTime, starsTime, pinsTime, ...rest } = v;
+    return stable({ ...rest, folders: v.folders.map(({ closed, ...f }) => f) });
+  }
+  var noticeTimer = 0;
+  var saveSequence = 0;
+  var undoBusy = false;
+  var pendingUndo = "";
+  function undoSignature(v) {
+    const { orderTime, starsTime, pinsTime, ...rest } = v;
+    return stable(rest);
+  }
+  function dismissNotice() {
+    clearTimeout(noticeTimer);
+    document.querySelector("pd-undo-toast")?.remove();
+  }
+  function notice(text, action2 = false) {
+    dismissNotice();
+    const el = document.createElement("pd-undo-toast");
+    const message = document.createElement("span");
+    message.setAttribute("role", "status");
+    message.textContent = text;
+    el.append(message);
+    if (action2) {
+      const b = button(tr("\u5143\u306B\u623B\u3059"), () => {
+        undo();
+      });
+      b.className = "pd-undo-action";
+      el.append(b);
+    }
+    document.body.append(el);
+    noticeTimer = window.setTimeout(dismissNotice, 6e3);
+  }
   function undo() {
+    if (undoBusy || !past.length) return false;
     const previous = past.pop();
-    if (!previous) return false;
-    renew(previous, state);
-    state = previous;
-    save(false);
+    const expected = structuredClone(state);
+    undoBusy = true;
+    pendingUndo = undoSignature(previous);
+    saveSequence++;
+    dismissNotice();
+    void request("undoState", { expected, previous }).then((ok) => {
+      if (!ok) {
+        pendingUndo = "";
+        past.length = 0;
+        notice(tr("\u8A2D\u5B9A\u304C\u66F4\u65B0\u3055\u308C\u305F\u305F\u3081\u3001\u5143\u306B\u623B\u305B\u307E\u305B\u3093\u3067\u3057\u305F"));
+      }
+    }).catch(() => {
+      pendingUndo = "";
+      past.length = 0;
+      notice(tr("\u5909\u66F4\u3092\u5143\u306B\u623B\u305B\u307E\u305B\u3093\u3067\u3057\u305F"));
+    }).finally(() => {
+      undoBusy = false;
+    });
     return true;
   }
   function save(record = true) {
+    const seq = ++saveSequence;
+    pendingUndo = "";
+    dismissNotice();
+    const edited = record && snapshot && organization(snapshot) !== organization(state);
+    if (snapshot && stable(snapshot) === stable(state)) {
+      schedule();
+      return;
+    }
     if (record && snapshot) {
       past.push(snapshot);
       if (past.length > 30) past.shift();
-    }
+    } else if (!record) past.length = 0;
     snapshot = structuredClone(state);
+    const saved = stable(snapshot);
     schedule();
-    local.set({ native3: state }).catch(
-      () => alert(tr("\u8A2D\u5B9A\u3092\u4FDD\u5B58\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F\u3002\u30BF\u30D6\u3092\u518D\u8AAD\u307F\u8FBC\u307F\u3057\u3066\u304F\u3060\u3055\u3044\u3002"))
-    );
+    local.set({ native3: state }).then(() => {
+      if (edited && seq === saveSequence && !undoBusy && past.length && saved === stable(state))
+        notice(tr("\u6574\u7406\u3092\u66F4\u65B0\u3057\u307E\u3057\u305F"), true);
+    }).catch(() => {
+      past.length = 0;
+      dismissNotice();
+      alert(tr("\u8A2D\u5B9A\u3092\u4FDD\u5B58\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F\u3002\u30BF\u30D6\u3092\u518D\u8AAD\u307F\u8FBC\u307F\u3057\u3066\u304F\u3060\u3055\u3044\u3002"));
+    });
   }
   function pinned(key, entry) {
     return state.pins[key]?.some((x) => chatId(x.url) === chatId(entry.url)) || false;
@@ -2621,7 +2836,8 @@
       for (const row of rows) control(row);
       missing();
       layout();
-      renderFolders(rows, state, save, rank);
+      const displayed = state;
+      renderFolders(rows, displayed, save, rank, () => state === displayed);
       view(rows, state, save);
       renderAppearance(rows, state);
       const ranked = all(document, "[data-pd-rank],[data-pd-place]");
@@ -2652,7 +2868,7 @@
   function schedule() {
     if (!frame) frame = requestAnimationFrame(render);
   }
-  var owned = "pd-control,pd-folder,pd-create,pd-preview,pd-extra,pd-tabs,pd-appearance,[data-pd-menu],[data-pd-tree]";
+  var owned = "pd-control,pd-folder,pd-create,pd-preview,pd-extra,pd-tabs,pd-appearance,pd-undo-toast,[data-pd-menu],[data-pd-tree]";
   var relevant = rootSelector + ", [role=menu],main h1,main h2,main [role=heading]";
   var observer2 = new MutationObserver((records) => {
     if (location.pathname !== lastPath) {
@@ -2698,23 +2914,28 @@
       }, 600);
       chrome.storage.onChanged.addListener(async (changes, area) => {
         const fields = changes.pdRevision?.newValue?.changed;
-        if (area !== "local" || !fields || !fields.some((k) => ["pdPrefs", "native3"].includes(k)))
+        if (area !== "local" || !fields || !fields.some((k) => ["pdPrefs", "native3", "visitsCleared"].includes(k)))
           return;
-        const latest = await local.get(fields).catch(() => null);
+        if (fields.includes("visitsCleared")) resetVisits();
+        const latest = await local.get(fields.filter((k) => ["pdPrefs", "native3"].includes(k))).catch(() => null);
         if (!latest) return;
         if (fields.includes("pdPrefs") && latest.pdPrefs) {
           Object.assign(prefs, latest.pdPrefs);
+          if (!prefs.trackVisits) resetVisits();
           schedule();
         }
         if (fields.includes("native3") && latest.native3) {
-          state = check(latest.native3);
-          const stable = (v) => JSON.stringify(
-            v,
-            (_, item) => item && typeof item === "object" && !Array.isArray(item) ? Object.fromEntries(
-              Object.keys(item).sort().map((k) => [k, item[k]])
-            ) : item
-          );
-          if (stable(snapshot) !== stable(state)) past.length = 0;
+          const received = check(latest.native3);
+          if (stable(state) === stable(received)) return;
+          state = received;
+          if (stable(snapshot) !== stable(state)) {
+            const ownUndo = pendingUndo && pendingUndo === undoSignature(state);
+            pendingUndo = "";
+            saveSequence++;
+            dismissNotice();
+            if (ownUndo) notice(tr("\u5909\u66F4\u3092\u5143\u306B\u623B\u3057\u307E\u3057\u305F"));
+            else past.length = 0;
+          }
           snapshot = structuredClone(state);
           schedule();
         }

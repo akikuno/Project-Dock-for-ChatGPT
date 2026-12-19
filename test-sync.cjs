@@ -243,6 +243,13 @@ const state = {
   assert.equal(y.native3.projectIds["n:Private journal"], null);
   console.log("PASS encrypted identity sync and ambiguous-name conflict");
   // Upgrading an existing profile must preserve organization and sync opt-in.
+  x.native3.folders[0].starred = true;
+  await left(); await right();
+  assert.equal(y.native3.folders[0].starred, true);
+  delete y.native3.folders[0].starred;
+  await right(); await left();
+  assert.equal(x.native3.folders[0].starred, undefined);
+  console.log("PASS encrypted folder priority, cross-device reset");
   const tree = structuredClone(x.native3.folders);
   const order = structuredClone(x.native3.order);
   x.native3.projectAppearance = {"p:g-p-journal": {emoji: "🧬", color: "#a1b2c3"}};
