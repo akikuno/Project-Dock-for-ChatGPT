@@ -92,7 +92,7 @@ export function search() {
   }
   // Ambiguous or disconnected native rows must not be clicked or edited.
   function liveRow(key: string) {
-    const matches = ctx.rows.filter(r => !r.entry && r.key === key && r.el.isConnected);
+    const matches = ctx.rows.filter(r => !r.entry && !r.layoutOnly && r.key === key && r.el.isConnected);
     return matches.length === 1 && !(key.startsWith("n:") && ctx.state.projectIds?.[key] === null)
       ? matches[0] : undefined;
   }
@@ -156,10 +156,6 @@ export function search() {
     for (const r of ctx.rows)
       if (!r.entry && liveRow(r.key) === r)
         candidates.set(r.key, {name: title(r), original: label(r.el)});
-    if (filter === "hidden")
-      for (const [k, v] of Object.entries(s.hidden || {}))
-        if (!(k.startsWith("n:") && (s.projectIds?.[k] === null || ctx.rows.filter(r => !r.entry && r.key === k).length > 1)))
-          candidates.set(k, {name: s.aliases?.[k] || v, original: v});
     const ordered = [...candidates];
     if (filter === "recent") ordered.sort(([a], [b]) => (visits[b] || 0) - (visits[a] || 0));
     for (const [key, {name, original}] of ordered) {
@@ -228,7 +224,7 @@ export function search() {
   input.focus();
   if (!prefs.trackVisits) return;
   const epoch = visitEpoch;
-  const keys = ctx.rows.filter(r => !r.entry && /^p:[\w-]+$/.test(r.key)).map(r => "visit:" + r.key);
+  const keys = ctx.rows.filter(r => !r.entry && !r.layoutOnly && /^p:[\w-]+$/.test(r.key)).map(r => "visit:" + r.key);
   local.get(keys).then(values => {
     if (epoch !== visitEpoch || !prefs.trackVisits) return;
     for (const k of keys)
@@ -279,6 +275,7 @@ export function view(rows: Row[], state: State, save: () => void) {
   for (const r of rows) {
     if (r.el.closest("main")) continue;
     if (prefs.compact) r.el.dataset.pdSmall = "";
+    if (r.layoutOnly) continue;
     if (r.entry) {
       if (prefs.auto && active && active !== r.key) r.el.dataset.pdFolded = "";
       continue;
@@ -312,7 +309,7 @@ export function shortcuts(refresh: () => void, undo: () => boolean) {
       )
         return;
       const row = ctx.rows.find((r) => r.el.contains(e.target as Node));
-      if (row) {
+      if (row && !row.layoutOnly) {
         active = row.key;
         visit(row.key);
         if (prefs.auto) refresh();

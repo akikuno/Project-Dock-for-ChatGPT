@@ -192,7 +192,7 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
         void badge(op === "status" ? value : "open");
       if (
         op === "unlock" ||
-        (op === "undoState" && value === true) ||
+        ((op === "undoState" || op === "saveState") && value === true) ||
         (op === "set" && (arg.native3 || "syncPins" in arg))
       )
         void queue();

@@ -242,6 +242,17 @@ export async function dispatch(op: string, arg: any, internal: boolean) {
     return changeMode(arg, op === "auto");
   // Compare-and-set while the worker queue is serialized. Reject stale undo requests
   // instead of overwriting another tab or incoming sync. Timestamps are renewed here.
+  if (op === "saveState") {
+    if (!arg?.expected || !arg?.next) throw Error("Invalid save");
+    const current = (await disk.get("native3")).native3 as State;
+    const canonical = (value: unknown) => JSON.stringify(value, (_, item) =>
+      item && typeof item === "object" && !Array.isArray(item)
+        ? Object.fromEntries(Object.keys(item).sort().map(k => [k,item[k]])) : item);
+    if (canonical(check(structuredClone(current))) !== canonical(check(structuredClone(arg.expected)))) return false;
+    const next = check(structuredClone(arg.next as State));
+    await disk.set({native3: next});
+    return true;
+  }
   if (op === "undoState") {
     if (!arg || !arg.expected || !arg.previous) throw Error("Invalid undo");
     const current = (await disk.get("native3")).native3 as State;
@@ -294,6 +305,7 @@ export async function dispatch(op: string, arg: any, internal: boolean) {
         !/^visit:p:[\w-]+$/.test(k) || !Number.isSafeInteger(arg[k]) || arg[k] <= 0 || arg[k] > Date.now() + 1000))
         throw Error("Invalid visit");
     }
+    if (!internal && Object.hasOwn(arg, "native3")) throw Error("Use compare-and-set");
     if (!internal && Object.hasOwn(arg, "pdPrefs")) throw Error("Preferences must be changed in extension settings");
     await disk.set(arg);
     return true;

@@ -42,7 +42,7 @@ export const blank = (): State => ({
   links: {},
 });
 export function project(path: string) {
-  const m = path.match(/^\/g\/([^/]+)\/project\/?$/);
+  const m = path.match(/^\/g\/(g-p-[\w-]+)\/project\/?$/);
   return m ? "p:" + m[1] : "";
 }
 export const chatId = (url: string) =>

@@ -1,6 +1,5 @@
 import { appearanceAllowed, renderAppearance } from "./appearance";
-import { resolveIdentities } from "./identity";
-import { extraOwners } from "./tools";
+import { resolveIdentities, noteProjectIntent, hasLegacy } from "./identity";
 import { tr, initLanguage } from "./i18n";
 import { local, request } from "./local";
 import { matchPins } from "./pinMatch";
@@ -22,6 +21,7 @@ import { findRows, Row, branch, common, all, rootSelector } from "./discover";
 const signatures = new WeakMap<Element, string>();
 let state: State,
   rows: Row[] = [],
+  nativeRows: Row[] = [],
   frame = 0,
   menuRow: Row | undefined,
   menuTime = 0;
@@ -78,7 +78,9 @@ function organization(v: State) {
   const { folded, orderTime, starsTime, pinsTime, ...rest } = v;
   return stable({...rest, folders: v.folders.map(({closed, ...f}) => f)});
 }
-let noticeTimer = 0, saveSequence = 0, undoBusy = false, pendingUndo = "";
+let noticeTimer = 0, saveSequence = 0, undoBusy = false, pendingUndo = "", saveEpoch = 0;
+let saveQueue: Promise<void> = Promise.resolve();
+let pendingSaves = 0;
 function undoSignature(v: State) {
   const {orderTime, starsTime, pinsTime, ...rest} = v;
   return stable(rest);
@@ -111,7 +113,7 @@ function undo() {
   saveSequence++;
   dismissNotice();
   // Never restore a stale whole-state snapshot over another tab/device.
-  void request("undoState", {expected, previous}).then(ok => {
+  void saveQueue.then(() => request("undoState", {expected, previous})).then(ok => {
     if (!ok) {
       pendingUndo = "";
       past.length = 0;
@@ -130,6 +132,7 @@ function save(record = true) {
   dismissNotice();
   const edited = record && snapshot && organization(snapshot) !== organization(state);
   if (snapshot && stable(snapshot) === stable(state)) { schedule(); return; }
+  const previous = structuredClone(snapshot);
   if (record && snapshot) {
     past.push(snapshot);
     if (past.length > 30) past.shift();
@@ -137,29 +140,66 @@ function save(record = true) {
   snapshot = structuredClone(state);
   const saved = stable(snapshot);
   schedule();
-  local.set({native3: state}).then(() => {
+  const next = structuredClone(snapshot), epoch = saveEpoch;
+  pendingSaves++;
+  saveQueue = saveQueue.then(async () => {
+    if (epoch !== saveEpoch) return;
+    const ok = await request("saveState", {expected: previous, next});
+    if (!ok) throw Error("Stale state");
     if (edited && seq === saveSequence && !undoBusy && past.length && saved === stable(state))
       notice(tr("整理を更新しました"), true);
-  }).catch(() => {
+  }).catch(async () => {
+    saveEpoch++;
     past.length = 0;
     dismissNotice();
-    alert(tr("設定を保存できませんでした。タブを再読み込みしてください。"));
-  });
+    const latest = await load().catch(() => null);
+    if (latest) {
+      state = latest; snapshot = structuredClone(latest); schedule();
+      notice(tr("設定が更新されました。開き直してください。"));
+    } else alert(tr("設定を保存できませんでした。タブを再読み込みしてください。"));
+  }).finally(() => { pendingSaves--; });
+}
+// Legacy records may contain a chat URL explicitly belonging to another project.
+function pinBelongs(key: string, x: Entry) {
+  try {
+    const url = new URL(x.url);
+    const match = url.pathname.match(/^\/(?:g\/(g-p-[\w-]+)\/)?c\/[\w-]+\/?$/);
+    return url.origin === "https://chatgpt.com" && !url.username && !url.password &&
+      !!match && (!match[1] || key === "p:" + match[1]);
+  } catch { return false; }
+}
+function safePins(key: string) {
+  return (state.pins[key] || []).filter(x => pinBelongs(key, x));
 }
 function pinned(key: string, entry: Entry) {
   return (
-    state.pins[key]?.some((x) => chatId(x.url) === chatId(entry.url)) || false
+    safePins(key).some((x) => chatId(x.url) === chatId(entry.url)) || false
   );
 }
 function toggle(key: string, entry: Entry) {
+  if (!pinBelongs(key, entry)) return;
   state.pinsTime = Math.max(Date.now(), (state.pinsTime || 0) + 1);
   const list = (state.pins[key] ??= []);
   if (pinned(key, entry))
-    state.pins[key] = list.filter((i) => chatId(i.url) !== chatId(entry.url));
+    state.pins[key] = list.filter((i) => !pinBelongs(key, i) || chatId(i.url) !== chatId(entry.url));
   else list.unshift(entry);
   save();
 }
+function live(r: Row) {
+  return r.el.isConnected && resolveIdentities(findRows()).some(x =>
+    x.el === r.el && x.key === r.key && !x.layoutOnly && !!x.entry === !!r.entry &&
+    (!r.entry || x.entry?.url === r.entry.url));
+}
+for (const type of ["click", "keydown"] as const) document.addEventListener(type, e => {
+  if (!e.isTrusted || !(e.target instanceof Element) ||
+      e.target.closest("pd-control,pd-folder,pd-create,dialog,[aria-haspopup]") ||
+      (e instanceof KeyboardEvent && !["Enter"," "].includes(e.key)) ||
+      (e instanceof MouseEvent && (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey))) return;
+  const row = nativeRows.find(r => !r.entry && r.el.contains(e.target as Node));
+  if (row) noteProjectIntent(row);
+}, true);
 function like(r: Row) {
+  if (!live(r)) return;
   if (r.entry) toggle(r.key, r.entry);
   else {
     if (state.stars.includes(r.key))
@@ -184,7 +224,7 @@ function move(key: string, target: string, after: boolean) {
     : Array.from(
         new Set([
           ...state.order,
-          ...rows.filter((r) => !r.entry).map((r) => r.key),
+          ...rows.filter((r) => !r.entry && !r.layoutOnly).map((r) => r.key),
         ]),
       );
   const rest = list.filter((k) => k !== key);
@@ -232,13 +272,15 @@ function roundPin(on: boolean, activate: () => void) {
 }
 function organize(r: Row) {
   const current = rows.find(x => x.el === r.el && x.key === r.key && !x.entry);
-  if (!current) return;
+  if (!current || !live(current)) return;
   const opening = state;
   moveDialog(current, state, save, appearanceAllowed(current, rows, state),
-    () => state === opening && rows.some(x => x.el === current.el && x.key === current.key));
+    () => state === opening && live(current),
+    !!current.nameKey && nativeRows.filter(x => !x.entry && x.nameKey === current.nameKey).length === 1 && hasLegacy(state, current.nameKey, current.key));
 }
 function control(r: Row) {
   const { el, entry, key } = r;
+  if (r.layoutOnly) { el.querySelector(":scope>pd-control")?.remove(); delete el.dataset.pdRow; return; }
   const on = entry ? pinned(key, entry) : state.stars.includes(key);
   const signature = JSON.stringify([key, entry, on, state.locations[key]]);
   const old = el.querySelector<HTMLElement>(":scope>pd-control");
@@ -267,12 +309,12 @@ function control(r: Row) {
     h.dataset.pdMove = "";
     h.onkeydown = (e) => {
       stop(e);
-      if (!["ArrowUp", "ArrowDown"].includes(e.key)) return;
+      if (!e.isTrusted || !live(r) || !["ArrowUp", "ArrowDown"].includes(e.key)) return;
       e.preventDefault();
       const heads = rows
         .filter(
           (x) =>
-            !x.entry &&
+            !x.entry && !x.layoutOnly &&
             x.section === r.section &&
             x.el.getClientRects().length > 0 &&
             state.locations[x.key] === state.locations[key] &&
@@ -301,7 +343,7 @@ listenForProjects(
     const group = rows
       .filter(
         (r) =>
-          !r.entry &&
+          !r.entry && !r.layoutOnly &&
           r.section === target.section &&
           r.el.getClientRects().length > 0 &&
           state.locations[r.key] === state.locations[target.key] &&
@@ -318,6 +360,7 @@ listenForProjects(
     };
   },
   (key, dest) => {
+    if (!rows.some(r => !r.entry && r.key === key && !r.layoutOnly && live(r)) || (dest.row && !live(dest.row))) return;
     if (dest.folder !== undefined) {
       if (dest.folder && !state.folders.some((f) => f.id === dest.folder))
         return;
@@ -351,7 +394,7 @@ function order(list: Row[], heads: boolean) {
   const score = (r: Row) =>
     heads
       ? rank(r.key)
-      : (state.pins[r.key]?.findIndex(
+      : (safePins(r.key).findIndex(
           (x) => chatId(x.url) === chatId(r.entry!.url),
         ) ?? -1);
   const val = (r: Row) => (!heads && score(r) < 0 ? 100000 : score(r));
@@ -436,7 +479,7 @@ function tabs() {
   const title = document.querySelector<HTMLElement>(
     'main h1,main [role=heading][aria-level="1"],main h2',
   );
-  if (!key || !title) {
+  if (!key || !title || !rows.some(r => !r.entry && !r.layoutOnly && r.key === key)) {
     existing?.remove();
     return;
   }
@@ -446,13 +489,14 @@ function tabs() {
   const box = document.createElement("pd-tabs");
   signatures.set(box, sig);
   for (const [type, name, items] of [
-    ["pins", tr("上部に固定"), state.pins[key] || []],
+    ["pins", tr("上部に固定"), safePins(key)],
     ["links", tr("リンク"), state.links[key] || []],
   ] as const) {
     box.append(
       button(
         name + " " + items.length,
         () => {
+          if (project(location.pathname) !== key || !rows.some(r => !r.entry && r.key === key && live(r))) return;
           panel = panel === type ? "" : type;
           schedule();
         },
@@ -463,7 +507,7 @@ function tabs() {
   }
   if (panel) {
     const list =
-      panel === "pins" ? state.pins[key] || [] : state.links[key] || [];
+      panel === "pins" ? safePins(key) : state.links[key] || [];
     for (const item of list) {
       const row = document.createElement("div"),
         a = document.createElement("a");
@@ -474,6 +518,7 @@ function tabs() {
       row.append(
         a,
         button(panel === "pins" ? tr("固定解除") : tr("削除"), () => {
+          if (project(location.pathname) !== key || !rows.some(r => !r.entry && r.key === key && live(r))) return;
           if (panel === "pins") toggle(key, item);
           else if (confirm(tr("リンクを削除しますか？"))) {
             state.links[key] = list.filter((x) => x.url !== item.url);
@@ -486,6 +531,7 @@ function tabs() {
     if (panel === "links")
       box.append(
         button(tr("＋ リンクを追加"), () => {
+          if (project(location.pathname) !== key || !rows.some(r => !r.entry && r.key === key && live(r))) return;
           const input = prompt(tr("URL（https または http）"))?.trim();
           if (!input) return;
           let u: URL;
@@ -514,7 +560,8 @@ function tabs() {
 document.addEventListener(
   "pointerdown",
   (e) => {
-    const t = e.target as Element;
+    if (!e.isTrusted || !(e.target instanceof Element)) return;
+    const t = e.target;
     if (t.closest("pd-folder,pd-create,pd-control,[data-pd-menu]")) return;
     menuRow = undefined;
     const trigger = t.closest(
@@ -533,7 +580,7 @@ document.addEventListener(
 );
 function menu() {
   const r = menuRow;
-  if (!r || Date.now() - menuTime > 2500 || !r.el.isConnected) return;
+  if (!r || Date.now() - menuTime > 2500 || !live(r)) return;
   const host = all(document, "[role=menu]").find(
     (x) => x.offsetWidth && !x.querySelector("[data-pd-menu]"),
   );
@@ -560,55 +607,11 @@ function menu() {
 }
 // Chats that fell outside the native recent window stay reachable when the group is expanded.
 function missing() {
-  const keep = new Set<Element>();
-  for (const h of rows.filter((r) => !r.entry)) {
-    const members = rows.filter(
-      (r) =>
-        r.key === h.key &&
-        r.section === h.section &&
-        r.entry &&
-        !r.el.closest("main"),
-    );
-    if (!members.length || h.el.ariaExpanded === "false") continue;
-    const list =
-      members.length > 1
-        ? common(members.map((r) => r.el))
-        : members[0].el.parentElement;
-    if (
-      !list ||
-      list.contains(h.el) ||
-      list.matches("a,button,[role=button]") ||
-      (list.querySelector("button[aria-haspopup=menu]") &&
-        list.getBoundingClientRect().height < 48)
-    )
-      continue;
-    const first = branch(members[0].el, list);
-    for (const item of state.pins[h.key] || []) {
-      if (members.some((r) => chatId(r.entry!.url) === chatId(item.url)))
-        continue;
-      const sig = JSON.stringify([h.key, item]);
-      let extra = all(list, ":scope>pd-extra").find(
-        (x) => signatures.get(x) === sig,
-      );
-      if (!extra) {
-        extra = document.createElement("pd-extra");
-        signatures.set(extra, sig);
-        extraOwners.set(extra, h.key);
-        const a = document.createElement("a");
-        a.href = item.url;
-        a.textContent = item.name;
-        extra.append(
-          a,
-          roundPin(true, () => toggle(h.key, item)),
-        );
-        first.before(extra);
-      }
-      keep.add(extra);
-    }
-  }
-  for (const extra of all(document, "pd-extra"))
-    if (!keep.has(extra)) extra.remove();
+  // Stored titles/URLs not present in ChatGPT must not be injected automatically.
+  // They remain accessible through the user-opened project pins panel.
+  for (const extra of all(document, "pd-extra")) extra.remove();
 }
+
 function render() {
   frame = 0;
   observer.disconnect();
@@ -616,11 +619,15 @@ function render() {
     diag.renders++;
     resetView();
     resetFolders();
-    const previousRows = rows;
-    rows = findRows();
-    const migrated = convertLegacy(rows, state);
-    const identified = resolveIdentities(rows, state, previousRows);
-    if (migrated || identified) save(false);
+    const before = rows.filter(r => !r.entry && !r.layoutOnly);
+    nativeRows = findRows();
+    rows = resolveIdentities(nativeRows);
+    if (before.some(r => !rows.some(x => !x.entry && !x.layoutOnly && x.el === r.el && x.key === r.key))) {
+      document.querySelectorAll<HTMLDialogElement>("dialog[data-pd-tree][open]").forEach(d => d.close());
+      document.querySelectorAll("[data-pd-menu]").forEach(e => e.remove());
+    }
+    const migrated = convertLegacy(rows.filter(r => !r.layoutOnly), state);
+    if (migrated) save(false);
     if (state.pendingPins?.length) {
       const original = state,
         copy = structuredClone(state);
@@ -628,7 +635,7 @@ function render() {
         if (
           changed &&
           original === state &&
-          original.pinsTime === copy.pinsTime
+          original.pinsTime === copy.pinsTime && stable(original.pins) === stable(state.pins)
         ) {
           state.pins = copy.pins;
           state.pendingPins = copy.pendingPins;
@@ -663,6 +670,7 @@ function render() {
     observer.observe(document.body, {
       subtree: true,
       childList: true,
+      characterData: true,
       attributes: true,
       attributeFilter: [
         "href",
@@ -687,7 +695,7 @@ const observer = new MutationObserver((records) => {
     return;
   }
   for (const r of records) {
-    const el = r.target;
+    const el = r.target instanceof Element ? r.target : r.target.parentElement;
     if (
       !(el instanceof Element) ||
       el.closest(owned) ||
@@ -752,6 +760,8 @@ function start() {
         )
           return;
         if (fields.includes("visitsCleared")) resetVisits();
+        if (fields.includes("native3") && pendingSaves) await saveQueue;
+        const readAt = saveSequence;
         const latest = await local.get(fields.filter(k => ["pdPrefs", "native3"].includes(k))).catch(() => null);
         if (!latest) return;
         if (fields.includes("pdPrefs") && latest.pdPrefs) {
@@ -759,7 +769,7 @@ function start() {
           if (!prefs.trackVisits) resetVisits();
           schedule();
         }
-        if (fields.includes("native3") && latest.native3) {
+        if (fields.includes("native3") && latest.native3 && readAt === saveSequence && !pendingSaves) {
           const received = check(latest.native3 as State);
           if (stable(state) === stable(received)) return;
           state = received;
@@ -786,7 +796,7 @@ function start() {
         }
         if (msg === "status")
           reply({
-            projects: rows.filter((r) => !r.entry).length,
+            projects: rows.filter((r) => !r.entry && !r.layoutOnly).length,
             chats: rows.filter((r) => r.entry).length,
           });
       });

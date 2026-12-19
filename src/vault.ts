@@ -142,6 +142,7 @@ export async function openSync(raw: Data, k: Key) {
 export async function publish(raw: Data, value: Data, k: Key) {
   const payload = JSON.stringify(await seal(value, k, "sync"));
   const chunks = payload.match(/.{1,7600}/g)!;
+  if (chunks.length < 1 || chunks.length > 14) throw Error("Encrypted sync capacity");
   const data: Data = { v110: { n: chunks.length, salt: k.salt } };
   chunks.forEach((part, i) => (data["v110:" + i] = part));
   const latest = await chrome.storage.sync.get(null);
@@ -150,6 +151,9 @@ export async function publish(raw: Data, value: Data, k: Key) {
     latest["v110:0"] !== raw["v110:0"]
   )
     throw Error("Concurrent sync");
+  const size = (item: Data) => Object.entries(item).reduce((n,[id,v]) => n + utf.encode(id + JSON.stringify(v)).length, 0);
+  if (Object.entries(data).some(([id,v]) => size({[id]:v}) > (chrome.storage.sync.QUOTA_BYTES_PER_ITEM || 8192)) ||
+      size({...latest,...data}) > (chrome.storage.sync.QUOTA_BYTES || 102400)) throw Error("Encrypted sync capacity");
   await chrome.storage.sync.set(data);
   const verified = await chrome.storage.sync.get(null);
   if (verified["v110:0"] !== data["v110:0"]) throw Error();

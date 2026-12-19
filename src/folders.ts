@@ -1,3 +1,4 @@
+import { recoverLegacy } from "./identity";
 import { tr } from "./i18n";
 import { picker, validIcon } from "./emoji";
 import { colors } from "./color";
@@ -59,10 +60,11 @@ export function convertLegacy(rows: Row[], s: State) {
   function ensure(key: string): string {
     if (cache.has(key)) return cache.get(key)!;
     const row = rows.find((r) => !r.entry && r.key === key);
-    if (!row && !key.startsWith("n:")) return "";
+    if (!row || row.layoutOnly || !key.startsWith("p:")) return "";
     const name = row ? label(row.el) : key.slice(2);
     if (!name) return "";
     const parent = s.parents[key] ? ensure(s.parents[key]) : "";
+    if (s.parents[key] && !parent) return "";
     const f =
       s.folders.find((f) => f.parent === parent && f.name === name) ||
       newFolder(s, name, parent);
@@ -72,6 +74,7 @@ export function convertLegacy(rows: Row[], s: State) {
   }
   const done: string[] = [];
   for (const [child, parent] of Object.entries(s.parents)) {
+    if (!rows.some(r => !r.entry && !r.layoutOnly && r.key === child)) continue;
     const id = ensure(parent);
     if (!id) continue;
     s.locations[child] ??= id;
@@ -91,7 +94,7 @@ let revealFolder = "";
 function editor(
   s: State,
   save: () => void,
-  opts: { row?: Row; edit?: Folder; parent?: string; allowAppearance?: boolean; stillCurrent?: () => boolean },
+  opts: { row?: Row; edit?: Folder; parent?: string; allowAppearance?: boolean; stillCurrent?: () => boolean; allowRecovery?: boolean },
 ) {
   const { row, edit } = opts;
   const d = document.createElement("dialog"),
@@ -162,6 +165,15 @@ function editor(
     hide.checked = !!s.hidden?.[row.key];
     const line = document.createElement("label");
     line.append(hide, tr(" 一覧から非表示（検索から戻せます）"));
+    if (opts.allowRecovery && row.nameKey) {
+      const recover = btn(tr("旧版の設定を引き継ぐ"), () => {
+        if (!opts.stillCurrent?.()) return;
+        if (!confirm(tr("同名の旧プロジェクトがこのプロジェクトと同じものであることを確認しましたか？旧版の設定を引き継ぎます。"))) return;
+        if (recoverLegacy(s, row.nameKey!, row.key)) save();
+        d.close();
+      });
+      form.append(recover);
+    }
     const appearance = document.createElement("fieldset");
     appearance.className = "pd-appearance-fields";
     const legend = document.createElement("legend");
@@ -285,8 +297,8 @@ function editor(
   if (input.hidden) select.focus();
   else input.focus();
 }
-export function moveDialog(row: Row, state: State, save: () => void, allowAppearance = true, stillCurrent?: () => boolean) {
-  editor(state, save, { row, allowAppearance, stillCurrent });
+export function moveDialog(row: Row, state: State, save: () => void, allowAppearance = true, stillCurrent?: () => boolean, allowRecovery = false) {
+  editor(state, save, { row, allowAppearance, stillCurrent, allowRecovery });
 }
 export function resetFolders() {
   for (const el of all(
@@ -400,7 +412,7 @@ export function renderFolders(
     return;
   }
   for (const [h, blocks] of units)
-    if (s.hidden?.[h.key])
+    if (!h.layoutOnly && s.hidden?.[h.key])
       for (const block of blocks) block.dataset.pdFolded = "";
   const anchor = branch(first.el, root);
   const kept = new Set<HTMLElement>();
@@ -535,7 +547,7 @@ export function renderFolders(
     }
     for (const h of sorted.filter((x) => (s.locations[x.key] || "") === id)) {
       const block = units.get(h) || [];
-      const old = s.folders.find((f) => f.legacy === h.key && !f.showLegacy);
+      const old = !h.layoutOnly && s.folders.find((f) => f.legacy === h.key && !f.showLegacy);
       const empty =
         old &&
         block.some((part) =>

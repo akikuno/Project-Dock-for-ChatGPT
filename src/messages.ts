@@ -251,5 +251,8 @@ const messages:Record<string,string[]>={
 "フォルダーの「⋯」からスター付きにできます。右側の数字は登録済みプロジェクト数です（非表示を除く）。":["Star a folder from its ⋯ menu. The number on the right counts saved projects, excluding hidden ones.", "通过文件夹的“⋯”菜单添加星标。右侧数字是已登记项目数（不含隐藏项目）。", "透過資料夾的「⋯」選單加星。右側數字是已登記專案數（不含隱藏專案）。", "폴더의 ⋯ 메뉴에서 별표를 지정할 수 있습니다. 오른쪽 숫자는 숨김 항목을 제외한 등록 프로젝트 수입니다."],
 "Alt＋Shift＋Kで検索し、スター付きや非表示の項目を絞り込めます。整理の変更直後は「元に戻す」を押せます。":["Press Alt+Shift+K to search and filter starred or hidden items. Use Undo immediately after an organization change.", "按Alt+Shift+K搜索并筛选星标或隐藏项目。整理后可立即撤销。", "按Alt+Shift+K搜尋並篩選星號或隱藏專案。整理後可立即復原。", "Alt+Shift+K로 검색하고 별표 또는 숨김 항목을 필터링할 수 있습니다. 정리 직후 실행 취소를 누르세요."],
 "設定が更新されました。開き直してください。":["Settings changed. Reopen this dialog.","设置已更新，请重新打开对话框。","設定已更新，請重新開啟對話框。","설정이 변경되었습니다. 대화 상자를 다시 여세요."],
+  "旧版の設定を引き継ぐ": ["Recover legacy settings", "恢复旧版设置", "復原舊版設定", "이전 버전 설정 복구"],
+  "同名の旧プロジェクトがこのプロジェクトと同じものであることを確認しましたか？旧版の設定を引き継ぎます。": ["Confirm that the old project with the same name is this very project before recovering its settings.", "请确认旧版同名项目确实是当前项目，然后恢复设置。", "請確認舊版同名專案確實是目前專案，再復原設定。", "같은 이름의 이전 프로젝트가 현재 프로젝트와 동일한지 확인한 후 설정을 복구합니다."],
+"プロジェクトの整理ボタンが見つからない場合は、そのプロジェクトを一度開いてください。設定はChromeプロフィール単位です。異なるChatGPTアカウントには別のChromeプロフィールを使用してください。": ["If organization controls are missing, open the project once. Settings belong to your Chrome profile. Use separate Chrome profiles for different ChatGPT accounts.", "如果未显示整理按钮，请先打开该项目。设置按 Chrome 个人资料保存。不同 ChatGPT 账号请使用不同的 Chrome 个人资料。", "如果未顯示整理按鈕，請先開啟該專案。設定依 Chrome 個人資料儲存。不同 ChatGPT 帳號請使用不同的 Chrome 個人資料。", "정리 버튼이 보이지 않으면 해당 프로젝트를 한 번 여세요. 설정은 Chrome 프로필 단위입니다. 다른 ChatGPT 계정에는 별도의 Chrome 프로필을 사용하세요."],
 };
 export default messages;

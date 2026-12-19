@@ -2,7 +2,7 @@
 (() => {
   // src/appearance.ts
   function appearanceAllowed(row, rows2, state2) {
-    return !row.entry && (row.key.startsWith("p:") || state2.projectIds?.[row.key] !== null && rows2.filter((r) => !r.entry && r.key === row.key).length === 1);
+    return !row.entry && !row.layoutOnly && row.key.startsWith("p:");
   }
   function glyph(row) {
     const box = row.getBoundingClientRect();
@@ -78,84 +78,16 @@
       if (!spaced.has(el)) clearSpace(el);
   }
 
-  // src/identity.ts
-  function promote(s, old, id) {
-    let changed = false;
-    for (const map of [s.locations, s.aliases, s.hidden]) {
-      if (!map || !Object.hasOwn(map, old)) continue;
-      if (!Object.hasOwn(map, id)) map[id] = map[old];
-      delete map[old];
-      changed = true;
-    }
-    if (s.projectAppearance && Object.hasOwn(s.projectAppearance, old)) {
-      if (!Object.hasOwn(s.projectAppearance, id))
-        s.projectAppearance[id] = s.projectAppearance[old];
-      delete s.projectAppearance[old];
-      changed = true;
-    }
-    for (const f of s.folders) {
-      if (f.legacy === old) {
-        f.legacy = id;
-        changed = true;
-      }
-    }
-    for (const key of ["stars", "order", "folded"]) {
-      if (!s[key].includes(old)) continue;
-      s[key] = [...new Set(s[key].map((k) => k === old ? id : k))];
-      if (key !== "folded") {
-        const stamp = key === "stars" ? "starsTime" : "orderTime";
-        s[stamp] = Math.max(Date.now(), (s[stamp] || 0) + 1);
-      }
-      changed = true;
-    }
-    for (const map of [s.pins, s.links]) {
-      if (!Object.hasOwn(map, old)) continue;
-      const byUrl = /* @__PURE__ */ new Map();
-      for (const item of [...map[id] || [], ...map[old]])
-        if (!byUrl.has(item.url)) byUrl.set(item.url, item);
-      map[id] = [...byUrl.values()];
-      delete map[old];
-      changed = true;
-    }
-    return changed;
+  // src/local.ts
+  async function request(op, arg) {
+    const r = await chrome.runtime.sendMessage({ localVault: op, arg });
+    if (!r?.ok) throw Error("Project Dock locked or unavailable");
+    return r.value;
   }
-  function resolveIdentities(rows2, s, previous = []) {
-    const groups = /* @__PURE__ */ new Map();
-    let changed = false;
-    for (const r of rows2) {
-      if (r.entry || !r.nameKey || r.nameKey === "n:") continue;
-      const group = groups.get(r.nameKey) || [];
-      group.push(r);
-      groups.set(r.nameKey, group);
-    }
-    for (const [name, group] of groups) {
-      const before = s.projectIds?.[name];
-      const ids = new Set(group.filter((r) => r.key.startsWith("p:")).map((r) => r.key));
-      if (ids.size > 1 || before && ids.size === 1 && !ids.has(before)) {
-        if (before !== null && (before !== void 0 || group.some((r) => r.fallbackKey))) {
-          (s.projectIds ??= {})[name] = null;
-          changed = true;
-        }
-        continue;
-      }
-      if (group.length !== 1 || before === null) continue;
-      const head = group[0];
-      const prior = previous.filter((r) => !r.entry && r.nameKey === name);
-      const directTransition = prior.length === 1 && !!prior[0].fallbackKey && (prior[0].el === head.el || prior[0].nativeParent === head.el.parentElement && !!head.el.parentElement && !head.el.parentElement.matches("nav,aside,[role=navigation]"));
-      if (!head.fallbackKey && before !== head.key && !directTransition) continue;
-      const id = head.key.startsWith("p:") ? head.key : before;
-      if (!id || !/^p:[\w-]+$/.test(id)) continue;
-      if (before === void 0) {
-        (s.projectIds ??= {})[name] = id;
-        changed = true;
-      }
-      if (promote(s, name, id)) changed = true;
-      head.key = id;
-      for (const r of rows2)
-        if (r.entry && r.owner === head && r.key === name) r.key = id;
-    }
-    return changed;
-  }
+  var local = {
+    get: (keys) => request("get", keys),
+    set: (values) => request("set", values)
+  };
 
   // src/messages.ts
   var messages = {
@@ -410,7 +342,10 @@
     "\u5909\u66F4\u3092\u5143\u306B\u623B\u305B\u307E\u305B\u3093\u3067\u3057\u305F": ["Could not undo the change.", "\u65E0\u6CD5\u64A4\u9500\u66F4\u6539\u3002", "\u7121\u6CD5\u5FA9\u539F\u8B8A\u66F4\u3002", "\uBCC0\uACBD\uC744 \uCDE8\uC18C\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4."],
     "\u30D5\u30A9\u30EB\u30C0\u30FC\u306E\u300C\u22EF\u300D\u304B\u3089\u30B9\u30BF\u30FC\u4ED8\u304D\u306B\u3067\u304D\u307E\u3059\u3002\u53F3\u5074\u306E\u6570\u5B57\u306F\u767B\u9332\u6E08\u307F\u30D7\u30ED\u30B8\u30A7\u30AF\u30C8\u6570\u3067\u3059\uFF08\u975E\u8868\u793A\u3092\u9664\u304F\uFF09\u3002": ["Star a folder from its \u22EF menu. The number on the right counts saved projects, excluding hidden ones.", "\u901A\u8FC7\u6587\u4EF6\u5939\u7684\u201C\u22EF\u201D\u83DC\u5355\u6DFB\u52A0\u661F\u6807\u3002\u53F3\u4FA7\u6570\u5B57\u662F\u5DF2\u767B\u8BB0\u9879\u76EE\u6570\uFF08\u4E0D\u542B\u9690\u85CF\u9879\u76EE\uFF09\u3002", "\u900F\u904E\u8CC7\u6599\u593E\u7684\u300C\u22EF\u300D\u9078\u55AE\u52A0\u661F\u3002\u53F3\u5074\u6578\u5B57\u662F\u5DF2\u767B\u8A18\u5C08\u6848\u6578\uFF08\u4E0D\u542B\u96B1\u85CF\u5C08\u6848\uFF09\u3002", "\uD3F4\uB354\uC758 \u22EF \uBA54\uB274\uC5D0\uC11C \uBCC4\uD45C\uB97C \uC9C0\uC815\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4. \uC624\uB978\uCABD \uC22B\uC790\uB294 \uC228\uAE40 \uD56D\uBAA9\uC744 \uC81C\uC678\uD55C \uB4F1\uB85D \uD504\uB85C\uC81D\uD2B8 \uC218\uC785\uB2C8\uB2E4."],
     "Alt\uFF0BShift\uFF0BK\u3067\u691C\u7D22\u3057\u3001\u30B9\u30BF\u30FC\u4ED8\u304D\u3084\u975E\u8868\u793A\u306E\u9805\u76EE\u3092\u7D5E\u308A\u8FBC\u3081\u307E\u3059\u3002\u6574\u7406\u306E\u5909\u66F4\u76F4\u5F8C\u306F\u300C\u5143\u306B\u623B\u3059\u300D\u3092\u62BC\u305B\u307E\u3059\u3002": ["Press Alt+Shift+K to search and filter starred or hidden items. Use Undo immediately after an organization change.", "\u6309Alt+Shift+K\u641C\u7D22\u5E76\u7B5B\u9009\u661F\u6807\u6216\u9690\u85CF\u9879\u76EE\u3002\u6574\u7406\u540E\u53EF\u7ACB\u5373\u64A4\u9500\u3002", "\u6309Alt+Shift+K\u641C\u5C0B\u4E26\u7BE9\u9078\u661F\u865F\u6216\u96B1\u85CF\u5C08\u6848\u3002\u6574\u7406\u5F8C\u53EF\u7ACB\u5373\u5FA9\u539F\u3002", "Alt+Shift+K\uB85C \uAC80\uC0C9\uD558\uACE0 \uBCC4\uD45C \uB610\uB294 \uC228\uAE40 \uD56D\uBAA9\uC744 \uD544\uD130\uB9C1\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4. \uC815\uB9AC \uC9C1\uD6C4 \uC2E4\uD589 \uCDE8\uC18C\uB97C \uB204\uB974\uC138\uC694."],
-    "\u8A2D\u5B9A\u304C\u66F4\u65B0\u3055\u308C\u307E\u3057\u305F\u3002\u958B\u304D\u76F4\u3057\u3066\u304F\u3060\u3055\u3044\u3002": ["Settings changed. Reopen this dialog.", "\u8BBE\u7F6E\u5DF2\u66F4\u65B0\uFF0C\u8BF7\u91CD\u65B0\u6253\u5F00\u5BF9\u8BDD\u6846\u3002", "\u8A2D\u5B9A\u5DF2\u66F4\u65B0\uFF0C\u8ACB\u91CD\u65B0\u958B\u555F\u5C0D\u8A71\u6846\u3002", "\uC124\uC815\uC774 \uBCC0\uACBD\uB418\uC5C8\uC2B5\uB2C8\uB2E4. \uB300\uD654 \uC0C1\uC790\uB97C \uB2E4\uC2DC \uC5EC\uC138\uC694."]
+    "\u8A2D\u5B9A\u304C\u66F4\u65B0\u3055\u308C\u307E\u3057\u305F\u3002\u958B\u304D\u76F4\u3057\u3066\u304F\u3060\u3055\u3044\u3002": ["Settings changed. Reopen this dialog.", "\u8BBE\u7F6E\u5DF2\u66F4\u65B0\uFF0C\u8BF7\u91CD\u65B0\u6253\u5F00\u5BF9\u8BDD\u6846\u3002", "\u8A2D\u5B9A\u5DF2\u66F4\u65B0\uFF0C\u8ACB\u91CD\u65B0\u958B\u555F\u5C0D\u8A71\u6846\u3002", "\uC124\uC815\uC774 \uBCC0\uACBD\uB418\uC5C8\uC2B5\uB2C8\uB2E4. \uB300\uD654 \uC0C1\uC790\uB97C \uB2E4\uC2DC \uC5EC\uC138\uC694."],
+    "\u65E7\u7248\u306E\u8A2D\u5B9A\u3092\u5F15\u304D\u7D99\u3050": ["Recover legacy settings", "\u6062\u590D\u65E7\u7248\u8BBE\u7F6E", "\u5FA9\u539F\u820A\u7248\u8A2D\u5B9A", "\uC774\uC804 \uBC84\uC804 \uC124\uC815 \uBCF5\uAD6C"],
+    "\u540C\u540D\u306E\u65E7\u30D7\u30ED\u30B8\u30A7\u30AF\u30C8\u304C\u3053\u306E\u30D7\u30ED\u30B8\u30A7\u30AF\u30C8\u3068\u540C\u3058\u3082\u306E\u3067\u3042\u308B\u3053\u3068\u3092\u78BA\u8A8D\u3057\u307E\u3057\u305F\u304B\uFF1F\u65E7\u7248\u306E\u8A2D\u5B9A\u3092\u5F15\u304D\u7D99\u304E\u307E\u3059\u3002": ["Confirm that the old project with the same name is this very project before recovering its settings.", "\u8BF7\u786E\u8BA4\u65E7\u7248\u540C\u540D\u9879\u76EE\u786E\u5B9E\u662F\u5F53\u524D\u9879\u76EE\uFF0C\u7136\u540E\u6062\u590D\u8BBE\u7F6E\u3002", "\u8ACB\u78BA\u8A8D\u820A\u7248\u540C\u540D\u5C08\u6848\u78BA\u5BE6\u662F\u76EE\u524D\u5C08\u6848\uFF0C\u518D\u5FA9\u539F\u8A2D\u5B9A\u3002", "\uAC19\uC740 \uC774\uB984\uC758 \uC774\uC804 \uD504\uB85C\uC81D\uD2B8\uAC00 \uD604\uC7AC \uD504\uB85C\uC81D\uD2B8\uC640 \uB3D9\uC77C\uD55C\uC9C0 \uD655\uC778\uD55C \uD6C4 \uC124\uC815\uC744 \uBCF5\uAD6C\uD569\uB2C8\uB2E4."],
+    "\u30D7\u30ED\u30B8\u30A7\u30AF\u30C8\u306E\u6574\u7406\u30DC\u30BF\u30F3\u304C\u898B\u3064\u304B\u3089\u306A\u3044\u5834\u5408\u306F\u3001\u305D\u306E\u30D7\u30ED\u30B8\u30A7\u30AF\u30C8\u3092\u4E00\u5EA6\u958B\u3044\u3066\u304F\u3060\u3055\u3044\u3002\u8A2D\u5B9A\u306FChrome\u30D7\u30ED\u30D5\u30A3\u30FC\u30EB\u5358\u4F4D\u3067\u3059\u3002\u7570\u306A\u308BChatGPT\u30A2\u30AB\u30A6\u30F3\u30C8\u306B\u306F\u5225\u306EChrome\u30D7\u30ED\u30D5\u30A3\u30FC\u30EB\u3092\u4F7F\u7528\u3057\u3066\u304F\u3060\u3055\u3044\u3002": ["If organization controls are missing, open the project once. Settings belong to your Chrome profile. Use separate Chrome profiles for different ChatGPT accounts.", "\u5982\u679C\u672A\u663E\u793A\u6574\u7406\u6309\u94AE\uFF0C\u8BF7\u5148\u6253\u5F00\u8BE5\u9879\u76EE\u3002\u8BBE\u7F6E\u6309 Chrome \u4E2A\u4EBA\u8D44\u6599\u4FDD\u5B58\u3002\u4E0D\u540C ChatGPT \u8D26\u53F7\u8BF7\u4F7F\u7528\u4E0D\u540C\u7684 Chrome \u4E2A\u4EBA\u8D44\u6599\u3002", "\u5982\u679C\u672A\u986F\u793A\u6574\u7406\u6309\u9215\uFF0C\u8ACB\u5148\u958B\u555F\u8A72\u5C08\u6848\u3002\u8A2D\u5B9A\u4F9D Chrome \u500B\u4EBA\u8CC7\u6599\u5132\u5B58\u3002\u4E0D\u540C ChatGPT \u5E33\u865F\u8ACB\u4F7F\u7528\u4E0D\u540C\u7684 Chrome \u500B\u4EBA\u8CC7\u6599\u3002", "\uC815\uB9AC \uBC84\uD2BC\uC774 \uBCF4\uC774\uC9C0 \uC54A\uC73C\uBA74 \uD574\uB2F9 \uD504\uB85C\uC81D\uD2B8\uB97C \uD55C \uBC88 \uC5EC\uC138\uC694. \uC124\uC815\uC740 Chrome \uD504\uB85C\uD544 \uB2E8\uC704\uC785\uB2C8\uB2E4. \uB2E4\uB978 ChatGPT \uACC4\uC815\uC5D0\uB294 \uBCC4\uB3C4\uC758 Chrome \uD504\uB85C\uD544\uC744 \uC0AC\uC6A9\uD558\uC138\uC694."]
   };
   var messages_default = messages;
 
@@ -433,17 +368,6 @@
     }
     language = preference === "auto" ? fallback : preference;
   }
-
-  // src/local.ts
-  async function request(op, arg) {
-    const r = await chrome.runtime.sendMessage({ localVault: op, arg });
-    if (!r?.ok) throw Error("Project Dock locked or unavailable");
-    return r.value;
-  }
-  var local = {
-    get: (keys) => request("get", keys),
-    set: (values) => request("set", values)
-  };
 
   // src/catalog.ts
   var catalog_default = [["\u{1F600}", "\u{1F603}", "\u{1F604}", "\u{1F601}", "\u{1F606}", "\u{1F605}", "\u{1F923}", "\u{1F602}", "\u{1F642}", "\u{1F643}", "\u{1FAE0}", "\u{1F609}", "\u{1F60A}", "\u{1F607}", "\u{1F970}", "\u{1F60D}", "\u{1F929}", "\u{1F618}", "\u{1F617}", "\u263A\uFE0F", "\u{1F61A}", "\u{1F619}", "\u{1F972}", "\u{1F60B}", "\u{1F61B}", "\u{1F61C}", "\u{1F92A}", "\u{1F61D}", "\u{1F911}", "\u{1F917}", "\u{1F92D}", "\u{1FAE2}", "\u{1FAE3}", "\u{1F92B}", "\u{1F914}", "\u{1FAE1}", "\u{1F910}", "\u{1F928}", "\u{1F610}", "\u{1F611}", "\u{1F636}", "\u{1FAE5}", "\u{1F636}\u200D\u{1F32B}\uFE0F", "\u{1F60F}", "\u{1F612}", "\u{1F644}", "\u{1F62C}", "\u{1F62E}\u200D\u{1F4A8}", "\u{1F925}", "\u{1FAE8}", "\u{1F642}\u200D\u2194\uFE0F", "\u{1F642}\u200D\u2195\uFE0F", "\u{1F60C}", "\u{1F614}", "\u{1F62A}", "\u{1F924}", "\u{1F634}", "\u{1FAE9}", "\u{1F637}", "\u{1F912}", "\u{1F915}", "\u{1F922}", "\u{1F92E}", "\u{1F927}", "\u{1F975}", "\u{1F976}", "\u{1F974}", "\u{1F635}", "\u{1F635}\u200D\u{1F4AB}", "\u{1F92F}", "\u{1F920}", "\u{1F973}", "\u{1F978}", "\u{1F60E}", "\u{1F913}", "\u{1F9D0}", "\u{1F615}", "\u{1FAE4}", "\u{1F61F}", "\u{1F641}", "\u2639\uFE0F", "\u{1F62E}", "\u{1F62F}", "\u{1F632}", "\u{1F633}", "\u{1FAEA}", "\u{1F97A}", "\u{1F979}", "\u{1F626}", "\u{1F627}", "\u{1F628}", "\u{1F630}", "\u{1F625}", "\u{1F622}", "\u{1F62D}", "\u{1F631}", "\u{1F616}", "\u{1F623}", "\u{1F61E}", "\u{1F613}", "\u{1F629}", "\u{1F62B}", "\u{1F971}", "\u{1F624}", "\u{1F621}", "\u{1F620}", "\u{1F92C}", "\u{1F608}", "\u{1F47F}", "\u{1F480}", "\u2620\uFE0F", "\u{1F4A9}", "\u{1F921}", "\u{1F479}", "\u{1F47A}", "\u{1F47B}", "\u{1F47D}", "\u{1F47E}", "\u{1F916}", "\u{1F63A}", "\u{1F638}", "\u{1F639}", "\u{1F63B}", "\u{1F63C}", "\u{1F63D}", "\u{1F640}", "\u{1F63F}", "\u{1F63E}", "\u{1F648}", "\u{1F649}", "\u{1F64A}", "\u{1F48C}", "\u{1F498}", "\u{1F49D}", "\u{1F496}", "\u{1F497}", "\u{1F493}", "\u{1F49E}", "\u{1F495}", "\u{1F49F}", "\u2763\uFE0F", "\u{1F494}", "\u2764\uFE0F\u200D\u{1F525}", "\u2764\uFE0F\u200D\u{1FA79}", "\u2764\uFE0F", "\u{1FA77}", "\u{1F9E1}", "\u{1F49B}", "\u{1F49A}", "\u{1F499}", "\u{1FA75}", "\u{1F49C}", "\u{1F90E}", "\u{1F5A4}", "\u{1FA76}", "\u{1F90D}", "\u{1F48B}", "\u{1F4AF}", "\u{1F4A2}", "\u{1FAEF}", "\u{1F4A5}", "\u{1F4AB}", "\u{1F4A6}", "\u{1F4A8}", "\u{1F573}\uFE0F", "\u{1F4AC}", "\u{1F441}\uFE0F\u200D\u{1F5E8}\uFE0F", "\u{1F5E8}\uFE0F", "\u{1F5EF}\uFE0F", "\u{1F4AD}", "\u{1F4A4}"], ["\u{1F44B}", "\u{1F91A}", "\u{1F590}\uFE0F", "\u270B", "\u{1F596}", "\u{1FAF1}", "\u{1FAF2}", "\u{1FAF3}", "\u{1FAF4}", "\u{1FAF7}", "\u{1FAF8}", "\u{1F44C}", "\u{1F90C}", "\u{1F90F}", "\u270C\uFE0F", "\u{1F91E}", "\u{1FAF0}", "\u{1F91F}", "\u{1F918}", "\u{1F919}", "\u{1F448}", "\u{1F449}", "\u{1F446}", "\u{1F595}", "\u{1F447}", "\u261D\uFE0F", "\u{1FAF5}", "\u{1F44D}", "\u{1F44E}", "\u270A", "\u{1F44A}", "\u{1F91B}", "\u{1F91C}", "\u{1F44F}", "\u{1F64C}", "\u{1FAF6}", "\u{1F450}", "\u{1F932}", "\u{1F91D}", "\u{1F64F}", "\u270D\uFE0F", "\u{1F485}", "\u{1F933}", "\u{1F4AA}", "\u{1F9BE}", "\u{1F9BF}", "\u{1F9B5}", "\u{1F9B6}", "\u{1F442}", "\u{1F9BB}", "\u{1F443}", "\u{1F9E0}", "\u{1FAC0}", "\u{1FAC1}", "\u{1F9B7}", "\u{1F9B4}", "\u{1F440}", "\u{1F441}\uFE0F", "\u{1F445}", "\u{1F444}", "\u{1FAE6}", "\u{1F476}", "\u{1F9D2}", "\u{1F466}", "\u{1F467}", "\u{1F9D1}", "\u{1F471}", "\u{1F468}", "\u{1F9D4}", "\u{1F9D4}\u200D\u2642\uFE0F", "\u{1F9D4}\u200D\u2640\uFE0F", "\u{1F468}\u200D\u{1F9B0}", "\u{1F468}\u200D\u{1F9B1}", "\u{1F468}\u200D\u{1F9B3}", "\u{1F468}\u200D\u{1F9B2}", "\u{1F469}", "\u{1F469}\u200D\u{1F9B0}", "\u{1F9D1}\u200D\u{1F9B0}", "\u{1F469}\u200D\u{1F9B1}", "\u{1F9D1}\u200D\u{1F9B1}", "\u{1F469}\u200D\u{1F9B3}", "\u{1F9D1}\u200D\u{1F9B3}", "\u{1F469}\u200D\u{1F9B2}", "\u{1F9D1}\u200D\u{1F9B2}", "\u{1F471}\u200D\u2640\uFE0F", "\u{1F471}\u200D\u2642\uFE0F", "\u{1F9D3}", "\u{1F474}", "\u{1F475}", "\u{1F64D}", "\u{1F64D}\u200D\u2642\uFE0F", "\u{1F64D}\u200D\u2640\uFE0F", "\u{1F64E}", "\u{1F64E}\u200D\u2642\uFE0F", "\u{1F64E}\u200D\u2640\uFE0F", "\u{1F645}", "\u{1F645}\u200D\u2642\uFE0F", "\u{1F645}\u200D\u2640\uFE0F", "\u{1F646}", "\u{1F646}\u200D\u2642\uFE0F", "\u{1F646}\u200D\u2640\uFE0F", "\u{1F481}", "\u{1F481}\u200D\u2642\uFE0F", "\u{1F481}\u200D\u2640\uFE0F", "\u{1F64B}", "\u{1F64B}\u200D\u2642\uFE0F", "\u{1F64B}\u200D\u2640\uFE0F", "\u{1F9CF}", "\u{1F9CF}\u200D\u2642\uFE0F", "\u{1F9CF}\u200D\u2640\uFE0F", "\u{1F647}", "\u{1F647}\u200D\u2642\uFE0F", "\u{1F647}\u200D\u2640\uFE0F", "\u{1F926}", "\u{1F926}\u200D\u2642\uFE0F", "\u{1F926}\u200D\u2640\uFE0F", "\u{1F937}", "\u{1F937}\u200D\u2642\uFE0F", "\u{1F937}\u200D\u2640\uFE0F", "\u{1F9D1}\u200D\u2695\uFE0F", "\u{1F468}\u200D\u2695\uFE0F", "\u{1F469}\u200D\u2695\uFE0F", "\u{1F9D1}\u200D\u{1F393}", "\u{1F468}\u200D\u{1F393}", "\u{1F469}\u200D\u{1F393}", "\u{1F9D1}\u200D\u{1F3EB}", "\u{1F468}\u200D\u{1F3EB}", "\u{1F469}\u200D\u{1F3EB}", "\u{1F9D1}\u200D\u2696\uFE0F", "\u{1F468}\u200D\u2696\uFE0F", "\u{1F469}\u200D\u2696\uFE0F", "\u{1F9D1}\u200D\u{1F33E}", "\u{1F468}\u200D\u{1F33E}", "\u{1F469}\u200D\u{1F33E}", "\u{1F9D1}\u200D\u{1F373}", "\u{1F468}\u200D\u{1F373}", "\u{1F469}\u200D\u{1F373}", "\u{1F9D1}\u200D\u{1F527}", "\u{1F468}\u200D\u{1F527}", "\u{1F469}\u200D\u{1F527}", "\u{1F9D1}\u200D\u{1F3ED}", "\u{1F468}\u200D\u{1F3ED}", "\u{1F469}\u200D\u{1F3ED}", "\u{1F9D1}\u200D\u{1F4BC}", "\u{1F468}\u200D\u{1F4BC}", "\u{1F469}\u200D\u{1F4BC}", "\u{1F9D1}\u200D\u{1F52C}", "\u{1F468}\u200D\u{1F52C}", "\u{1F469}\u200D\u{1F52C}", "\u{1F9D1}\u200D\u{1F4BB}", "\u{1F468}\u200D\u{1F4BB}", "\u{1F469}\u200D\u{1F4BB}", "\u{1F9D1}\u200D\u{1F3A4}", "\u{1F468}\u200D\u{1F3A4}", "\u{1F469}\u200D\u{1F3A4}", "\u{1F9D1}\u200D\u{1F3A8}", "\u{1F468}\u200D\u{1F3A8}", "\u{1F469}\u200D\u{1F3A8}", "\u{1F9D1}\u200D\u2708\uFE0F", "\u{1F468}\u200D\u2708\uFE0F", "\u{1F469}\u200D\u2708\uFE0F", "\u{1F9D1}\u200D\u{1F680}", "\u{1F468}\u200D\u{1F680}", "\u{1F469}\u200D\u{1F680}", "\u{1F9D1}\u200D\u{1F692}", "\u{1F468}\u200D\u{1F692}", "\u{1F469}\u200D\u{1F692}", "\u{1F46E}", "\u{1F46E}\u200D\u2642\uFE0F", "\u{1F46E}\u200D\u2640\uFE0F", "\u{1F575}\uFE0F", "\u{1F575}\uFE0F\u200D\u2642\uFE0F", "\u{1F575}\uFE0F\u200D\u2640\uFE0F", "\u{1F482}", "\u{1F482}\u200D\u2642\uFE0F", "\u{1F482}\u200D\u2640\uFE0F", "\u{1F977}", "\u{1F477}", "\u{1F477}\u200D\u2642\uFE0F", "\u{1F477}\u200D\u2640\uFE0F", "\u{1FAC5}", "\u{1F934}", "\u{1F478}", "\u{1F473}", "\u{1F473}\u200D\u2642\uFE0F", "\u{1F473}\u200D\u2640\uFE0F", "\u{1F472}", "\u{1F9D5}", "\u{1F935}", "\u{1F935}\u200D\u2642\uFE0F", "\u{1F935}\u200D\u2640\uFE0F", "\u{1F470}", "\u{1F470}\u200D\u2642\uFE0F", "\u{1F470}\u200D\u2640\uFE0F", "\u{1F930}", "\u{1FAC3}", "\u{1FAC4}", "\u{1F931}", "\u{1F469}\u200D\u{1F37C}", "\u{1F468}\u200D\u{1F37C}", "\u{1F9D1}\u200D\u{1F37C}", "\u{1F47C}", "\u{1F385}", "\u{1F936}", "\u{1F9D1}\u200D\u{1F384}", "\u{1F9B8}", "\u{1F9B8}\u200D\u2642\uFE0F", "\u{1F9B8}\u200D\u2640\uFE0F", "\u{1F9B9}", "\u{1F9B9}\u200D\u2642\uFE0F", "\u{1F9B9}\u200D\u2640\uFE0F", "\u{1F9D9}", "\u{1F9D9}\u200D\u2642\uFE0F", "\u{1F9D9}\u200D\u2640\uFE0F", "\u{1F9DA}", "\u{1F9DA}\u200D\u2642\uFE0F", "\u{1F9DA}\u200D\u2640\uFE0F", "\u{1F9DB}", "\u{1F9DB}\u200D\u2642\uFE0F", "\u{1F9DB}\u200D\u2640\uFE0F", "\u{1F9DC}", "\u{1F9DC}\u200D\u2642\uFE0F", "\u{1F9DC}\u200D\u2640\uFE0F", "\u{1F9DD}", "\u{1F9DD}\u200D\u2642\uFE0F", "\u{1F9DD}\u200D\u2640\uFE0F", "\u{1F9DE}", "\u{1F9DE}\u200D\u2642\uFE0F", "\u{1F9DE}\u200D\u2640\uFE0F", "\u{1F9DF}", "\u{1F9DF}\u200D\u2642\uFE0F", "\u{1F9DF}\u200D\u2640\uFE0F", "\u{1F9CC}", "\u{1FAC8}", "\u{1F486}", "\u{1F486}\u200D\u2642\uFE0F", "\u{1F486}\u200D\u2640\uFE0F", "\u{1F487}", "\u{1F487}\u200D\u2642\uFE0F", "\u{1F487}\u200D\u2640\uFE0F", "\u{1F6B6}", "\u{1F6B6}\u200D\u2642\uFE0F", "\u{1F6B6}\u200D\u2640\uFE0F", "\u{1F6B6}\u200D\u27A1\uFE0F", "\u{1F6B6}\u200D\u2640\uFE0F\u200D\u27A1\uFE0F", "\u{1F6B6}\u200D\u2642\uFE0F\u200D\u27A1\uFE0F", "\u{1F9CD}", "\u{1F9CD}\u200D\u2642\uFE0F", "\u{1F9CD}\u200D\u2640\uFE0F", "\u{1F9CE}", "\u{1F9CE}\u200D\u2642\uFE0F", "\u{1F9CE}\u200D\u2640\uFE0F", "\u{1F9CE}\u200D\u27A1\uFE0F", "\u{1F9CE}\u200D\u2640\uFE0F\u200D\u27A1\uFE0F", "\u{1F9CE}\u200D\u2642\uFE0F\u200D\u27A1\uFE0F", "\u{1F9D1}\u200D\u{1F9AF}", "\u{1F9D1}\u200D\u{1F9AF}\u200D\u27A1\uFE0F", "\u{1F468}\u200D\u{1F9AF}", "\u{1F468}\u200D\u{1F9AF}\u200D\u27A1\uFE0F", "\u{1F469}\u200D\u{1F9AF}", "\u{1F469}\u200D\u{1F9AF}\u200D\u27A1\uFE0F", "\u{1F9D1}\u200D\u{1F9BC}", "\u{1F9D1}\u200D\u{1F9BC}\u200D\u27A1\uFE0F", "\u{1F468}\u200D\u{1F9BC}", "\u{1F468}\u200D\u{1F9BC}\u200D\u27A1\uFE0F", "\u{1F469}\u200D\u{1F9BC}", "\u{1F469}\u200D\u{1F9BC}\u200D\u27A1\uFE0F", "\u{1F9D1}\u200D\u{1F9BD}", "\u{1F9D1}\u200D\u{1F9BD}\u200D\u27A1\uFE0F", "\u{1F468}\u200D\u{1F9BD}", "\u{1F468}\u200D\u{1F9BD}\u200D\u27A1\uFE0F", "\u{1F469}\u200D\u{1F9BD}", "\u{1F469}\u200D\u{1F9BD}\u200D\u27A1\uFE0F", "\u{1F3C3}", "\u{1F3C3}\u200D\u2642\uFE0F", "\u{1F3C3}\u200D\u2640\uFE0F", "\u{1F3C3}\u200D\u27A1\uFE0F", "\u{1F3C3}\u200D\u2640\uFE0F\u200D\u27A1\uFE0F", "\u{1F3C3}\u200D\u2642\uFE0F\u200D\u27A1\uFE0F", "\u{1F9D1}\u200D\u{1FA70}", "\u{1F483}", "\u{1F57A}", "\u{1F574}\uFE0F", "\u{1F46F}", "\u{1F46F}\u200D\u2642\uFE0F", "\u{1F46F}\u200D\u2640\uFE0F", "\u{1F9D6}", "\u{1F9D6}\u200D\u2642\uFE0F", "\u{1F9D6}\u200D\u2640\uFE0F", "\u{1F9D7}", "\u{1F9D7}\u200D\u2642\uFE0F", "\u{1F9D7}\u200D\u2640\uFE0F", "\u{1F93A}", "\u{1F3C7}", "\u26F7\uFE0F", "\u{1F3C2}", "\u{1F3CC}\uFE0F", "\u{1F3CC}\uFE0F\u200D\u2642\uFE0F", "\u{1F3CC}\uFE0F\u200D\u2640\uFE0F", "\u{1F3C4}", "\u{1F3C4}\u200D\u2642\uFE0F", "\u{1F3C4}\u200D\u2640\uFE0F", "\u{1F6A3}", "\u{1F6A3}\u200D\u2642\uFE0F", "\u{1F6A3}\u200D\u2640\uFE0F", "\u{1F3CA}", "\u{1F3CA}\u200D\u2642\uFE0F", "\u{1F3CA}\u200D\u2640\uFE0F", "\u26F9\uFE0F", "\u26F9\uFE0F\u200D\u2642\uFE0F", "\u26F9\uFE0F\u200D\u2640\uFE0F", "\u{1F3CB}\uFE0F", "\u{1F3CB}\uFE0F\u200D\u2642\uFE0F", "\u{1F3CB}\uFE0F\u200D\u2640\uFE0F", "\u{1F6B4}", "\u{1F6B4}\u200D\u2642\uFE0F", "\u{1F6B4}\u200D\u2640\uFE0F", "\u{1F6B5}", "\u{1F6B5}\u200D\u2642\uFE0F", "\u{1F6B5}\u200D\u2640\uFE0F", "\u{1F938}", "\u{1F938}\u200D\u2642\uFE0F", "\u{1F938}\u200D\u2640\uFE0F", "\u{1F93C}", "\u{1F93C}\u200D\u2642\uFE0F", "\u{1F93C}\u200D\u2640\uFE0F", "\u{1F93D}", "\u{1F93D}\u200D\u2642\uFE0F", "\u{1F93D}\u200D\u2640\uFE0F", "\u{1F93E}", "\u{1F93E}\u200D\u2642\uFE0F", "\u{1F93E}\u200D\u2640\uFE0F", "\u{1F939}", "\u{1F939}\u200D\u2642\uFE0F", "\u{1F939}\u200D\u2640\uFE0F", "\u{1F9D8}", "\u{1F9D8}\u200D\u2642\uFE0F", "\u{1F9D8}\u200D\u2640\uFE0F", "\u{1F6C0}", "\u{1F6CC}", "\u{1F9D1}\u200D\u{1F91D}\u200D\u{1F9D1}", "\u{1F46D}", "\u{1F46B}", "\u{1F46C}", "\u{1F48F}", "\u{1F469}\u200D\u2764\uFE0F\u200D\u{1F48B}\u200D\u{1F468}", "\u{1F468}\u200D\u2764\uFE0F\u200D\u{1F48B}\u200D\u{1F468}", "\u{1F469}\u200D\u2764\uFE0F\u200D\u{1F48B}\u200D\u{1F469}", "\u{1F491}", "\u{1F469}\u200D\u2764\uFE0F\u200D\u{1F468}", "\u{1F468}\u200D\u2764\uFE0F\u200D\u{1F468}", "\u{1F469}\u200D\u2764\uFE0F\u200D\u{1F469}", "\u{1F468}\u200D\u{1F469}\u200D\u{1F466}", "\u{1F468}\u200D\u{1F469}\u200D\u{1F467}", "\u{1F468}\u200D\u{1F469}\u200D\u{1F467}\u200D\u{1F466}", "\u{1F468}\u200D\u{1F469}\u200D\u{1F466}\u200D\u{1F466}", "\u{1F468}\u200D\u{1F469}\u200D\u{1F467}\u200D\u{1F467}", "\u{1F468}\u200D\u{1F468}\u200D\u{1F466}", "\u{1F468}\u200D\u{1F468}\u200D\u{1F467}", "\u{1F468}\u200D\u{1F468}\u200D\u{1F467}\u200D\u{1F466}", "\u{1F468}\u200D\u{1F468}\u200D\u{1F466}\u200D\u{1F466}", "\u{1F468}\u200D\u{1F468}\u200D\u{1F467}\u200D\u{1F467}", "\u{1F469}\u200D\u{1F469}\u200D\u{1F466}", "\u{1F469}\u200D\u{1F469}\u200D\u{1F467}", "\u{1F469}\u200D\u{1F469}\u200D\u{1F467}\u200D\u{1F466}", "\u{1F469}\u200D\u{1F469}\u200D\u{1F466}\u200D\u{1F466}", "\u{1F469}\u200D\u{1F469}\u200D\u{1F467}\u200D\u{1F467}", "\u{1F468}\u200D\u{1F466}", "\u{1F468}\u200D\u{1F466}\u200D\u{1F466}", "\u{1F468}\u200D\u{1F467}", "\u{1F468}\u200D\u{1F467}\u200D\u{1F466}", "\u{1F468}\u200D\u{1F467}\u200D\u{1F467}", "\u{1F469}\u200D\u{1F466}", "\u{1F469}\u200D\u{1F466}\u200D\u{1F466}", "\u{1F469}\u200D\u{1F467}", "\u{1F469}\u200D\u{1F467}\u200D\u{1F466}", "\u{1F469}\u200D\u{1F467}\u200D\u{1F467}", "\u{1F5E3}\uFE0F", "\u{1F464}", "\u{1F465}", "\u{1FAC2}", "\u{1F46A}", "\u{1F9D1}\u200D\u{1F9D1}\u200D\u{1F9D2}", "\u{1F9D1}\u200D\u{1F9D1}\u200D\u{1F9D2}\u200D\u{1F9D2}", "\u{1F9D1}\u200D\u{1F9D2}", "\u{1F9D1}\u200D\u{1F9D2}\u200D\u{1F9D2}", "\u{1F463}", "\u{1FAC6}"], ["\u{1F435}", "\u{1F412}", "\u{1F98D}", "\u{1F9A7}", "\u{1F436}", "\u{1F415}", "\u{1F9AE}", "\u{1F415}\u200D\u{1F9BA}", "\u{1F429}", "\u{1F43A}", "\u{1F98A}", "\u{1F99D}", "\u{1F431}", "\u{1F408}", "\u{1F408}\u200D\u2B1B", "\u{1F981}", "\u{1F42F}", "\u{1F405}", "\u{1F406}", "\u{1F434}", "\u{1FACE}", "\u{1FACF}", "\u{1F40E}", "\u{1F984}", "\u{1F993}", "\u{1F98C}", "\u{1F9AC}", "\u{1F42E}", "\u{1F402}", "\u{1F403}", "\u{1F404}", "\u{1F437}", "\u{1F416}", "\u{1F417}", "\u{1F43D}", "\u{1F40F}", "\u{1F411}", "\u{1F410}", "\u{1F42A}", "\u{1F42B}", "\u{1F999}", "\u{1F992}", "\u{1F418}", "\u{1F9A3}", "\u{1F98F}", "\u{1F99B}", "\u{1F42D}", "\u{1F401}", "\u{1F400}", "\u{1F439}", "\u{1F430}", "\u{1F407}", "\u{1F43F}\uFE0F", "\u{1F9AB}", "\u{1F994}", "\u{1F987}", "\u{1F43B}", "\u{1F43B}\u200D\u2744\uFE0F", "\u{1F428}", "\u{1F43C}", "\u{1F9A5}", "\u{1F9A6}", "\u{1F9A8}", "\u{1F998}", "\u{1F9A1}", "\u{1F43E}", "\u{1F983}", "\u{1F414}", "\u{1F413}", "\u{1F423}", "\u{1F424}", "\u{1F425}", "\u{1F426}", "\u{1F427}", "\u{1F54A}\uFE0F", "\u{1F985}", "\u{1F986}", "\u{1F9A2}", "\u{1F989}", "\u{1F9A4}", "\u{1FAB6}", "\u{1F9A9}", "\u{1F99A}", "\u{1F99C}", "\u{1FABD}", "\u{1F426}\u200D\u2B1B", "\u{1FABF}", "\u{1F426}\u200D\u{1F525}", "\u{1F438}", "\u{1F40A}", "\u{1F422}", "\u{1F98E}", "\u{1F40D}", "\u{1F432}", "\u{1F409}", "\u{1F995}", "\u{1F996}", "\u{1F433}", "\u{1F40B}", "\u{1F42C}", "\u{1FACD}", "\u{1F9AD}", "\u{1F41F}", "\u{1F420}", "\u{1F421}", "\u{1F988}", "\u{1F419}", "\u{1F41A}", "\u{1FAB8}", "\u{1FABC}", "\u{1F980}", "\u{1F99E}", "\u{1F990}", "\u{1F991}", "\u{1F9AA}", "\u{1F40C}", "\u{1F98B}", "\u{1F41B}", "\u{1F41C}", "\u{1F41D}", "\u{1FAB2}", "\u{1F41E}", "\u{1F997}", "\u{1FAB3}", "\u{1F577}\uFE0F", "\u{1F578}\uFE0F", "\u{1F982}", "\u{1F99F}", "\u{1FAB0}", "\u{1FAB1}", "\u{1F9A0}", "\u{1F490}", "\u{1F338}", "\u{1F4AE}", "\u{1FAB7}", "\u{1F3F5}\uFE0F", "\u{1F339}", "\u{1F940}", "\u{1F33A}", "\u{1F33B}", "\u{1F33C}", "\u{1F337}", "\u{1FABB}", "\u{1F331}", "\u{1FAB4}", "\u{1F332}", "\u{1F333}", "\u{1F334}", "\u{1F335}", "\u{1F33E}", "\u{1F33F}", "\u2618\uFE0F", "\u{1F340}", "\u{1F341}", "\u{1F342}", "\u{1F343}", "\u{1FAB9}", "\u{1FABA}", "\u{1F344}", "\u{1FABE}"], ["\u{1F347}", "\u{1F348}", "\u{1F349}", "\u{1F34A}", "\u{1F34B}", "\u{1F34B}\u200D\u{1F7E9}", "\u{1F34C}", "\u{1F34D}", "\u{1F96D}", "\u{1F34E}", "\u{1F34F}", "\u{1F350}", "\u{1F351}", "\u{1F352}", "\u{1F353}", "\u{1FAD0}", "\u{1F95D}", "\u{1F345}", "\u{1FAD2}", "\u{1F965}", "\u{1F951}", "\u{1F346}", "\u{1F954}", "\u{1F955}", "\u{1F33D}", "\u{1F336}\uFE0F", "\u{1FAD1}", "\u{1F952}", "\u{1F96C}", "\u{1F966}", "\u{1F9C4}", "\u{1F9C5}", "\u{1F95C}", "\u{1FAD8}", "\u{1F330}", "\u{1FADA}", "\u{1FADB}", "\u{1F344}\u200D\u{1F7EB}", "\u{1FADC}", "\u{1F35E}", "\u{1F950}", "\u{1F956}", "\u{1FAD3}", "\u{1F968}", "\u{1F96F}", "\u{1F95E}", "\u{1F9C7}", "\u{1F9C0}", "\u{1F356}", "\u{1F357}", "\u{1F969}", "\u{1F953}", "\u{1F354}", "\u{1F35F}", "\u{1F355}", "\u{1F32D}", "\u{1F96A}", "\u{1F32E}", "\u{1F32F}", "\u{1FAD4}", "\u{1F959}", "\u{1F9C6}", "\u{1F95A}", "\u{1F373}", "\u{1F958}", "\u{1F372}", "\u{1FAD5}", "\u{1F963}", "\u{1F957}", "\u{1F37F}", "\u{1F9C8}", "\u{1F9C2}", "\u{1F96B}", "\u{1F371}", "\u{1F358}", "\u{1F359}", "\u{1F35A}", "\u{1F35B}", "\u{1F35C}", "\u{1F35D}", "\u{1F360}", "\u{1F362}", "\u{1F363}", "\u{1F364}", "\u{1F365}", "\u{1F96E}", "\u{1F361}", "\u{1F95F}", "\u{1F960}", "\u{1F961}", "\u{1F366}", "\u{1F367}", "\u{1F368}", "\u{1F369}", "\u{1F36A}", "\u{1F382}", "\u{1F370}", "\u{1F9C1}", "\u{1F967}", "\u{1F36B}", "\u{1F36C}", "\u{1F36D}", "\u{1F36E}", "\u{1F36F}", "\u{1F37C}", "\u{1F95B}", "\u2615", "\u{1FAD6}", "\u{1F375}", "\u{1F376}", "\u{1F37E}", "\u{1F377}", "\u{1F378}", "\u{1F379}", "\u{1F37A}", "\u{1F37B}", "\u{1F942}", "\u{1F943}", "\u{1FAD7}", "\u{1F964}", "\u{1F9CB}", "\u{1F9C3}", "\u{1F9C9}", "\u{1F9CA}", "\u{1F962}", "\u{1F37D}\uFE0F", "\u{1F374}", "\u{1F944}", "\u{1F52A}", "\u{1FAD9}", "\u{1F3FA}"], ["\u{1F30D}", "\u{1F30E}", "\u{1F30F}", "\u{1F310}", "\u{1F5FA}\uFE0F", "\u{1F5FE}", "\u{1F9ED}", "\u{1F3D4}\uFE0F", "\u26F0\uFE0F", "\u{1F6D8}", "\u{1F30B}", "\u{1F5FB}", "\u{1F3D5}\uFE0F", "\u{1F3D6}\uFE0F", "\u{1F3DC}\uFE0F", "\u{1F3DD}\uFE0F", "\u{1F3DE}\uFE0F", "\u{1F3DF}\uFE0F", "\u{1F3DB}\uFE0F", "\u{1F3D7}\uFE0F", "\u{1F9F1}", "\u{1FAA8}", "\u{1FAB5}", "\u{1F6D6}", "\u{1F3D8}\uFE0F", "\u{1F3DA}\uFE0F", "\u{1F3E0}", "\u{1F3E1}", "\u{1F3E2}", "\u{1F3E3}", "\u{1F3E4}", "\u{1F3E5}", "\u{1F3E6}", "\u{1F3E8}", "\u{1F3E9}", "\u{1F3EA}", "\u{1F3EB}", "\u{1F3EC}", "\u{1F3ED}", "\u{1F3EF}", "\u{1F3F0}", "\u{1F492}", "\u{1F5FC}", "\u{1F5FD}", "\u26EA", "\u{1F54C}", "\u{1F6D5}", "\u{1F54D}", "\u26E9\uFE0F", "\u{1F54B}", "\u26F2", "\u26FA", "\u{1F301}", "\u{1F303}", "\u{1F3D9}\uFE0F", "\u{1F304}", "\u{1F305}", "\u{1F306}", "\u{1F307}", "\u{1F309}", "\u2668\uFE0F", "\u{1F3A0}", "\u{1F6DD}", "\u{1F3A1}", "\u{1F3A2}", "\u{1F488}", "\u{1F3AA}", "\u{1F682}", "\u{1F683}", "\u{1F684}", "\u{1F685}", "\u{1F686}", "\u{1F687}", "\u{1F688}", "\u{1F689}", "\u{1F68A}", "\u{1F69D}", "\u{1F69E}", "\u{1F68B}", "\u{1F68C}", "\u{1F68D}", "\u{1F68E}", "\u{1F690}", "\u{1F691}", "\u{1F692}", "\u{1F693}", "\u{1F694}", "\u{1F695}", "\u{1F696}", "\u{1F697}", "\u{1F698}", "\u{1F699}", "\u{1F6FB}", "\u{1F69A}", "\u{1F69B}", "\u{1F69C}", "\u{1F3CE}\uFE0F", "\u{1F3CD}\uFE0F", "\u{1F6F5}", "\u{1F9BD}", "\u{1F9BC}", "\u{1F6FA}", "\u{1F6B2}", "\u{1F6F4}", "\u{1F6F9}", "\u{1F6FC}", "\u{1F68F}", "\u{1F6E3}\uFE0F", "\u{1F6E4}\uFE0F", "\u{1F6E2}\uFE0F", "\u26FD", "\u{1F6DE}", "\u{1F6A8}", "\u{1F6A5}", "\u{1F6A6}", "\u{1F6D1}", "\u{1F6A7}", "\u2693", "\u{1F6DF}", "\u26F5", "\u{1F6F6}", "\u{1F6A4}", "\u{1F6F3}\uFE0F", "\u26F4\uFE0F", "\u{1F6E5}\uFE0F", "\u{1F6A2}", "\u2708\uFE0F", "\u{1F6E9}\uFE0F", "\u{1F6EB}", "\u{1F6EC}", "\u{1FA82}", "\u{1F4BA}", "\u{1F681}", "\u{1F69F}", "\u{1F6A0}", "\u{1F6A1}", "\u{1F6F0}\uFE0F", "\u{1F680}", "\u{1F6F8}", "\u{1F6CE}\uFE0F", "\u{1F9F3}", "\u231B", "\u23F3", "\u231A", "\u23F0", "\u23F1\uFE0F", "\u23F2\uFE0F", "\u{1F570}\uFE0F", "\u{1F55B}", "\u{1F567}", "\u{1F550}", "\u{1F55C}", "\u{1F551}", "\u{1F55D}", "\u{1F552}", "\u{1F55E}", "\u{1F553}", "\u{1F55F}", "\u{1F554}", "\u{1F560}", "\u{1F555}", "\u{1F561}", "\u{1F556}", "\u{1F562}", "\u{1F557}", "\u{1F563}", "\u{1F558}", "\u{1F564}", "\u{1F559}", "\u{1F565}", "\u{1F55A}", "\u{1F566}", "\u{1F311}", "\u{1F312}", "\u{1F313}", "\u{1F314}", "\u{1F315}", "\u{1F316}", "\u{1F317}", "\u{1F318}", "\u{1F319}", "\u{1F31A}", "\u{1F31B}", "\u{1F31C}", "\u{1F321}\uFE0F", "\u2600\uFE0F", "\u{1F31D}", "\u{1F31E}", "\u{1FA90}", "\u2B50", "\u{1F31F}", "\u{1F320}", "\u{1F30C}", "\u2601\uFE0F", "\u26C5", "\u26C8\uFE0F", "\u{1F324}\uFE0F", "\u{1F325}\uFE0F", "\u{1F326}\uFE0F", "\u{1F327}\uFE0F", "\u{1F328}\uFE0F", "\u{1F329}\uFE0F", "\u{1F32A}\uFE0F", "\u{1F32B}\uFE0F", "\u{1F32C}\uFE0F", "\u{1F300}", "\u{1F308}", "\u{1F302}", "\u2602\uFE0F", "\u2614", "\u26F1\uFE0F", "\u26A1", "\u2744\uFE0F", "\u2603\uFE0F", "\u26C4", "\u2604\uFE0F", "\u{1F525}", "\u{1F4A7}", "\u{1F30A}"], ["\u{1F383}", "\u{1F384}", "\u{1F386}", "\u{1F387}", "\u{1F9E8}", "\u2728", "\u{1F388}", "\u{1F389}", "\u{1F38A}", "\u{1F38B}", "\u{1F38D}", "\u{1F38E}", "\u{1F38F}", "\u{1F390}", "\u{1F391}", "\u{1F9E7}", "\u{1F380}", "\u{1F381}", "\u{1F397}\uFE0F", "\u{1F39F}\uFE0F", "\u{1F3AB}", "\u{1F396}\uFE0F", "\u{1F3C6}", "\u{1F3C5}", "\u{1F947}", "\u{1F948}", "\u{1F949}", "\u26BD", "\u26BE", "\u{1F94E}", "\u{1F3C0}", "\u{1F3D0}", "\u{1F3C8}", "\u{1F3C9}", "\u{1F3BE}", "\u{1F94F}", "\u{1F3B3}", "\u{1F3CF}", "\u{1F3D1}", "\u{1F3D2}", "\u{1F94D}", "\u{1F3D3}", "\u{1F3F8}", "\u{1F94A}", "\u{1F94B}", "\u{1F945}", "\u26F3", "\u26F8\uFE0F", "\u{1F3A3}", "\u{1F93F}", "\u{1F3BD}", "\u{1F3BF}", "\u{1F6F7}", "\u{1F94C}", "\u{1F3AF}", "\u{1FA80}", "\u{1FA81}", "\u{1F52B}", "\u{1F3B1}", "\u{1F52E}", "\u{1FA84}", "\u{1F3AE}", "\u{1F579}\uFE0F", "\u{1F3B0}", "\u{1F3B2}", "\u{1F9E9}", "\u{1F9F8}", "\u{1FA85}", "\u{1FAA9}", "\u{1FA86}", "\u2660\uFE0F", "\u2665\uFE0F", "\u2666\uFE0F", "\u2663\uFE0F", "\u265F\uFE0F", "\u{1F0CF}", "\u{1F004}", "\u{1F3B4}", "\u{1F3AD}", "\u{1F5BC}\uFE0F", "\u{1F3A8}", "\u{1F9F5}", "\u{1FAA1}", "\u{1F9F6}", "\u{1FAA2}"], ["\u{1F453}", "\u{1F576}\uFE0F", "\u{1F97D}", "\u{1F97C}", "\u{1F9BA}", "\u{1F454}", "\u{1F455}", "\u{1F456}", "\u{1F9E3}", "\u{1F9E4}", "\u{1F9E5}", "\u{1F9E6}", "\u{1F457}", "\u{1F458}", "\u{1F97B}", "\u{1FA71}", "\u{1FA72}", "\u{1FA73}", "\u{1F459}", "\u{1F45A}", "\u{1FAAD}", "\u{1F45B}", "\u{1F45C}", "\u{1F45D}", "\u{1F6CD}\uFE0F", "\u{1F392}", "\u{1FA74}", "\u{1F45E}", "\u{1F45F}", "\u{1F97E}", "\u{1F97F}", "\u{1F460}", "\u{1F461}", "\u{1FA70}", "\u{1F462}", "\u{1FAAE}", "\u{1F451}", "\u{1F452}", "\u{1F3A9}", "\u{1F393}", "\u{1F9E2}", "\u{1FA96}", "\u26D1\uFE0F", "\u{1F4FF}", "\u{1F484}", "\u{1F48D}", "\u{1F48E}", "\u{1F507}", "\u{1F508}", "\u{1F509}", "\u{1F50A}", "\u{1F4E2}", "\u{1F4E3}", "\u{1F4EF}", "\u{1F514}", "\u{1F515}", "\u{1F3BC}", "\u{1F3B5}", "\u{1F3B6}", "\u{1F399}\uFE0F", "\u{1F39A}\uFE0F", "\u{1F39B}\uFE0F", "\u{1F3A4}", "\u{1F3A7}", "\u{1F4FB}", "\u{1F3B7}", "\u{1F3BA}", "\u{1FA8A}", "\u{1FA97}", "\u{1F3B8}", "\u{1F3B9}", "\u{1F3BB}", "\u{1FA95}", "\u{1F941}", "\u{1FA98}", "\u{1FA87}", "\u{1FA88}", "\u{1FA89}", "\u{1F4F1}", "\u{1F4F2}", "\u260E\uFE0F", "\u{1F4DE}", "\u{1F4DF}", "\u{1F4E0}", "\u{1F50B}", "\u{1FAAB}", "\u{1F50C}", "\u{1F4BB}", "\u{1F5A5}\uFE0F", "\u{1F5A8}\uFE0F", "\u2328\uFE0F", "\u{1F5B1}\uFE0F", "\u{1F5B2}\uFE0F", "\u{1F4BD}", "\u{1F4BE}", "\u{1F4BF}", "\u{1F4C0}", "\u{1F9EE}", "\u{1F3A5}", "\u{1F39E}\uFE0F", "\u{1F4FD}\uFE0F", "\u{1F3AC}", "\u{1F4FA}", "\u{1F4F7}", "\u{1F4F8}", "\u{1F4F9}", "\u{1F4FC}", "\u{1F50D}", "\u{1F50E}", "\u{1F56F}\uFE0F", "\u{1F4A1}", "\u{1F526}", "\u{1F3EE}", "\u{1FA94}", "\u{1F4D4}", "\u{1F4D5}", "\u{1F4D6}", "\u{1F4D7}", "\u{1F4D8}", "\u{1F4D9}", "\u{1F4DA}", "\u{1F4D3}", "\u{1F4D2}", "\u{1F4C3}", "\u{1F4DC}", "\u{1F4C4}", "\u{1F4F0}", "\u{1F5DE}\uFE0F", "\u{1F4D1}", "\u{1F516}", "\u{1F3F7}\uFE0F", "\u{1FA99}", "\u{1F4B0}", "\u{1FA8E}", "\u{1F4B4}", "\u{1F4B5}", "\u{1F4B6}", "\u{1F4B7}", "\u{1F4B8}", "\u{1F4B3}", "\u{1F9FE}", "\u{1F4B9}", "\u2709\uFE0F", "\u{1F4E7}", "\u{1F4E8}", "\u{1F4E9}", "\u{1F4E4}", "\u{1F4E5}", "\u{1F4E6}", "\u{1F4EB}", "\u{1F4EA}", "\u{1F4EC}", "\u{1F4ED}", "\u{1F4EE}", "\u{1F5F3}\uFE0F", "\u270F\uFE0F", "\u2712\uFE0F", "\u{1F58B}\uFE0F", "\u{1F58A}\uFE0F", "\u{1F58C}\uFE0F", "\u{1F58D}\uFE0F", "\u{1F4DD}", "\u{1F4BC}", "\u{1F4C1}", "\u{1F4C2}", "\u{1F5C2}\uFE0F", "\u{1F4C5}", "\u{1F4C6}", "\u{1F5D2}\uFE0F", "\u{1F5D3}\uFE0F", "\u{1F4C7}", "\u{1F4C8}", "\u{1F4C9}", "\u{1F4CA}", "\u{1F4CB}", "\u{1F4CC}", "\u{1F4CD}", "\u{1F4CE}", "\u{1F587}\uFE0F", "\u{1F4CF}", "\u{1F4D0}", "\u2702\uFE0F", "\u{1F5C3}\uFE0F", "\u{1F5C4}\uFE0F", "\u{1F5D1}\uFE0F", "\u{1F512}", "\u{1F513}", "\u{1F50F}", "\u{1F510}", "\u{1F511}", "\u{1F5DD}\uFE0F", "\u{1F528}", "\u{1FA93}", "\u26CF\uFE0F", "\u2692\uFE0F", "\u{1F6E0}\uFE0F", "\u{1F5E1}\uFE0F", "\u2694\uFE0F", "\u{1F4A3}", "\u{1FA83}", "\u{1F3F9}", "\u{1F6E1}\uFE0F", "\u{1FA9A}", "\u{1F527}", "\u{1FA9B}", "\u{1F529}", "\u2699\uFE0F", "\u{1F5DC}\uFE0F", "\u2696\uFE0F", "\u{1F9AF}", "\u{1F517}", "\u26D3\uFE0F\u200D\u{1F4A5}", "\u26D3\uFE0F", "\u{1FA9D}", "\u{1F9F0}", "\u{1F9F2}", "\u{1FA9C}", "\u{1FA8F}", "\u2697\uFE0F", "\u{1F9EA}", "\u{1F9EB}", "\u{1F9EC}", "\u{1F52C}", "\u{1F52D}", "\u{1F4E1}", "\u{1F489}", "\u{1FA78}", "\u{1F48A}", "\u{1FA79}", "\u{1FA7C}", "\u{1FA7A}", "\u{1FA7B}", "\u{1F6AA}", "\u{1F6D7}", "\u{1FA9E}", "\u{1FA9F}", "\u{1F6CF}\uFE0F", "\u{1F6CB}\uFE0F", "\u{1FA91}", "\u{1F6BD}", "\u{1FAA0}", "\u{1F6BF}", "\u{1F6C1}", "\u{1FAA4}", "\u{1FA92}", "\u{1F9F4}", "\u{1F9F7}", "\u{1F9F9}", "\u{1F9FA}", "\u{1F9FB}", "\u{1FAA3}", "\u{1F9FC}", "\u{1FAE7}", "\u{1FAA5}", "\u{1F9FD}", "\u{1F9EF}", "\u{1F6D2}", "\u{1F6AC}", "\u26B0\uFE0F", "\u{1FAA6}", "\u26B1\uFE0F", "\u{1F9FF}", "\u{1FAAC}", "\u{1F5FF}", "\u{1FAA7}", "\u{1FAAA}"], ["\u{1F3E7}", "\u{1F6AE}", "\u{1F6B0}", "\u267F", "\u{1F6B9}", "\u{1F6BA}", "\u{1F6BB}", "\u{1F6BC}", "\u{1F6BE}", "\u{1F6C2}", "\u{1F6C3}", "\u{1F6C4}", "\u{1F6C5}", "\u26A0\uFE0F", "\u{1F6B8}", "\u26D4", "\u{1F6AB}", "\u{1F6B3}", "\u{1F6AD}", "\u{1F6AF}", "\u{1F6B1}", "\u{1F6B7}", "\u{1F4F5}", "\u{1F51E}", "\u2622\uFE0F", "\u2623\uFE0F", "\u2B06\uFE0F", "\u2197\uFE0F", "\u27A1\uFE0F", "\u2198\uFE0F", "\u2B07\uFE0F", "\u2199\uFE0F", "\u2B05\uFE0F", "\u2196\uFE0F", "\u2195\uFE0F", "\u2194\uFE0F", "\u21A9\uFE0F", "\u21AA\uFE0F", "\u2934\uFE0F", "\u2935\uFE0F", "\u{1F503}", "\u{1F504}", "\u{1F519}", "\u{1F51A}", "\u{1F51B}", "\u{1F51C}", "\u{1F51D}", "\u{1F6D0}", "\u269B\uFE0F", "\u{1F549}\uFE0F", "\u2721\uFE0F", "\u2638\uFE0F", "\u262F\uFE0F", "\u271D\uFE0F", "\u2626\uFE0F", "\u262A\uFE0F", "\u262E\uFE0F", "\u{1F54E}", "\u{1F52F}", "\u{1FAAF}", "\u2648", "\u2649", "\u264A", "\u264B", "\u264C", "\u264D", "\u264E", "\u264F", "\u2650", "\u2651", "\u2652", "\u2653", "\u26CE", "\u{1F500}", "\u{1F501}", "\u{1F502}", "\u25B6\uFE0F", "\u23E9", "\u23ED\uFE0F", "\u23EF\uFE0F", "\u25C0\uFE0F", "\u23EA", "\u23EE\uFE0F", "\u{1F53C}", "\u23EB", "\u{1F53D}", "\u23EC", "\u23F8\uFE0F", "\u23F9\uFE0F", "\u23FA\uFE0F", "\u23CF\uFE0F", "\u{1F3A6}", "\u{1F505}", "\u{1F506}", "\u{1F4F6}", "\u{1F6DC}", "\u{1F4F3}", "\u{1F4F4}", "\u2640\uFE0F", "\u2642\uFE0F", "\u26A7\uFE0F", "\u2716\uFE0F", "\u2795", "\u2796", "\u2797", "\u{1F7F0}", "\u267E\uFE0F", "\u203C\uFE0F", "\u2049\uFE0F", "\u2753", "\u2754", "\u2755", "\u2757", "\u3030\uFE0F", "\u{1F4B1}", "\u{1F4B2}", "\u2695\uFE0F", "\u267B\uFE0F", "\u269C\uFE0F", "\u{1F531}", "\u{1F4DB}", "\u{1F530}", "\u2B55", "\u2705", "\u2611\uFE0F", "\u2714\uFE0F", "\u274C", "\u274E", "\u27B0", "\u27BF", "\u303D\uFE0F", "\u2733\uFE0F", "\u2734\uFE0F", "\u2747\uFE0F", "\xA9\uFE0F", "\xAE\uFE0F", "\u2122\uFE0F", "\u{1FADF}", "#\uFE0F\u20E3", "*\uFE0F\u20E3", "0\uFE0F\u20E3", "1\uFE0F\u20E3", "2\uFE0F\u20E3", "3\uFE0F\u20E3", "4\uFE0F\u20E3", "5\uFE0F\u20E3", "6\uFE0F\u20E3", "7\uFE0F\u20E3", "8\uFE0F\u20E3", "9\uFE0F\u20E3", "\u{1F51F}", "\u{1F520}", "\u{1F521}", "\u{1F522}", "\u{1F523}", "\u{1F524}", "\u{1F170}\uFE0F", "\u{1F18E}", "\u{1F171}\uFE0F", "\u{1F191}", "\u{1F192}", "\u{1F193}", "\u2139\uFE0F", "\u{1F194}", "\u24C2\uFE0F", "\u{1F195}", "\u{1F196}", "\u{1F17E}\uFE0F", "\u{1F197}", "\u{1F17F}\uFE0F", "\u{1F198}", "\u{1F199}", "\u{1F19A}", "\u{1F201}", "\u{1F202}\uFE0F", "\u{1F237}\uFE0F", "\u{1F236}", "\u{1F22F}", "\u{1F250}", "\u{1F239}", "\u{1F21A}", "\u{1F232}", "\u{1F251}", "\u{1F238}", "\u{1F234}", "\u{1F233}", "\u3297\uFE0F", "\u3299\uFE0F", "\u{1F23A}", "\u{1F235}", "\u{1F534}", "\u{1F7E0}", "\u{1F7E1}", "\u{1F7E2}", "\u{1F535}", "\u{1F7E3}", "\u{1F7E4}", "\u26AB", "\u26AA", "\u{1F7E5}", "\u{1F7E7}", "\u{1F7E8}", "\u{1F7E9}", "\u{1F7E6}", "\u{1F7EA}", "\u{1F7EB}", "\u2B1B", "\u2B1C", "\u25FC\uFE0F", "\u25FB\uFE0F", "\u25FE", "\u25FD", "\u25AA\uFE0F", "\u25AB\uFE0F", "\u{1F536}", "\u{1F537}", "\u{1F538}", "\u{1F539}", "\u{1F53A}", "\u{1F53B}", "\u{1F4A0}", "\u{1F518}", "\u{1F533}", "\u{1F532}"], ["\u{1F3C1}", "\u{1F6A9}", "\u{1F38C}", "\u{1F3F4}", "\u{1F3F3}\uFE0F", "\u{1F3F3}\uFE0F\u200D\u{1F308}", "\u{1F3F3}\uFE0F\u200D\u26A7\uFE0F", "\u{1F3F4}\u200D\u2620\uFE0F", "\u{1F1E6}\u{1F1E8}", "\u{1F1E6}\u{1F1E9}", "\u{1F1E6}\u{1F1EA}", "\u{1F1E6}\u{1F1EB}", "\u{1F1E6}\u{1F1EC}", "\u{1F1E6}\u{1F1EE}", "\u{1F1E6}\u{1F1F1}", "\u{1F1E6}\u{1F1F2}", "\u{1F1E6}\u{1F1F4}", "\u{1F1E6}\u{1F1F6}", "\u{1F1E6}\u{1F1F7}", "\u{1F1E6}\u{1F1F8}", "\u{1F1E6}\u{1F1F9}", "\u{1F1E6}\u{1F1FA}", "\u{1F1E6}\u{1F1FC}", "\u{1F1E6}\u{1F1FD}", "\u{1F1E6}\u{1F1FF}", "\u{1F1E7}\u{1F1E6}", "\u{1F1E7}\u{1F1E7}", "\u{1F1E7}\u{1F1E9}", "\u{1F1E7}\u{1F1EA}", "\u{1F1E7}\u{1F1EB}", "\u{1F1E7}\u{1F1EC}", "\u{1F1E7}\u{1F1ED}", "\u{1F1E7}\u{1F1EE}", "\u{1F1E7}\u{1F1EF}", "\u{1F1E7}\u{1F1F1}", "\u{1F1E7}\u{1F1F2}", "\u{1F1E7}\u{1F1F3}", "\u{1F1E7}\u{1F1F4}", "\u{1F1E7}\u{1F1F6}", "\u{1F1E7}\u{1F1F7}", "\u{1F1E7}\u{1F1F8}", "\u{1F1E7}\u{1F1F9}", "\u{1F1E7}\u{1F1FB}", "\u{1F1E7}\u{1F1FC}", "\u{1F1E7}\u{1F1FE}", "\u{1F1E7}\u{1F1FF}", "\u{1F1E8}\u{1F1E6}", "\u{1F1E8}\u{1F1E8}", "\u{1F1E8}\u{1F1E9}", "\u{1F1E8}\u{1F1EB}", "\u{1F1E8}\u{1F1EC}", "\u{1F1E8}\u{1F1ED}", "\u{1F1E8}\u{1F1EE}", "\u{1F1E8}\u{1F1F0}", "\u{1F1E8}\u{1F1F1}", "\u{1F1E8}\u{1F1F2}", "\u{1F1E8}\u{1F1F3}", "\u{1F1E8}\u{1F1F4}", "\u{1F1E8}\u{1F1F5}", "\u{1F1E8}\u{1F1F6}", "\u{1F1E8}\u{1F1F7}", "\u{1F1E8}\u{1F1FA}", "\u{1F1E8}\u{1F1FB}", "\u{1F1E8}\u{1F1FC}", "\u{1F1E8}\u{1F1FD}", "\u{1F1E8}\u{1F1FE}", "\u{1F1E8}\u{1F1FF}", "\u{1F1E9}\u{1F1EA}", "\u{1F1E9}\u{1F1EC}", "\u{1F1E9}\u{1F1EF}", "\u{1F1E9}\u{1F1F0}", "\u{1F1E9}\u{1F1F2}", "\u{1F1E9}\u{1F1F4}", "\u{1F1E9}\u{1F1FF}", "\u{1F1EA}\u{1F1E6}", "\u{1F1EA}\u{1F1E8}", "\u{1F1EA}\u{1F1EA}", "\u{1F1EA}\u{1F1EC}", "\u{1F1EA}\u{1F1ED}", "\u{1F1EA}\u{1F1F7}", "\u{1F1EA}\u{1F1F8}", "\u{1F1EA}\u{1F1F9}", "\u{1F1EA}\u{1F1FA}", "\u{1F1EB}\u{1F1EE}", "\u{1F1EB}\u{1F1EF}", "\u{1F1EB}\u{1F1F0}", "\u{1F1EB}\u{1F1F2}", "\u{1F1EB}\u{1F1F4}", "\u{1F1EB}\u{1F1F7}", "\u{1F1EC}\u{1F1E6}", "\u{1F1EC}\u{1F1E7}", "\u{1F1EC}\u{1F1E9}", "\u{1F1EC}\u{1F1EA}", "\u{1F1EC}\u{1F1EB}", "\u{1F1EC}\u{1F1EC}", "\u{1F1EC}\u{1F1ED}", "\u{1F1EC}\u{1F1EE}", "\u{1F1EC}\u{1F1F1}", "\u{1F1EC}\u{1F1F2}", "\u{1F1EC}\u{1F1F3}", "\u{1F1EC}\u{1F1F5}", "\u{1F1EC}\u{1F1F6}", "\u{1F1EC}\u{1F1F7}", "\u{1F1EC}\u{1F1F8}", "\u{1F1EC}\u{1F1F9}", "\u{1F1EC}\u{1F1FA}", "\u{1F1EC}\u{1F1FC}", "\u{1F1EC}\u{1F1FE}", "\u{1F1ED}\u{1F1F0}", "\u{1F1ED}\u{1F1F2}", "\u{1F1ED}\u{1F1F3}", "\u{1F1ED}\u{1F1F7}", "\u{1F1ED}\u{1F1F9}", "\u{1F1ED}\u{1F1FA}", "\u{1F1EE}\u{1F1E8}", "\u{1F1EE}\u{1F1E9}", "\u{1F1EE}\u{1F1EA}", "\u{1F1EE}\u{1F1F1}", "\u{1F1EE}\u{1F1F2}", "\u{1F1EE}\u{1F1F3}", "\u{1F1EE}\u{1F1F4}", "\u{1F1EE}\u{1F1F6}", "\u{1F1EE}\u{1F1F7}", "\u{1F1EE}\u{1F1F8}", "\u{1F1EE}\u{1F1F9}", "\u{1F1EF}\u{1F1EA}", "\u{1F1EF}\u{1F1F2}", "\u{1F1EF}\u{1F1F4}", "\u{1F1EF}\u{1F1F5}", "\u{1F1F0}\u{1F1EA}", "\u{1F1F0}\u{1F1EC}", "\u{1F1F0}\u{1F1ED}", "\u{1F1F0}\u{1F1EE}", "\u{1F1F0}\u{1F1F2}", "\u{1F1F0}\u{1F1F3}", "\u{1F1F0}\u{1F1F5}", "\u{1F1F0}\u{1F1F7}", "\u{1F1F0}\u{1F1FC}", "\u{1F1F0}\u{1F1FE}", "\u{1F1F0}\u{1F1FF}", "\u{1F1F1}\u{1F1E6}", "\u{1F1F1}\u{1F1E7}", "\u{1F1F1}\u{1F1E8}", "\u{1F1F1}\u{1F1EE}", "\u{1F1F1}\u{1F1F0}", "\u{1F1F1}\u{1F1F7}", "\u{1F1F1}\u{1F1F8}", "\u{1F1F1}\u{1F1F9}", "\u{1F1F1}\u{1F1FA}", "\u{1F1F1}\u{1F1FB}", "\u{1F1F1}\u{1F1FE}", "\u{1F1F2}\u{1F1E6}", "\u{1F1F2}\u{1F1E8}", "\u{1F1F2}\u{1F1E9}", "\u{1F1F2}\u{1F1EA}", "\u{1F1F2}\u{1F1EB}", "\u{1F1F2}\u{1F1EC}", "\u{1F1F2}\u{1F1ED}", "\u{1F1F2}\u{1F1F0}", "\u{1F1F2}\u{1F1F1}", "\u{1F1F2}\u{1F1F2}", "\u{1F1F2}\u{1F1F3}", "\u{1F1F2}\u{1F1F4}", "\u{1F1F2}\u{1F1F5}", "\u{1F1F2}\u{1F1F6}", "\u{1F1F2}\u{1F1F7}", "\u{1F1F2}\u{1F1F8}", "\u{1F1F2}\u{1F1F9}", "\u{1F1F2}\u{1F1FA}", "\u{1F1F2}\u{1F1FB}", "\u{1F1F2}\u{1F1FC}", "\u{1F1F2}\u{1F1FD}", "\u{1F1F2}\u{1F1FE}", "\u{1F1F2}\u{1F1FF}", "\u{1F1F3}\u{1F1E6}", "\u{1F1F3}\u{1F1E8}", "\u{1F1F3}\u{1F1EA}", "\u{1F1F3}\u{1F1EB}", "\u{1F1F3}\u{1F1EC}", "\u{1F1F3}\u{1F1EE}", "\u{1F1F3}\u{1F1F1}", "\u{1F1F3}\u{1F1F4}", "\u{1F1F3}\u{1F1F5}", "\u{1F1F3}\u{1F1F7}", "\u{1F1F3}\u{1F1FA}", "\u{1F1F3}\u{1F1FF}", "\u{1F1F4}\u{1F1F2}", "\u{1F1F5}\u{1F1E6}", "\u{1F1F5}\u{1F1EA}", "\u{1F1F5}\u{1F1EB}", "\u{1F1F5}\u{1F1EC}", "\u{1F1F5}\u{1F1ED}", "\u{1F1F5}\u{1F1F0}", "\u{1F1F5}\u{1F1F1}", "\u{1F1F5}\u{1F1F2}", "\u{1F1F5}\u{1F1F3}", "\u{1F1F5}\u{1F1F7}", "\u{1F1F5}\u{1F1F8}", "\u{1F1F5}\u{1F1F9}", "\u{1F1F5}\u{1F1FC}", "\u{1F1F5}\u{1F1FE}", "\u{1F1F6}\u{1F1E6}", "\u{1F1F7}\u{1F1EA}", "\u{1F1F7}\u{1F1F4}", "\u{1F1F7}\u{1F1F8}", "\u{1F1F7}\u{1F1FA}", "\u{1F1F7}\u{1F1FC}", "\u{1F1F8}\u{1F1E6}", "\u{1F1F8}\u{1F1E7}", "\u{1F1F8}\u{1F1E8}", "\u{1F1F8}\u{1F1E9}", "\u{1F1F8}\u{1F1EA}", "\u{1F1F8}\u{1F1EC}", "\u{1F1F8}\u{1F1ED}", "\u{1F1F8}\u{1F1EE}", "\u{1F1F8}\u{1F1EF}", "\u{1F1F8}\u{1F1F0}", "\u{1F1F8}\u{1F1F1}", "\u{1F1F8}\u{1F1F2}", "\u{1F1F8}\u{1F1F3}", "\u{1F1F8}\u{1F1F4}", "\u{1F1F8}\u{1F1F7}", "\u{1F1F8}\u{1F1F8}", "\u{1F1F8}\u{1F1F9}", "\u{1F1F8}\u{1F1FB}", "\u{1F1F8}\u{1F1FD}", "\u{1F1F8}\u{1F1FE}", "\u{1F1F8}\u{1F1FF}", "\u{1F1F9}\u{1F1E6}", "\u{1F1F9}\u{1F1E8}", "\u{1F1F9}\u{1F1E9}", "\u{1F1F9}\u{1F1EB}", "\u{1F1F9}\u{1F1EC}", "\u{1F1F9}\u{1F1ED}", "\u{1F1F9}\u{1F1EF}", "\u{1F1F9}\u{1F1F0}", "\u{1F1F9}\u{1F1F1}", "\u{1F1F9}\u{1F1F2}", "\u{1F1F9}\u{1F1F3}", "\u{1F1F9}\u{1F1F4}", "\u{1F1F9}\u{1F1F7}", "\u{1F1F9}\u{1F1F9}", "\u{1F1F9}\u{1F1FB}", "\u{1F1F9}\u{1F1FC}", "\u{1F1F9}\u{1F1FF}", "\u{1F1FA}\u{1F1E6}", "\u{1F1FA}\u{1F1EC}", "\u{1F1FA}\u{1F1F2}", "\u{1F1FA}\u{1F1F3}", "\u{1F1FA}\u{1F1F8}", "\u{1F1FA}\u{1F1FE}", "\u{1F1FA}\u{1F1FF}", "\u{1F1FB}\u{1F1E6}", "\u{1F1FB}\u{1F1E8}", "\u{1F1FB}\u{1F1EA}", "\u{1F1FB}\u{1F1EC}", "\u{1F1FB}\u{1F1EE}", "\u{1F1FB}\u{1F1F3}", "\u{1F1FB}\u{1F1FA}", "\u{1F1FC}\u{1F1EB}", "\u{1F1FC}\u{1F1F8}", "\u{1F1FD}\u{1F1F0}", "\u{1F1FE}\u{1F1EA}", "\u{1F1FE}\u{1F1F9}", "\u{1F1FF}\u{1F1E6}", "\u{1F1FF}\u{1F1F2}", "\u{1F1FF}\u{1F1FC}", "\u{1F3F4}\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}", "\u{1F3F4}\u{E0067}\u{E0062}\u{E0073}\u{E0063}\u{E0074}\u{E007F}", "\u{1F3F4}\u{E0067}\u{E0062}\u{E0077}\u{E006C}\u{E0073}\u{E007F}"]];
@@ -545,6 +469,259 @@
       value: () => input.value.trim(),
       expand: () => preview.click()
     };
+  }
+
+  // src/data.ts
+  var blank = () => ({
+    folders: [],
+    locations: {},
+    parents: {},
+    folded: [],
+    stars: [],
+    order: [],
+    pins: {},
+    links: {}
+  });
+  function project(path2) {
+    const m = path2.match(/^\/g\/(g-p-[\w-]+)\/project\/?$/);
+    return m ? "p:" + m[1] : "";
+  }
+  var chatId = (url) => url.match(/\/c\/([\w-]+)\/?(?:[?#].*)?$/)?.[1];
+  function check(x) {
+    for (const t of [x.orderTime, x.starsTime, x.pinsTime])
+      if (t !== void 0 && (!Number.isSafeInteger(t) || t < 0)) throw Error();
+    if (x.projectIds !== void 0 && (!x.projectIds || typeof x.projectIds !== "object" || Array.isArray(x.projectIds) || Object.entries(x.projectIds).some(([name, id]) => !/^n:.+$/.test(name) || id !== null && (typeof id !== "string" || !/^p:[\w-]+$/.test(id))))) throw Error("Invalid project identity");
+    if (x.projectAppearance !== void 0) {
+      const map = x.projectAppearance;
+      if (!map || typeof map !== "object" || Array.isArray(map)) throw Error("Invalid appearance map");
+      for (const [key, value] of Object.entries(map)) {
+        if (!/^(p|n):.+$/.test(key) || !value || typeof value !== "object" || Array.isArray(value) || Object.keys(value).some((k) => k !== "emoji" && k !== "color") || !value.emoji && !value.color || value.emoji !== void 0 && !validIcon(value.emoji) || value.color !== void 0 && (typeof value.color !== "string" || !/^#[0-9a-f]{6}$/i.test(value.color)))
+          throw Error("Invalid project appearance");
+      }
+    }
+    for (const map of [x.aliases, x.hidden])
+      if (map !== void 0 && (!map || typeof map !== "object" || Array.isArray(map) || Object.entries(map).some(
+        ([k, v]) => !/^(p|n):.+/.test(k) || typeof v !== "string"
+      )))
+        throw Error();
+    if (x.pendingPins !== void 0 && (!Array.isArray(x.pendingPins) || x.pendingPins.some(
+      (v) => typeof v !== "string" || !/^[0-9a-f]{64}$/.test(v)
+    )))
+      throw Error();
+    x.folders ??= [];
+    x.locations ??= {};
+    if (!Array.isArray(x.folders) || typeof x.locations !== "object" || Array.isArray(x.locations))
+      throw Error();
+    const ids = /* @__PURE__ */ new Set();
+    for (const f of x.folders) {
+      if (!f || typeof f.id !== "string" || !/^f-[a-zA-Z0-9-]+$/.test(f.id) || ids.has(f.id) || typeof f.name !== "string" || !f.name.trim() || typeof f.parent !== "string" || typeof f.closed !== "boolean")
+        throw Error();
+      if (f.starred !== void 0 && typeof f.starred !== "boolean") throw Error("Invalid folder star");
+      if (f.legacy !== void 0 && (typeof f.legacy !== "string" || !/^(p|n):.+/.test(f.legacy)))
+        throw Error();
+      if (f.emoji !== void 0 && f.emoji !== "" && !validIcon(f.emoji))
+        throw Error();
+      if (f.color !== void 0 && !/^#[0-9a-f]{6}$/i.test(f.color))
+        throw Error();
+      ids.add(f.id);
+    }
+    for (const f of x.folders) {
+      let parent = f.parent;
+      const seen = /* @__PURE__ */ new Set([f.id]);
+      while (parent) {
+        if (seen.has(parent) || !ids.has(parent)) throw Error();
+        seen.add(parent);
+        parent = x.folders.find((x2) => x2.id === parent).parent;
+      }
+    }
+    for (const [k, v] of Object.entries(x.locations))
+      if (!/^(p|n):.+/.test(k) || !ids.has(v)) throw Error();
+    x.parents ??= {};
+    x.folded ??= [];
+    if (typeof x.parents !== "object" || Array.isArray(x.parents)) throw Error();
+    for (const [key, value] of Object.entries(x.parents)) {
+      if (!/^(p|n):.+/.test(key) || typeof value !== "string" || !/^(p|n):.+/.test(value))
+        throw Error();
+      const seen = /* @__PURE__ */ new Set();
+      for (let k = key; k; k = x.parents[k]) {
+        if (seen.has(k)) throw Error();
+        seen.add(k);
+      }
+    }
+    for (const list of [x.stars, x.order, x.folded])
+      if (!Array.isArray(list) || list.some((k) => typeof k !== "string" || !/^(p|n):.+/.test(k)))
+        throw Error();
+    for (const map of [x.pins, x.links]) {
+      if (!map || typeof map !== "object" || Array.isArray(map)) throw Error();
+      for (const [key, arr] of Object.entries(map)) {
+        if (!/^(p|n):.+/.test(key) || !Array.isArray(arr)) throw Error();
+        for (const item of arr) {
+          if (typeof item.name !== "string" || typeof item.url !== "string")
+            throw Error();
+          const u = new URL(item.url);
+          if (!/^https?:$/.test(u.protocol) || u.username || u.password || map === x.pins && (u.origin !== "https://chatgpt.com" || !chatId(u.href)))
+            throw Error();
+        }
+      }
+    }
+    return x;
+  }
+  function migrate(old) {
+    const state2 = blank();
+    for (const section of old)
+      for (const p of section.projects) {
+        const u = new URL(p.url), key = project(u.pathname);
+        if (!key || u.origin !== "https://chatgpt.com") continue;
+        if (p.star) state2.stars.push(key);
+        state2.order.push(key);
+        for (const tab of p.tabs)
+          for (const { name, url } of tab.items) {
+            const map = tab.id === "pins" ? state2.pins : state2.links;
+            (map[key] ??= []).push({ name, url });
+          }
+      }
+    return check(state2);
+  }
+  async function load() {
+    const { native3, sections } = await local.get(["native3", "sections"]);
+    return native3 ? check(native3) : Array.isArray(sections) ? migrate(sections) : blank();
+  }
+
+  // src/identity.ts
+  function recoverLegacy(s, old, id) {
+    if (!/^n:.+$/.test(old) || !/^p:[\w-]+$/.test(id) || s.projectIds?.[old] !== void 0 && s.projectIds[old] !== id) return false;
+    let changed = false;
+    for (const map of [s.locations, s.aliases, s.hidden]) {
+      if (!map || !Object.hasOwn(map, old)) continue;
+      if (!Object.hasOwn(map, id)) map[id] = map[old];
+      delete map[old];
+      changed = true;
+    }
+    if (s.projectAppearance && Object.hasOwn(s.projectAppearance, old)) {
+      if (!Object.hasOwn(s.projectAppearance, id))
+        s.projectAppearance[id] = s.projectAppearance[old];
+      delete s.projectAppearance[old];
+      changed = true;
+    }
+    for (const f of s.folders) {
+      if (f.legacy === old) {
+        f.legacy = id;
+        changed = true;
+      }
+    }
+    for (const key of ["stars", "order", "folded"]) {
+      if (!s[key].includes(old)) continue;
+      s[key] = [...new Set(s[key].map((k) => k === old ? id : k))];
+      if (key !== "folded") {
+        const stamp = key === "stars" ? "starsTime" : "orderTime";
+        s[stamp] = Math.max(Date.now(), (s[stamp] || 0) + 1);
+      }
+      changed = true;
+    }
+    for (const map of [s.pins, s.links]) {
+      if (!Object.hasOwn(map, old)) continue;
+      const byUrl = /* @__PURE__ */ new Map();
+      const rejected = [];
+      for (const item of [...map[id] || [], ...map[old]]) {
+        const owner = map === s.pins ? new URL(item.url).pathname.match(/^\/g\/(g-p-[\w-]+)\/c\//)?.[1] : void 0;
+        if (owner && "p:" + owner !== id) {
+          rejected.push(item);
+          continue;
+        }
+        if (!byUrl.has(item.url)) byUrl.set(item.url, item);
+      }
+      map[id] = [...byUrl.values()];
+      if (rejected.length) map[old] = rejected;
+      else delete map[old];
+      changed = true;
+    }
+    if (changed) (s.projectIds ??= {})[old] = id;
+    return changed;
+  }
+  var continuity = /* @__PURE__ */ new WeakMap();
+  var unresolved = /* @__PURE__ */ new WeakMap();
+  var intent;
+  function noteProjectIntent(r) {
+    if (!r.entry && r.nameKey && r.el.isConnected)
+      intent = { el: r.el, name: r.nameKey, path: location.pathname, at: performance.now() };
+  }
+  function resolveIdentities(rows2) {
+    const heads = rows2.filter((r) => !r.entry);
+    const groups = /* @__PURE__ */ new Map();
+    for (const r of heads) {
+      if (!r.nameKey) continue;
+      const group = groups.get(r.nameKey) || [];
+      group.push(r);
+      groups.set(r.nameKey, group);
+    }
+    const active2 = project(location.pathname);
+    const clicked = intent && performance.now() - intent.at < 2500 ? intent : void 0;
+    if (intent && (!clicked || location.pathname !== intent.path)) intent = void 0;
+    for (const r of heads) {
+      if (!r.key.startsWith("p:") && clicked && active2 && clicked.path !== location.pathname && r.el === clicked.el && r.nameKey === clicked.name && groups.get(r.nameKey)?.length === 1) {
+        r.key = active2;
+      }
+      if (r.key.startsWith("p:")) {
+        continuity.set(r.el, { id: r.key, name: r.nameKey || "" });
+        continue;
+      }
+      const prior = continuity.get(r.el);
+      if (prior && prior.id === active2 && prior.name === r.nameKey && groups.get(r.nameKey || "")?.length === 1 && r.el.ariaExpanded === "true") {
+        r.key = prior.id;
+        continue;
+      }
+      const members = rows2.filter((x) => x.entry && x.owner === r);
+      if (prior && prior.name === r.nameKey && groups.get(r.nameKey || "")?.length === 1 && r.el.ariaExpanded === "false" && !members.length) {
+        r.key = prior.id;
+        r.layoutOnly = true;
+      } else {
+        continuity.delete(r.el);
+        if (!unresolved.has(r.el)) unresolved.set(r.el, "u:" + crypto.randomUUID());
+        r.key = unresolved.get(r.el);
+        r.layoutOnly = true;
+      }
+    }
+    const reliable = new Set(heads.filter((r) => r.key.startsWith("p:") && !r.layoutOnly));
+    for (const r of rows2) {
+      if (!r.entry || !r.owner || !reliable.has(r.owner)) continue;
+      if (r.key.startsWith("n:")) r.key = r.owner.key;
+    }
+    return rows2.filter((r) => !r.entry || r.key.startsWith("p:") && (!r.owner || reliable.has(r.owner) && r.owner.key === r.key));
+  }
+  function hasLegacy(s, name, id) {
+    if (!/^n:.+$/.test(name) || s.projectIds?.[name] !== void 0 && s.projectIds[name] !== id) return false;
+    return [s.locations, s.aliases, s.hidden, s.projectAppearance, s.pins, s.links].some((m) => m && Object.hasOwn(m, name)) || [s.stars, s.order, s.folded].some((list) => list.includes(name));
+  }
+
+  // src/pinMatch.ts
+  async function fingerprint(item) {
+    const id = chatId(item.url);
+    if (!id) throw Error();
+    const hash = await crypto.subtle.digest(
+      "SHA-256",
+      new TextEncoder().encode("pd-pin-v1:" + id)
+    );
+    return Array.from(
+      new Uint8Array(hash),
+      (n) => n.toString(16).padStart(2, "0")
+    ).join("");
+  }
+  async function matchPins(state2, rows2) {
+    const wait = state2.pendingPins;
+    if (!wait?.length) return false;
+    const found = await Promise.all(
+      rows2.filter((r) => r.entry).map(async (r) => ({ r, id: await fingerprint(r.entry) }))
+    );
+    let changed = false;
+    for (const { r, id } of found) {
+      if (!wait.includes(id)) continue;
+      wait.splice(wait.indexOf(id), 1);
+      const list = state2.pins[r.key] ??= [];
+      if (!list.some((e) => chatId(e.url) === chatId(r.entry.url)))
+        list.push(r.entry);
+      changed = true;
+    }
+    return changed;
   }
 
   // src/color.ts
@@ -697,122 +874,6 @@
     };
   }
 
-  // src/data.ts
-  var blank = () => ({
-    folders: [],
-    locations: {},
-    parents: {},
-    folded: [],
-    stars: [],
-    order: [],
-    pins: {},
-    links: {}
-  });
-  function project(path2) {
-    const m = path2.match(/^\/g\/([^/]+)\/project\/?$/);
-    return m ? "p:" + m[1] : "";
-  }
-  var chatId = (url) => url.match(/\/c\/([\w-]+)\/?(?:[?#].*)?$/)?.[1];
-  function check(x) {
-    for (const t of [x.orderTime, x.starsTime, x.pinsTime])
-      if (t !== void 0 && (!Number.isSafeInteger(t) || t < 0)) throw Error();
-    if (x.projectIds !== void 0 && (!x.projectIds || typeof x.projectIds !== "object" || Array.isArray(x.projectIds) || Object.entries(x.projectIds).some(([name, id]) => !/^n:.+$/.test(name) || id !== null && (typeof id !== "string" || !/^p:[\w-]+$/.test(id))))) throw Error("Invalid project identity");
-    if (x.projectAppearance !== void 0) {
-      const map = x.projectAppearance;
-      if (!map || typeof map !== "object" || Array.isArray(map)) throw Error("Invalid appearance map");
-      for (const [key, value] of Object.entries(map)) {
-        if (!/^(p|n):.+$/.test(key) || !value || typeof value !== "object" || Array.isArray(value) || Object.keys(value).some((k) => k !== "emoji" && k !== "color") || !value.emoji && !value.color || value.emoji !== void 0 && !validIcon(value.emoji) || value.color !== void 0 && (typeof value.color !== "string" || !/^#[0-9a-f]{6}$/i.test(value.color)))
-          throw Error("Invalid project appearance");
-      }
-    }
-    for (const map of [x.aliases, x.hidden])
-      if (map !== void 0 && (!map || typeof map !== "object" || Array.isArray(map) || Object.entries(map).some(
-        ([k, v]) => !/^(p|n):.+/.test(k) || typeof v !== "string"
-      )))
-        throw Error();
-    if (x.pendingPins !== void 0 && (!Array.isArray(x.pendingPins) || x.pendingPins.some(
-      (v) => typeof v !== "string" || !/^[0-9a-f]{64}$/.test(v)
-    )))
-      throw Error();
-    x.folders ??= [];
-    x.locations ??= {};
-    if (!Array.isArray(x.folders) || typeof x.locations !== "object" || Array.isArray(x.locations))
-      throw Error();
-    const ids = /* @__PURE__ */ new Set();
-    for (const f of x.folders) {
-      if (!f || typeof f.id !== "string" || !/^f-[a-zA-Z0-9-]+$/.test(f.id) || ids.has(f.id) || typeof f.name !== "string" || !f.name.trim() || typeof f.parent !== "string" || typeof f.closed !== "boolean")
-        throw Error();
-      if (f.starred !== void 0 && typeof f.starred !== "boolean") throw Error("Invalid folder star");
-      if (f.legacy !== void 0 && (typeof f.legacy !== "string" || !/^(p|n):.+/.test(f.legacy)))
-        throw Error();
-      if (f.emoji !== void 0 && f.emoji !== "" && !validIcon(f.emoji))
-        throw Error();
-      if (f.color !== void 0 && !/^#[0-9a-f]{6}$/i.test(f.color))
-        throw Error();
-      ids.add(f.id);
-    }
-    for (const f of x.folders) {
-      let parent = f.parent;
-      const seen = /* @__PURE__ */ new Set([f.id]);
-      while (parent) {
-        if (seen.has(parent) || !ids.has(parent)) throw Error();
-        seen.add(parent);
-        parent = x.folders.find((x2) => x2.id === parent).parent;
-      }
-    }
-    for (const [k, v] of Object.entries(x.locations))
-      if (!/^(p|n):.+/.test(k) || !ids.has(v)) throw Error();
-    x.parents ??= {};
-    x.folded ??= [];
-    if (typeof x.parents !== "object" || Array.isArray(x.parents)) throw Error();
-    for (const [key, value] of Object.entries(x.parents)) {
-      if (!/^(p|n):.+/.test(key) || typeof value !== "string" || !/^(p|n):.+/.test(value))
-        throw Error();
-      const seen = /* @__PURE__ */ new Set();
-      for (let k = key; k; k = x.parents[k]) {
-        if (seen.has(k)) throw Error();
-        seen.add(k);
-      }
-    }
-    for (const list of [x.stars, x.order, x.folded])
-      if (!Array.isArray(list) || list.some((k) => typeof k !== "string" || !/^(p|n):.+/.test(k)))
-        throw Error();
-    for (const map of [x.pins, x.links]) {
-      if (!map || typeof map !== "object" || Array.isArray(map)) throw Error();
-      for (const [key, arr] of Object.entries(map)) {
-        if (!/^(p|n):.+/.test(key) || !Array.isArray(arr)) throw Error();
-        for (const item of arr) {
-          if (typeof item.name !== "string" || typeof item.url !== "string")
-            throw Error();
-          const u = new URL(item.url);
-          if (!/^https?:$/.test(u.protocol) || u.username || u.password || map === x.pins && (u.origin !== "https://chatgpt.com" || !chatId(u.href)))
-            throw Error();
-        }
-      }
-    }
-    return x;
-  }
-  function migrate(old) {
-    const state2 = blank();
-    for (const section of old)
-      for (const p of section.projects) {
-        const u = new URL(p.url), key = project(u.pathname);
-        if (!key || u.origin !== "https://chatgpt.com") continue;
-        if (p.star) state2.stars.push(key);
-        state2.order.push(key);
-        for (const tab of p.tabs)
-          for (const { name, url } of tab.items) {
-            const map = tab.id === "pins" ? state2.pins : state2.links;
-            (map[key] ??= []).push({ name, url });
-          }
-      }
-    return check(state2);
-  }
-  async function load() {
-    const { native3, sections } = await local.get(["native3", "sections"]);
-    return native3 ? check(native3) : Array.isArray(sections) ? migrate(sections) : blank();
-  }
-
   // src/discover.ts
   var rootSelector = '#stage-slideover-sidebar,#sidebar,[data-testid="sidebar"],[data-testid="sidebar-container"],nav,aside,[role=navigation],[aria-label*="\u30B5\u30A4\u30C9\u30D0\u30FC"],[aria-label*="sidebar" i],[aria-label*="\u4FA7\u8FB9\u680F"],[aria-label*="\u5074\u908A\u6B04"],[aria-label*="\uC0AC\uC774\uB4DC\uBC14"]';
   var all = (root, sel) => Array.from(root.querySelectorAll(sel));
@@ -826,8 +887,13 @@
   }
   function readChat(el) {
     const url = el instanceof HTMLAnchorElement ? el.href : "https://chatgpt.com/c/" + (el.dataset.conversationId || el.dataset.threadId || "");
-    const u = new URL(url, location.origin);
-    if (u.origin !== location.origin || !chatId(u.href) || !/^\/(g\/[^/]+\/)?c\//.test(u.pathname))
+    let u;
+    try {
+      u = new URL(url, location.origin);
+    } catch {
+      return;
+    }
+    if (u.origin !== location.origin || !chatId(u.href) || !/^\/(g\/g-p-[\w-]+\/)?c\/[\w-]+\/?$/.test(u.pathname))
       return;
     return { name: label(el) || "ChatGPT", url: u.origin + u.pathname };
   }
@@ -861,7 +927,7 @@
       return "";
     if (el instanceof HTMLAnchorElement) {
       if (el.origin !== location.origin) return "";
-      return project(el.pathname) || (/^\/g\/g-p-[^/]+\/?$/.test(el.pathname) ? "p:" + el.pathname.split("/")[2] : "");
+      return project(el.pathname) || (/^\/g\/g-p-[\w-]+\/?$/.test(el.pathname) ? "p:" + el.pathname.split("/")[2] : "");
     }
     if (el.matches("[data-conversation-id],[data-thread-id]") || el.closest("a,header,footer") || el.querySelector(chatSelector + ',a[href*="/project"]'))
       return "";
@@ -871,7 +937,7 @@
     ))
       return "";
     const pid = el.closest("[data-project-id]")?.dataset.projectId;
-    if (pid && /^[\w-]+$/.test(pid)) return "p:" + pid;
+    if (pid && /^g-p-[\w-]+$/.test(pid)) return "p:" + pid;
     if (kind === "other" || kind === "before") return "";
     const parent = el.parentElement;
     const next = el.nextElementSibling || parent?.nextElementSibling;
@@ -945,7 +1011,7 @@
           (h) => !!(h.el.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING)
         ).at(-1);
         const fromUrl = new URL(entry.url).pathname.match(
-          /^\/g\/(g-p-[^/]+)\/c\//
+          /^\/g\/(g-p-[\w-]+)\/c\//
         )?.[1];
         let key2 = "";
         if (prev && prev.section === sectionOf(c)) {
@@ -989,7 +1055,7 @@
       }
     }
     const key = project(location.pathname);
-    if (key)
+    if (key && rows2.some((r) => !r.entry && r.key === key))
       for (const el of all(document, 'main a[href*="/c/"]')) {
         if (!local2(el) || el.closest("aside,nav,article,[contenteditable]"))
           continue;
@@ -1062,10 +1128,11 @@
     function ensure(key) {
       if (cache.has(key)) return cache.get(key);
       const row = rows2.find((r) => !r.entry && r.key === key);
-      if (!row && !key.startsWith("n:")) return "";
+      if (!row || row.layoutOnly || !key.startsWith("p:")) return "";
       const name = row ? label(row.el) : key.slice(2);
       if (!name) return "";
       const parent = s.parents[key] ? ensure(s.parents[key]) : "";
+      if (s.parents[key] && !parent) return "";
       const f = s.folders.find((f2) => f2.parent === parent && f2.name === name) || newFolder(s, name, parent);
       f.legacy = key;
       cache.set(key, f.id);
@@ -1073,6 +1140,7 @@
     }
     const done = [];
     for (const [child, parent] of Object.entries(s.parents)) {
+      if (!rows2.some((r) => !r.entry && !r.layoutOnly && r.key === child)) continue;
       const id = ensure(parent);
       if (!id) continue;
       s.locations[child] ??= id;
@@ -1151,6 +1219,15 @@
       hide.checked = !!s.hidden?.[row.key];
       const line = document.createElement("label");
       line.append(hide, tr(" \u4E00\u89A7\u304B\u3089\u975E\u8868\u793A\uFF08\u691C\u7D22\u304B\u3089\u623B\u305B\u307E\u3059\uFF09"));
+      if (opts.allowRecovery && row.nameKey) {
+        const recover = btn(tr("\u65E7\u7248\u306E\u8A2D\u5B9A\u3092\u5F15\u304D\u7D99\u3050"), () => {
+          if (!opts.stillCurrent?.()) return;
+          if (!confirm(tr("\u540C\u540D\u306E\u65E7\u30D7\u30ED\u30B8\u30A7\u30AF\u30C8\u304C\u3053\u306E\u30D7\u30ED\u30B8\u30A7\u30AF\u30C8\u3068\u540C\u3058\u3082\u306E\u3067\u3042\u308B\u3053\u3068\u3092\u78BA\u8A8D\u3057\u307E\u3057\u305F\u304B\uFF1F\u65E7\u7248\u306E\u8A2D\u5B9A\u3092\u5F15\u304D\u7D99\u304E\u307E\u3059\u3002"))) return;
+          if (recoverLegacy(s, row.nameKey, row.key)) save2();
+          d.close();
+        });
+        form.append(recover);
+      }
       const appearance = document.createElement("fieldset");
       appearance.className = "pd-appearance-fields";
       const legend = document.createElement("legend");
@@ -1274,8 +1351,8 @@
     if (input.hidden) select.focus();
     else input.focus();
   }
-  function moveDialog(row, state2, save2, allowAppearance = true, stillCurrent) {
-    editor(state2, save2, { row, allowAppearance, stillCurrent });
+  function moveDialog(row, state2, save2, allowAppearance = true, stillCurrent, allowRecovery = false) {
+    editor(state2, save2, { row, allowAppearance, stillCurrent, allowRecovery });
   }
   function resetFolders() {
     for (const el of all(
@@ -1366,7 +1443,7 @@
       return;
     }
     for (const [h, blocks2] of units)
-      if (s.hidden?.[h.key])
+      if (!h.layoutOnly && s.hidden?.[h.key])
         for (const block of blocks2) block.dataset.pdFolded = "";
     const anchor = branch(first.el, root);
     const kept = /* @__PURE__ */ new Set();
@@ -1497,7 +1574,7 @@
       }
       for (const h of sorted.filter((x) => (s.locations[x.key] || "") === id)) {
         const block = units.get(h) || [];
-        const old = s.folders.find((f) => f.legacy === h.key && !f.showLegacy);
+        const old = !h.layoutOnly && s.folders.find((f) => f.legacy === h.key && !f.showLegacy);
         const empty = old && block.some(
           (part) => /暂无聊天|还没有聊天|没有聊天|尚無聊天|沒有聊天|目前沒有聊天|尚無對話|채팅 없음|채팅이 없습니다|아직 채팅이 없습니다|チャットはありません|チャットがありません|No chats yet/i.test(
             part.innerText
@@ -1642,7 +1719,7 @@
       return names.join(" / ");
     }
     function liveRow(key) {
-      const matches = ctx.rows.filter((r) => !r.entry && r.key === key && r.el.isConnected);
+      const matches = ctx.rows.filter((r) => !r.entry && !r.layoutOnly && r.key === key && r.el.isConnected);
       return matches.length === 1 && !(key.startsWith("n:") && ctx.state.projectIds?.[key] === null) ? matches[0] : void 0;
     }
     const selected = /* @__PURE__ */ new Set();
@@ -1715,11 +1792,6 @@
       for (const r of ctx.rows)
         if (!r.entry && liveRow(r.key) === r)
           candidates.set(r.key, { name: title(r), original: label(r.el) });
-      if (filter === "hidden") {
-        for (const [k, v] of Object.entries(s.hidden || {}))
-          if (!(k.startsWith("n:") && (s.projectIds?.[k] === null || ctx.rows.filter((r) => !r.entry && r.key === k).length > 1)))
-            candidates.set(k, { name: s.aliases?.[k] || v, original: v });
-      }
       const ordered = [...candidates];
       if (filter === "recent") ordered.sort(([a], [b]) => (visits[b] || 0) - (visits[a] || 0));
       for (const [key, { name, original }] of ordered) {
@@ -1805,7 +1877,7 @@
     input.focus();
     if (!prefs.trackVisits) return;
     const epoch = visitEpoch;
-    const keys = ctx.rows.filter((r) => !r.entry && /^p:[\w-]+$/.test(r.key)).map((r) => "visit:" + r.key);
+    const keys = ctx.rows.filter((r) => !r.entry && !r.layoutOnly && /^p:[\w-]+$/.test(r.key)).map((r) => "visit:" + r.key);
     local.get(keys).then((values) => {
       if (epoch !== visitEpoch || !prefs.trackVisits) return;
       for (const k of keys)
@@ -1851,6 +1923,7 @@
     for (const r of rows2) {
       if (r.el.closest("main")) continue;
       if (prefs.compact) r.el.dataset.pdSmall = "";
+      if (r.layoutOnly) continue;
       if (r.entry) {
         if (prefs.auto && active && active !== r.key) r.el.dataset.pdFolded = "";
         continue;
@@ -1876,7 +1949,7 @@
         if (!e.isTrusted || !ctx || !(e.target instanceof Element) || e.target.closest("pd-control,[aria-haspopup],pd-folder,pd-create"))
           return;
         const row = ctx.rows.find((r) => r.el.contains(e.target));
-        if (row) {
+        if (row && !row.layoutOnly) {
           active = row.key;
           visit(row.key);
           if (prefs.auto) refresh();
@@ -1901,37 +1974,6 @@
       },
       true
     );
-  }
-
-  // src/pinMatch.ts
-  async function fingerprint(item) {
-    const id = chatId(item.url);
-    if (!id) throw Error();
-    const hash = await crypto.subtle.digest(
-      "SHA-256",
-      new TextEncoder().encode("pd-pin-v1:" + id)
-    );
-    return Array.from(
-      new Uint8Array(hash),
-      (n) => n.toString(16).padStart(2, "0")
-    ).join("");
-  }
-  async function matchPins(state2, rows2) {
-    const wait = state2.pendingPins;
-    if (!wait?.length) return false;
-    const found = await Promise.all(
-      rows2.filter((r) => r.entry).map(async (r) => ({ r, id: await fingerprint(r.entry) }))
-    );
-    let changed = false;
-    for (const { r, id } of found) {
-      if (!wait.includes(id)) continue;
-      wait.splice(wait.indexOf(id), 1);
-      const list = state2.pins[r.key] ??= [];
-      if (!list.some((e) => chatId(e.url) === chatId(r.entry.url)))
-        list.push(r.entry);
-      changed = true;
-    }
-    return changed;
   }
 
   // src/diagnose.ts
@@ -2069,7 +2111,7 @@
       (e) => {
         if (session) end();
         blockClick = false;
-        if (!e.isPrimary || e.button !== 0 || e.pointerType === "touch" || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || !(e.target instanceof Element))
+        if (!e.isTrusted || !e.isPrimary || e.button !== 0 || e.pointerType === "touch" || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || !(e.target instanceof Element))
           return;
         const target = e.target;
         const handle = target.closest("[data-pd-move]");
@@ -2128,7 +2170,7 @@
       "pointermove",
       (e) => {
         const s = session;
-        if (!s || s.id !== e.pointerId) return;
+        if (!e.isTrusted || !s || s.id !== e.pointerId) return;
         if (!(e.buttons & 1)) {
           end();
           return;
@@ -2164,7 +2206,7 @@
     window.addEventListener(
       "pointerup",
       (e) => {
-        if (!session || session.id !== e.pointerId) return;
+        if (!e.isTrusted || !session || session.id !== e.pointerId) return;
         if (!session.active) {
           end();
           return;
@@ -2172,8 +2214,9 @@
         e.preventDefault();
         e.stopImmediatePropagation();
         const dest = identify(e.clientX, e.clientY), key = session.source.key;
+        const same = rows2().some((r) => r.el === session.source.el && r.key === key && !r.layoutOnly);
         end();
-        if (dest) {
+        if (dest && same) {
           diag.drag[dest.row ? "project" : "folder"]++;
           commit(key, dest);
         } else diag.drag.miss++;
@@ -2294,6 +2337,7 @@
   var signatures = /* @__PURE__ */ new WeakMap();
   var state;
   var rows = [];
+  var nativeRows = [];
   var frame = 0;
   var menuRow;
   var menuTime = 0;
@@ -2345,6 +2389,9 @@
   var saveSequence = 0;
   var undoBusy = false;
   var pendingUndo = "";
+  var saveEpoch = 0;
+  var saveQueue = Promise.resolve();
+  var pendingSaves = 0;
   function undoSignature(v) {
     const { orderTime, starsTime, pinsTime, ...rest } = v;
     return stable(rest);
@@ -2378,7 +2425,7 @@
     pendingUndo = undoSignature(previous);
     saveSequence++;
     dismissNotice();
-    void request("undoState", { expected, previous }).then((ok) => {
+    void saveQueue.then(() => request("undoState", { expected, previous })).then((ok) => {
       if (!ok) {
         pendingUndo = "";
         past.length = 0;
@@ -2402,6 +2449,7 @@
       schedule();
       return;
     }
+    const previous = structuredClone(snapshot);
     if (record && snapshot) {
       past.push(snapshot);
       if (past.length > 30) past.shift();
@@ -2409,27 +2457,63 @@
     snapshot = structuredClone(state);
     const saved = stable(snapshot);
     schedule();
-    local.set({ native3: state }).then(() => {
+    const next = structuredClone(snapshot), epoch = saveEpoch;
+    pendingSaves++;
+    saveQueue = saveQueue.then(async () => {
+      if (epoch !== saveEpoch) return;
+      const ok = await request("saveState", { expected: previous, next });
+      if (!ok) throw Error("Stale state");
       if (edited && seq === saveSequence && !undoBusy && past.length && saved === stable(state))
         notice(tr("\u6574\u7406\u3092\u66F4\u65B0\u3057\u307E\u3057\u305F"), true);
-    }).catch(() => {
+    }).catch(async () => {
+      saveEpoch++;
       past.length = 0;
       dismissNotice();
-      alert(tr("\u8A2D\u5B9A\u3092\u4FDD\u5B58\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F\u3002\u30BF\u30D6\u3092\u518D\u8AAD\u307F\u8FBC\u307F\u3057\u3066\u304F\u3060\u3055\u3044\u3002"));
+      const latest = await load().catch(() => null);
+      if (latest) {
+        state = latest;
+        snapshot = structuredClone(latest);
+        schedule();
+        notice(tr("\u8A2D\u5B9A\u304C\u66F4\u65B0\u3055\u308C\u307E\u3057\u305F\u3002\u958B\u304D\u76F4\u3057\u3066\u304F\u3060\u3055\u3044\u3002"));
+      } else alert(tr("\u8A2D\u5B9A\u3092\u4FDD\u5B58\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F\u3002\u30BF\u30D6\u3092\u518D\u8AAD\u307F\u8FBC\u307F\u3057\u3066\u304F\u3060\u3055\u3044\u3002"));
+    }).finally(() => {
+      pendingSaves--;
     });
   }
+  function pinBelongs(key, x) {
+    try {
+      const url = new URL(x.url);
+      const match = url.pathname.match(/^\/(?:g\/(g-p-[\w-]+)\/)?c\/[\w-]+\/?$/);
+      return url.origin === "https://chatgpt.com" && !url.username && !url.password && !!match && (!match[1] || key === "p:" + match[1]);
+    } catch {
+      return false;
+    }
+  }
+  function safePins(key) {
+    return (state.pins[key] || []).filter((x) => pinBelongs(key, x));
+  }
   function pinned(key, entry) {
-    return state.pins[key]?.some((x) => chatId(x.url) === chatId(entry.url)) || false;
+    return safePins(key).some((x) => chatId(x.url) === chatId(entry.url)) || false;
   }
   function toggle(key, entry) {
+    if (!pinBelongs(key, entry)) return;
     state.pinsTime = Math.max(Date.now(), (state.pinsTime || 0) + 1);
     const list = state.pins[key] ??= [];
     if (pinned(key, entry))
-      state.pins[key] = list.filter((i) => chatId(i.url) !== chatId(entry.url));
+      state.pins[key] = list.filter((i) => !pinBelongs(key, i) || chatId(i.url) !== chatId(entry.url));
     else list.unshift(entry);
     save();
   }
+  function live(r) {
+    return r.el.isConnected && resolveIdentities(findRows()).some((x) => x.el === r.el && x.key === r.key && !x.layoutOnly && !!x.entry === !!r.entry && (!r.entry || x.entry?.url === r.entry.url));
+  }
+  for (const type of ["click", "keydown"]) document.addEventListener(type, (e) => {
+    if (!e.isTrusted || !(e.target instanceof Element) || e.target.closest("pd-control,pd-folder,pd-create,dialog,[aria-haspopup]") || e instanceof KeyboardEvent && !["Enter", " "].includes(e.key) || e instanceof MouseEvent && (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)) return;
+    const row = nativeRows.find((r) => !r.entry && r.el.contains(e.target));
+    if (row) noteProjectIntent(row);
+  }, true);
   function like(r) {
+    if (!live(r)) return;
     if (r.entry) toggle(r.key, r.entry);
     else {
       if (state.stars.includes(r.key))
@@ -2447,7 +2531,7 @@
     const list = favorite ? state.stars : Array.from(
       /* @__PURE__ */ new Set([
         ...state.order,
-        ...rows.filter((r) => !r.entry).map((r) => r.key)
+        ...rows.filter((r) => !r.entry && !r.layoutOnly).map((r) => r.key)
       ])
     );
     const rest = list.filter((k) => k !== key);
@@ -2486,18 +2570,24 @@
   }
   function organize(r) {
     const current = rows.find((x) => x.el === r.el && x.key === r.key && !x.entry);
-    if (!current) return;
+    if (!current || !live(current)) return;
     const opening = state;
     moveDialog(
       current,
       state,
       save,
       appearanceAllowed(current, rows, state),
-      () => state === opening && rows.some((x) => x.el === current.el && x.key === current.key)
+      () => state === opening && live(current),
+      !!current.nameKey && nativeRows.filter((x) => !x.entry && x.nameKey === current.nameKey).length === 1 && hasLegacy(state, current.nameKey, current.key)
     );
   }
   function control(r) {
     const { el, entry, key } = r;
+    if (r.layoutOnly) {
+      el.querySelector(":scope>pd-control")?.remove();
+      delete el.dataset.pdRow;
+      return;
+    }
     const on = entry ? pinned(key, entry) : state.stars.includes(key);
     const signature = JSON.stringify([key, entry, on, state.locations[key]]);
     const old = el.querySelector(":scope>pd-control");
@@ -2524,10 +2614,10 @@
       h.dataset.pdMove = "";
       h.onkeydown = (e) => {
         stop(e);
-        if (!["ArrowUp", "ArrowDown"].includes(e.key)) return;
+        if (!e.isTrusted || !live(r) || !["ArrowUp", "ArrowDown"].includes(e.key)) return;
         e.preventDefault();
         const heads = rows.filter(
-          (x) => !x.entry && x.section === r.section && x.el.getClientRects().length > 0 && state.locations[x.key] === state.locations[key] && state.stars.includes(x.key) === state.stars.includes(key)
+          (x) => !x.entry && !x.layoutOnly && x.section === r.section && x.el.getClientRects().length > 0 && state.locations[x.key] === state.locations[key] && state.stars.includes(x.key) === state.stars.includes(key)
         ).sort(
           (a, b2) => a.el.getBoundingClientRect().top - b2.el.getBoundingClientRect().top
         );
@@ -2547,7 +2637,7 @@
       const favorite = state.stars.includes(key);
       if (favorite === state.stars.includes(target.key)) return;
       const group = rows.filter(
-        (r) => !r.entry && r.section === target.section && r.el.getClientRects().length > 0 && state.locations[r.key] === state.locations[target.key] && state.stars.includes(r.key) === favorite
+        (r) => !r.entry && !r.layoutOnly && r.section === target.section && r.el.getClientRects().length > 0 && state.locations[r.key] === state.locations[target.key] && state.stars.includes(r.key) === favorite
       ).sort((a, b) => rank(a.key) - rank(b.key));
       return {
         row: group.length ? favorite ? group[group.length - 1] : group[0] : target,
@@ -2555,6 +2645,7 @@
       };
     },
     (key, dest) => {
+      if (!rows.some((r) => !r.entry && r.key === key && !r.layoutOnly && live(r)) || dest.row && !live(dest.row)) return;
       if (dest.folder !== void 0) {
         if (dest.folder && !state.folders.some((f) => f.id === dest.folder))
           return;
@@ -2582,7 +2673,7 @@
     if (!["block", "flex", "grid", "flow-root"].includes(layout2.display) || layout2.display === "flex" && layout2.flexDirection !== "column")
       return;
     const children = Array.from(root.children);
-    const score = (r) => heads ? rank(r.key) : state.pins[r.key]?.findIndex(
+    const score = (r) => heads ? rank(r.key) : safePins(r.key).findIndex(
       (x) => chatId(x.url) === chatId(r.entry.url)
     ) ?? -1;
     const val = (r) => !heads && score(r) < 0 ? 1e5 : score(r);
@@ -2655,7 +2746,7 @@
     const title2 = document.querySelector(
       'main h1,main [role=heading][aria-level="1"],main h2'
     );
-    if (!key || !title2) {
+    if (!key || !title2 || !rows.some((r) => !r.entry && !r.layoutOnly && r.key === key)) {
       existing?.remove();
       return;
     }
@@ -2665,13 +2756,14 @@
     const box = document.createElement("pd-tabs");
     signatures.set(box, sig);
     for (const [type, name, items] of [
-      ["pins", tr("\u4E0A\u90E8\u306B\u56FA\u5B9A"), state.pins[key] || []],
+      ["pins", tr("\u4E0A\u90E8\u306B\u56FA\u5B9A"), safePins(key)],
       ["links", tr("\u30EA\u30F3\u30AF"), state.links[key] || []]
     ]) {
       box.append(
         button(
           name + " " + items.length,
           () => {
+            if (project(location.pathname) !== key || !rows.some((r) => !r.entry && r.key === key && live(r))) return;
             panel = panel === type ? "" : type;
             schedule();
           },
@@ -2681,7 +2773,7 @@
       );
     }
     if (panel) {
-      const list = panel === "pins" ? state.pins[key] || [] : state.links[key] || [];
+      const list = panel === "pins" ? safePins(key) : state.links[key] || [];
       for (const item of list) {
         const row = document.createElement("div"), a = document.createElement("a");
         a.href = item.url;
@@ -2691,6 +2783,7 @@
         row.append(
           a,
           button(panel === "pins" ? tr("\u56FA\u5B9A\u89E3\u9664") : tr("\u524A\u9664"), () => {
+            if (project(location.pathname) !== key || !rows.some((r) => !r.entry && r.key === key && live(r))) return;
             if (panel === "pins") toggle(key, item);
             else if (confirm(tr("\u30EA\u30F3\u30AF\u3092\u524A\u9664\u3057\u307E\u3059\u304B\uFF1F"))) {
               state.links[key] = list.filter((x) => x.url !== item.url);
@@ -2703,6 +2796,7 @@
       if (panel === "links")
         box.append(
           button(tr("\uFF0B \u30EA\u30F3\u30AF\u3092\u8FFD\u52A0"), () => {
+            if (project(location.pathname) !== key || !rows.some((r) => !r.entry && r.key === key && live(r))) return;
             const input = prompt(tr("URL\uFF08https \u307E\u305F\u306F http\uFF09"))?.trim();
             if (!input) return;
             let u;
@@ -2731,6 +2825,7 @@
   document.addEventListener(
     "pointerdown",
     (e) => {
+      if (!e.isTrusted || !(e.target instanceof Element)) return;
       const t = e.target;
       if (t.closest("pd-folder,pd-create,pd-control,[data-pd-menu]")) return;
       menuRow = void 0;
@@ -2747,7 +2842,7 @@
   );
   function menu() {
     const r = menuRow;
-    if (!r || Date.now() - menuTime > 2500 || !r.el.isConnected) return;
+    if (!r || Date.now() - menuTime > 2500 || !live(r)) return;
     const host = all(document, "[role=menu]").find(
       (x) => x.offsetWidth && !x.querySelector("[data-pd-menu]")
     );
@@ -2769,41 +2864,7 @@
     menuRow = void 0;
   }
   function missing() {
-    const keep = /* @__PURE__ */ new Set();
-    for (const h of rows.filter((r) => !r.entry)) {
-      const members = rows.filter(
-        (r) => r.key === h.key && r.section === h.section && r.entry && !r.el.closest("main")
-      );
-      if (!members.length || h.el.ariaExpanded === "false") continue;
-      const list = members.length > 1 ? common(members.map((r) => r.el)) : members[0].el.parentElement;
-      if (!list || list.contains(h.el) || list.matches("a,button,[role=button]") || list.querySelector("button[aria-haspopup=menu]") && list.getBoundingClientRect().height < 48)
-        continue;
-      const first = branch(members[0].el, list);
-      for (const item of state.pins[h.key] || []) {
-        if (members.some((r) => chatId(r.entry.url) === chatId(item.url)))
-          continue;
-        const sig = JSON.stringify([h.key, item]);
-        let extra = all(list, ":scope>pd-extra").find(
-          (x) => signatures.get(x) === sig
-        );
-        if (!extra) {
-          extra = document.createElement("pd-extra");
-          signatures.set(extra, sig);
-          extraOwners.set(extra, h.key);
-          const a = document.createElement("a");
-          a.href = item.url;
-          a.textContent = item.name;
-          extra.append(
-            a,
-            roundPin(true, () => toggle(h.key, item))
-          );
-          first.before(extra);
-        }
-        keep.add(extra);
-      }
-    }
-    for (const extra of all(document, "pd-extra"))
-      if (!keep.has(extra)) extra.remove();
+    for (const extra of all(document, "pd-extra")) extra.remove();
   }
   function render() {
     frame = 0;
@@ -2812,24 +2873,28 @@
       diag.renders++;
       resetView();
       resetFolders();
-      const previousRows = rows;
-      rows = findRows();
-      const migrated = convertLegacy(rows, state);
-      const identified = resolveIdentities(rows, state, previousRows);
-      if (migrated || identified) save(false);
+      const before = rows.filter((r) => !r.entry && !r.layoutOnly);
+      nativeRows = findRows();
+      rows = resolveIdentities(nativeRows);
+      if (before.some((r) => !rows.some((x) => !x.entry && !x.layoutOnly && x.el === r.el && x.key === r.key))) {
+        document.querySelectorAll("dialog[data-pd-tree][open]").forEach((d) => d.close());
+        document.querySelectorAll("[data-pd-menu]").forEach((e) => e.remove());
+      }
+      const migrated = convertLegacy(rows.filter((r) => !r.layoutOnly), state);
+      if (migrated) save(false);
       if (state.pendingPins?.length) {
         const original = state, copy = structuredClone(state);
         void matchPins(copy, rows).then((changed) => {
-          if (changed && original === state && original.pinsTime === copy.pinsTime) {
+          if (changed && original === state && original.pinsTime === copy.pinsTime && stable(original.pins) === stable(state.pins)) {
             state.pins = copy.pins;
             state.pendingPins = copy.pendingPins;
             save(false);
           }
         });
       }
-      const live = new Set(rows.map((r) => r.el));
+      const live2 = new Set(rows.map((r) => r.el));
       for (const el of all(document, "[data-pd-row]"))
-        if (!live.has(el)) {
+        if (!live2.has(el)) {
           delete el.dataset.pdRow;
           el.querySelector(":scope>pd-control")?.remove();
         }
@@ -2847,13 +2912,14 @@
       for (const el of all(document, "[data-pd-scrollport]"))
         if (!ports.includes(el)) delete el.dataset.pdScrollport;
       for (const el of ports) el.dataset.pdScrollport = "";
-      syncPositions([...live, ...all(document, "pd-extra")]);
+      syncPositions([...live2, ...all(document, "pd-extra")]);
       menu();
       tabs();
     } finally {
       observer2.observe(document.body, {
         subtree: true,
         childList: true,
+        characterData: true,
         attributes: true,
         attributeFilter: [
           "href",
@@ -2876,7 +2942,7 @@
       return;
     }
     for (const r of records) {
-      const el = r.target;
+      const el = r.target instanceof Element ? r.target : r.target.parentElement;
       if (!(el instanceof Element) || el.closest(owned) || el.closest("main article"))
         continue;
       if (r.type === "attributes" && r.attributeName === "data-state" && !el.matches("[role=menu],[aria-expanded],[aria-haspopup]"))
@@ -2917,6 +2983,8 @@
         if (area !== "local" || !fields || !fields.some((k) => ["pdPrefs", "native3", "visitsCleared"].includes(k)))
           return;
         if (fields.includes("visitsCleared")) resetVisits();
+        if (fields.includes("native3") && pendingSaves) await saveQueue;
+        const readAt = saveSequence;
         const latest = await local.get(fields.filter((k) => ["pdPrefs", "native3"].includes(k))).catch(() => null);
         if (!latest) return;
         if (fields.includes("pdPrefs") && latest.pdPrefs) {
@@ -2924,7 +2992,7 @@
           if (!prefs.trackVisits) resetVisits();
           schedule();
         }
-        if (fields.includes("native3") && latest.native3) {
+        if (fields.includes("native3") && latest.native3 && readAt === saveSequence && !pendingSaves) {
           const received = check(latest.native3);
           if (stable(state) === stable(received)) return;
           state = received;
@@ -2951,7 +3019,7 @@
         }
         if (msg === "status")
           reply({
-            projects: rows.filter((r) => !r.entry).length,
+            projects: rows.filter((r) => !r.entry && !r.layoutOnly).length,
             chats: rows.filter((r) => r.entry).length
           });
       });

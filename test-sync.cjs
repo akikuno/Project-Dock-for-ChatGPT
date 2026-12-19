@@ -268,6 +268,14 @@ const state = {
   await machine(x)(); await machine(y)();
   assert.deepEqual(y.native3.projectAppearance, {});
   console.log("PASS encrypted project appearance, cross-device edit, reset, restart, preserved folders/order");
+  const lastGood = structuredClone(cloud);
+  const savedLocalOrder = structuredClone(x.native3.order);
+  x.native3.order = Array.from({length: 5000}, (_, i) => "p:g-p-oversize-" + i + "-" + "z".repeat(60));
+  x.native3.orderTime = Date.now() + 1000;
+  await left();
+  assert.deepEqual(cloud, lastGood, "oversized sync must preserve last valid ciphertext");
+  x.native3.order = savedLocalOrder;
+  console.log("PASS oversize sync preserves last valid ciphertext");
   console.log("PASS opt-in pin sync, removal");
   console.log(
     "PASS legacy, newest edit wins, independent stars, clear, 600 projects, partial delivery, restart",

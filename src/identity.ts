@@ -1,10 +1,10 @@
-import { State, Entry } from "./data";
+import { State, Entry, project } from "./data";
 import { Row } from "./discover";
 
 // A title-only native row can disclose its stable project ID when expanded.
-// Keep the confirmed association in encrypted settings so that collapsing,
-// reloading, and syncing never detach the project from its folder.
-function promote(s: State, old: string, id: string) {
+// Only a deliberate recovery action can migrate legacy title-keyed data.
+export function recoverLegacy(s: State, old: string, id: string) {
+  if (!/^n:.+$/.test(old) || !/^p:[\w-]+$/.test(id) || (s.projectIds?.[old] !== undefined && s.projectIds[old] !== id)) return false;
   let changed = false;
   for (const map of [s.locations, s.aliases, s.hidden]) {
     if (!map || !Object.hasOwn(map, old)) continue;
@@ -37,56 +37,85 @@ function promote(s: State, old: string, id: string) {
   for (const map of [s.pins, s.links]) {
     if (!Object.hasOwn(map, old)) continue;
     const byUrl = new Map<string, Entry>();
-    for (const item of [...(map[id] || []), ...map[old]])
+    const rejected: Entry[] = [];
+    for (const item of [...(map[id] || []), ...map[old]]) {
+      const owner = map === s.pins ? new URL(item.url).pathname.match(/^\/g\/(g-p-[\w-]+)\/c\//)?.[1] : undefined;
+      if (owner && "p:" + owner !== id) { rejected.push(item); continue; }
       if (!byUrl.has(item.url)) byUrl.set(item.url, item);
+    }
     map[id] = [...byUrl.values()];
-    delete map[old];
+    if (rejected.length) map[old] = rejected; else delete map[old];
     changed = true;
   }
+  if (changed) (s.projectIds ??= {})[old] = id;
   return changed;
 }
 
-export function resolveIdentities(rows: Row[], s: State, previous: Row[] = []): boolean {
+// Historical name-to-ID associations are recovery hints, not identity evidence.
+// Keep no persistent fallback from a project title to an ID.
+const continuity = new WeakMap<HTMLElement, {id: string; name: string}>();
+const unresolved = new WeakMap<HTMLElement,string>();
+let intent: {el: HTMLElement; name: string; path: string; at: number} | undefined;
+export function noteProjectIntent(r: Row) {
+  if (!r.entry && r.nameKey && r.el.isConnected)
+    intent = {el: r.el, name: r.nameKey, path: location.pathname, at: performance.now()};
+}
+export function resolveIdentities(rows: Row[]): Row[] {
+  const heads = rows.filter(r => !r.entry);
   const groups = new Map<string, Row[]>();
-  let changed = false;
-  for (const r of rows) {
-    if (r.entry || !r.nameKey || r.nameKey === "n:") continue;
+  for (const r of heads) {
+    if (!r.nameKey) continue;
     const group = groups.get(r.nameKey) || [];
-    group.push(r);
-    groups.set(r.nameKey, group);
+    group.push(r); groups.set(r.nameKey, group);
   }
-  for (const [name, group] of groups) {
-    const before = s.projectIds?.[name];
-    const ids = new Set(group.filter(r=>r.key.startsWith("p:")).map(r=>r.key));
-    // Never guess from a title shared by distinct project rows.
-    if (ids.size > 1 || (before && ids.size === 1 && !ids.has(before))) {
-      if (before !== null && (before !== undefined || group.some(r=>r.fallbackKey))) {
-        (s.projectIds ??= {})[name] = null;
-        changed = true;
-      }
+  const active = project(location.pathname);
+  const clicked = intent && performance.now() - intent.at < 2500 ? intent : undefined;
+  if (intent && (!clicked || location.pathname !== intent.path)) intent = undefined;
+  for (const r of heads) {
+    if (!r.key.startsWith("p:") && clicked && active &&
+        clicked.path !== location.pathname && r.el === clicked.el &&
+        r.nameKey === clicked.name && groups.get(r.nameKey)?.length === 1) {
+      // A trusted interaction with this very native node followed by a project URL.
+      // No matching by name after a node replacement.
+      r.key = active;
+    }
+    if (r.key.startsWith("p:")) {
+      continuity.set(r.el, {id: r.key, name: r.nameKey || ""});
       continue;
     }
-    if (group.length !== 1 || before === null) continue;
-    const head = group[0];
-    const prior = previous.filter(r => !r.entry && r.nameKey === name);
-    // A native row can also be replaced by a real project link on selection.
-    // Require the same row or its immediate native wrapper, not just a name.
-    const directTransition = prior.length === 1 && !!prior[0].fallbackKey &&
-      (prior[0].el === head.el ||
-        (prior[0].nativeParent === head.el.parentElement &&
-          !!head.el.parentElement && !head.el.parentElement.matches("nav,aside,[role=navigation]")));
-    if (!head.fallbackKey && before !== head.key && !directTransition) continue;
-    const id = head.key.startsWith("p:") ? head.key : before;
-    if (!id || !/^p:[\w-]+$/.test(id)) continue;
-    if (before === undefined) {
-      (s.projectIds ??= {})[name] = id;
-      changed = true;
+    const prior = continuity.get(r.el);
+    if (prior && prior.id === active && prior.name === r.nameKey &&
+        groups.get(r.nameKey || "")?.length === 1 && r.el.ariaExpanded === "true") {
+      r.key = prior.id;
+      continue;
     }
-    // Reconcile synced old name keys as well as local ones.
-    if (promote(s, name, id)) changed = true;
-    head.key = id;
-    for (const r of rows)
-      if (r.entry && r.owner === head && r.key === name) r.key = id;
+    const members = rows.filter(x => x.entry && x.owner === r);
+    // A previously verified, unchanged native node may keep its visual position
+    // when collapsed. Never use this continuity hint for any private content,
+    // edits, search results, or attribution of chats.
+    if (prior && prior.name === r.nameKey && groups.get(r.nameKey || "")?.length === 1 &&
+        r.el.ariaExpanded === "false" && !members.length) {
+      r.key = prior.id;
+      r.layoutOnly = true;
+    } else {
+      continuity.delete(r.el);
+      // A neutral, in-memory layout slot keeps the native row and folder creation
+      // usable. It is never written to settings or used to load private metadata.
+      if (!unresolved.has(r.el)) unresolved.set(r.el, "u:" + crypto.randomUUID());
+      r.key = unresolved.get(r.el)!;
+      r.layoutOnly = true;
+    }
   }
-  return changed;
+  const reliable = new Set(heads.filter(r => r.key.startsWith("p:") && !r.layoutOnly));
+  for (const r of rows) {
+    if (!r.entry || !r.owner || !reliable.has(r.owner)) continue;
+    if (r.key.startsWith("n:")) r.key = r.owner.key;
+  }
+  return rows.filter(r => !r.entry || (r.key.startsWith("p:") &&
+    (!r.owner || (reliable.has(r.owner) && r.owner.key === r.key))));
+}
+export function hasLegacy(s: State, name: string, id: string) {
+  if (!/^n:.+$/.test(name) || (s.projectIds?.[name] !== undefined && s.projectIds[name] !== id)) return false;
+  return [s.locations,s.aliases,s.hidden,s.projectAppearance,s.pins,s.links].some(m => m && Object.hasOwn(m,name)) ||
+    [s.stars,s.order,s.folded].some(list => list.includes(name));
 }

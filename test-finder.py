@@ -20,7 +20,7 @@ with sync_playwright() as w:
  window.clearVisit=()=>{for(const k of Object.keys(data))if(k.startsWith('visit:'))delete data[k];localStorage.data=JSON.stringify(data);update(['visitsCleared'])};
  chrome.i18n={getUILanguage:()=> 'en'};
  chrome.storage={local:{get:async k=>data},onChanged:{addListener:f=>window.onchangeMock=f}};
- chrome.runtime={sendMessage:async({localVault:op,arg})=>({ok:true,value:op==='get'?data:op==='set'?window.update(arg):op==='undoState'?(window.update({native3:arg.previous}),true):true}),onMessage:{addListener(){}}};
+ chrome.runtime={sendMessage:async({localVault:op,arg})=>({ok:true,value:op==='get'?data:op==='set'?window.update(arg):op==='undoState'?(window.update({native3:arg.previous}),true):op==='saveState'?(window.update({native3:arg.next}),true):true}),onMessage:{addListener(){}}};
  """+Path('extension/main.js').read_text())
  p.route('**/*',lambda r:r.fulfill(content_type='text/html',body=Path('test-fixtures/project-navigation.html').read_text()))
  p.goto('https://chatgpt.com/')

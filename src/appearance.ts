@@ -4,8 +4,7 @@ import type { State } from "./data";
 // The native project label, href, event handlers, and SVG remain intact.
 // Never use another project's appearance when the only identity is ambiguous.
 export function appearanceAllowed(row: Row, rows: Row[], state: State) {
-  return !row.entry && (row.key.startsWith("p:") ||
-    (state.projectIds?.[row.key] !== null && rows.filter(r => !r.entry && r.key === row.key).length === 1));
+  return !row.entry && !row.layoutOnly && row.key.startsWith("p:");
 }
 
 function glyph(row: HTMLElement) {

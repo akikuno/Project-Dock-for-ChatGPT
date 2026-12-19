@@ -29,7 +29,7 @@ with sync_playwright() as pw:
     chrome.storage={local:{get:async()=>JSON.parse(localStorage.dock),set:async v=>{localStorage.dock=JSON.stringify({...JSON.parse(localStorage.dock),...v})}},onChanged:{addListener(){}}};
     window.ptoMessages=[];
     chrome.i18n={getUILanguage:()=>'en',getMessage:k=>k};
-    chrome.runtime={id:'test',sendMessage:async m=>m.localVault?({ok:true,value:await chrome.storage.local[m.localVault](m.arg)}):(window.ptoMessages.push(m),true),onMessage:{addListener(){}}};
+    chrome.runtime={id:'test',sendMessage:async m=>m.localVault?({ok:true,value:m.localVault==="saveState"?(await chrome.storage.local.set({native3:m.arg.next}),true):await chrome.storage.local[m.localVault](m.arg)}):(window.ptoMessages.push(m),true),onMessage:{addListener(){}}};
     """+scripts+"""
     }""")
     page.add_init_script("document.addEventListener('DOMContentLoaded',()=>{let css=document.createElement('style');css.textContent="+json.dumps(css)+";document.head.append(css)})")
@@ -39,60 +39,69 @@ with sync_playwright() as pw:
     def filed():
         daily.locator('[data-pd-star]').wait_for()
         page.wait_for_function("""()=>{const b=document.querySelector('#daily'),f=document.querySelector('pd-folder');return b.dataset.pdDepth==='1' && b.querySelector('[data-pd-star]').getAttribute('aria-pressed')==='true' && b.getBoundingClientRect().top>f.getBoundingClientRect().top && b.getBoundingClientRect().top<document.querySelector('#study').getBoundingClientRect().top}""")
-    filed()
-    assert daily.locator('pd-appearance').get_attribute('data-emoji')=='🧬'
-    assert daily.evaluate("e=>e.innerText.trim()")=='Daily journal'
-    assert daily.locator('svg[data-pd-glyph=replaced]').count()==1
+    # Unverified title-only row cannot inherit persisted identity or private data.
+    page.locator('#study [data-pd-star]').wait_for()
+    assert daily.locator('pd-control').count()==0
+    assert daily.get_attribute('data-pd-depth') is None
     daily.locator('span').click()
     page.locator('#daily-chats a').wait_for()
     daily.locator('[data-pd-star]').wait_for()
-    page.wait_for_timeout(300)
-    print('After expansion:',daily.get_attribute('data-pd-depth'), daily.locator('[data-pd-star]').get_attribute('aria-pressed'),flush=True)
-    if os.environ.get('EXPECT_REGRESSION')=='1':
-        assert daily.get_attribute('data-pd-depth') is None
-        assert daily.locator('[data-pd-star]').get_attribute('aria-pressed')=='false'
-        assert page.evaluate("JSON.parse(localStorage.dock).native3.locations") == {'n:Daily journal':'f-life'}
-        print('CONFIRMED original bug: project moved out of folder, star disappeared, saved assignment still exists')
-        browser.close()
-        raise SystemExit(0)
+    assert daily.locator('[data-pd-star]').get_attribute('aria-pressed')=='false'
+    # Explicit, user-initiated recovery after stable ID is proven.
+    daily.locator('[data-pd-move]').click()
+    d=page.locator('dialog[data-pd-tree]')
+    page.once('dialog',lambda dialog:dialog.accept())
+    d.get_by_role('button',name='Recover legacy settings').click()
+    d.wait_for(state='detached')
     filed()
+    assert daily.locator('pd-appearance').get_attribute('data-emoji')=='🧬'
     migrated=page.evaluate('JSON.parse(localStorage.dock).native3')
-    assert migrated['projectAppearance']=={'p:g-p-journal':{'emoji':'🧬','color':'#a1b2c3'}}
     assert migrated['locations']=={'p:g-p-journal':'f-life'}
-    assert migrated['stars']==['p:g-p-journal'] and migrated['order'][0]=='p:g-p-journal'
-    assert migrated['projectIds']=={'n:Daily journal':'p:g-p-journal'}
+    assert migrated['stars']==['p:g-p-journal']
     assert migrated['pins']['p:g-p-journal'][0]['name']=='Synthetic pin'
     assert migrated['links']['p:g-p-journal'][0]['name']=='Synthetic link'
+    # Same native node, collapsed: only its visual position is retained.
     daily.locator('span').click()
     page.locator('#daily-chats a').wait_for(state='detached')
-    filed()
-    page.reload()
-    filed()
-    # Repeated navigation must never reorder, re-migrate, or write new organization state.
-    for _ in range(10):
-        daily.locator('span').click()
-        page.locator('#daily-chats a').wait_for()
-        filed()
-        daily.locator('span').click()
-        page.locator('#daily-chats a').wait_for(state='detached')
-        filed()
-    assert page.evaluate('JSON.parse(localStorage.dock).native3')==migrated
-    print('PASS 20 repeated clicks preserve folder, manual order, star, pin, link and stored state')
-    # A React-style replacement of the native button by a direct link.
-    page.evaluate("""()=>{const data=JSON.parse(localStorage.dock);delete data.native3.projectIds;data.native3.locations={'n:Daily journal':'f-life'};data.native3.stars=['n:Daily journal'];localStorage.dock=JSON.stringify(data)}""")
-    page.reload()
-    filed()
-    page.evaluate("""()=>{const b=document.querySelector('#daily');b.onclick=()=>{b.outerHTML='<a href="/g/g-p-journal/project" id="daily"><span>Daily journal</span></a>';history.pushState({},'', '/g/g-p-journal/project')}}""")
+    page.wait_for_function("document.querySelector('#daily').dataset.pdDepth==='1'")
+    assert daily.locator('pd-appearance').count()==0
+    daily.locator('span').click(); filed()
+    # Full native wrapper replacement with the stable link keeps the saved state.
+    page.evaluate("""()=>{const b=document.querySelector('#daily'); b.onclick=()=>{document.querySelector('#journal').outerHTML='<section id="journal"><a id="daily" href="/g/g-p-journal/project"><span>Daily journal</span></a></section>';history.pushState({},'', '/g/g-p-journal/project')}}""")
     daily.locator('span').click()
-    daily.wait_for()
     filed()
     assert daily.evaluate("e=>e.tagName")=='A'
-    # A separate project with the same title must not inherit the learned ID.
+    # Whole wrapper replaced by unrelated, title-only project, including a generic chat URL.
+    page.evaluate("""()=>{document.querySelector('#journal').outerHTML='<section id="journal"><button id="daily" class="project" aria-expanded="true"><span>Daily journal</span></button><ul id="daily-chats"><li><a href="/c/new-unrelated-chat">Unrelated chat</a></li></ul></section>';history.pushState({},'', '/')}""")
+    page.wait_for_timeout(250)
+    assert daily.get_attribute('data-pd-depth') is None
+    assert daily.locator('pd-control,pd-appearance').count()==0
+    assert page.locator('pd-extra').count()==0
+    assert 'Synthetic pin' not in page.locator('body').inner_text()
+    assert 'new-unrelated-chat' in page.locator('#daily-chats a').get_attribute('href')
+    # Synthetic page interactions cannot open confidential search or move/star projects.
+    page.evaluate("""()=>{document.querySelector('pd-create .pd-tools button').click();document.querySelector('#study [data-pd-star]').click();const row=document.querySelector('#study a'), b=row.getBoundingClientRect(), f=document.querySelector('pd-folder').getBoundingClientRect();for(const [type,x,y,buttons] of [['pointerdown',b.x+10,b.y+10,1],['pointermove',f.x+10,f.y+10,1],['pointerup',f.x+10,f.y+10,0]]) row.dispatchEvent(new PointerEvent(type,{bubbles:true,pointerId:1,isPrimary:true,button:0,buttons,clientX:x,clientY:y,pointerType:'mouse'}));}""")
+    assert page.locator('.pd-finder').count()==0
+    assert page.evaluate('JSON.parse(localStorage.dock).native3')==migrated
+    # Reload also cannot inherit the old project by title.
+    page.reload()
+    page.locator('#study [data-pd-star]').wait_for()
+    assert daily.locator('pd-control').count()==0
+    daily.locator('span').click(); filed()
+    # Twenty native expand/collapse transitions; state remains unchanged.
+    for _ in range(10):
+        daily.locator('span').click()
+        page.locator('#daily-chats a').wait_for(state='detached')
+        page.wait_for_function("document.querySelector('#daily').dataset.pdDepth==='1'")
+        daily.locator('span').click(); filed()
+    assert page.evaluate('JSON.parse(localStorage.dock).native3')==migrated
+    # Explicitly identified different project with same title: independent.
     page.evaluate("""()=>{document.querySelector('#misc').insertAdjacentHTML('beforeend','<a id="duplicate" href="/g/g-p-different/project">Daily journal</a>')}""")
     page.locator('#duplicate [data-pd-star]').wait_for()
     assert page.locator('#duplicate [data-pd-star]').get_attribute('aria-pressed')=='false'
     assert page.locator('#duplicate').get_attribute('data-pd-depth') is None
     assert page.locator('#duplicate pd-appearance').count()==0
+    print('PASS explicit legacy recovery, 20 transitions, full wrapper replacement, isolated same-name projects')
     study=page.locator('#study a')
     def edit():
         study.locator('[data-pd-move]').click()

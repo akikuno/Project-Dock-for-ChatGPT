@@ -129,6 +129,7 @@ export function listenForProjects(
       if (session) end();
       blockClick = false;
       if (
+        !e.isTrusted ||
         !e.isPrimary ||
         e.button !== 0 ||
         e.pointerType === "touch" ||
@@ -216,7 +217,7 @@ export function listenForProjects(
     "pointermove",
     (e) => {
       const s = session;
-      if (!s || s.id !== e.pointerId) return;
+      if (!e.isTrusted || !s || s.id !== e.pointerId) return;
       if (!(e.buttons & 1)) {
         end();
         return;
@@ -257,7 +258,7 @@ export function listenForProjects(
   window.addEventListener(
     "pointerup",
     (e) => {
-      if (!session || session.id !== e.pointerId) return;
+      if (!e.isTrusted || !session || session.id !== e.pointerId) return;
       if (!session.active) {
         end();
         return;
@@ -266,8 +267,9 @@ export function listenForProjects(
       e.stopImmediatePropagation();
       const dest = identify(e.clientX, e.clientY),
         key = session.source.key;
+      const same = rows().some(r => r.el === session!.source.el && r.key === key && !r.layoutOnly);
       end();
-      if (dest) {
+      if (dest && same) {
         diag.drag[dest.row ? "project" : "folder"]++;
         commit(key, dest);
       } else diag.drag.miss++;

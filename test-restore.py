@@ -99,6 +99,16 @@ with sync_playwright() as w:
  assert p.evaluate("op('get','visit:p:b').then(r=>r.value)")=={}
  assert p.evaluate("op('setPref',{key:'trackVisits',value:false}).then(r=>r.ok)")
  print('PASS opt-in history, content boundary, stable IDs only, selective encrypted deletion')
+ # Ordinary writes from stale tabs must also fail without replacing the committed state.
+ before_save=saved()['native3']
+ edit_a={**before_save,'stars':['p:a'],'starsTime':7}
+ edit_b={**before_save,'order':['p:b'],'orderTime':8}
+ assert p.evaluate("args=>contentOp('saveState',args).then(r=>r.value)",{'expected':before_save,'next':edit_a})
+ assert not p.evaluate("args=>contentOp('saveState',args).then(r=>r.value)",{'expected':before_save,'next':edit_b})
+ assert saved()['native3']==edit_a
+ assert not p.evaluate("s=>contentOp('set',{native3:s}).then(r=>r.ok)",edit_b)
+ assert p.evaluate("args=>contentOp('saveState',args).then(r=>r.value)",{'expected':edit_a,'next':before_save})
+ print('PASS ordinary stale write rejected and content cannot bypass compare-and-set')
  # The serialized worker must not accept an undo after another device/tab has edited.
  before_undo=saved()['native3']
  edit_undo={**before_undo,'stars':['p:a'],'starsTime':1,'orderTime':9}

@@ -4,7 +4,7 @@ ext=os.path.abspath("extension")
 with sync_playwright() as w,tempfile.TemporaryDirectory() as d:
  c=w.chromium.launch_persistent_context(d,executable_path=os.getenv('CHROMIUM','/usr/bin/chromium'),ignore_default_args=['--disable-extensions'],headless=True,args=['--disable-extensions-except='+ext,'--load-extension='+ext,'--no-sandbox'])
  if os.getenv('MOCK_EXTENSION')=='1':
-  c.add_init_script("""if(location.origin==='https://chatgpt.com') {window.chrome=window.chrome||{};chrome.storage={local:{get:async()=>JSON.parse(localStorage.getItem('dock')||'{}'),set:async v=>{localStorage.setItem('dock',JSON.stringify({...await chrome.storage.local.get(),...v}));window.storageEvent?.({pdRevision:{newValue:{changed:Object.keys(v)}}},'local')}},onChanged:{addListener(fn){window.storageEvent=fn}}};chrome.runtime={sendMessage:async({localVault:op,arg})=>({ok:true,value:op==="undoState"?(await chrome.storage.local.set({native3:arg.previous}),true):await chrome.storage.local[op](arg)}),onMessage:{addListener(){}}};"""+open('extension/main.js').read()+'\n}')
+  c.add_init_script("""if(location.origin==='https://chatgpt.com') {window.chrome=window.chrome||{};chrome.storage={local:{get:async()=>JSON.parse(localStorage.getItem('dock')||'{}'),set:async v=>{localStorage.setItem('dock',JSON.stringify({...await chrome.storage.local.get(),...v}));window.storageEvent?.({pdRevision:{newValue:{changed:Object.keys(v)}}},'local')}},onChanged:{addListener(fn){window.storageEvent=fn}}};chrome.runtime={sendMessage:async({localVault:op,arg})=>({ok:true,value:op==="undoState"?(await chrome.storage.local.set({native3:arg.previous}),true):op==="saveState"?(await chrome.storage.local.set({native3:arg.next}),true):await chrome.storage.local[op](arg)}),onMessage:{addListener(){}}};"""+open('extension/main.js').read()+'\n}')
   c.add_init_script("document.addEventListener('DOMContentLoaded',()=>{let css=document.createElement('style');css.textContent="+__import__('json').dumps(open('extension/native.css').read())+";document.head.append(css)})")
  page=c.new_page()
  page.set_default_timeout(3000)
@@ -19,7 +19,7 @@ with sync_playwright() as w,tempfile.TemporaryDirectory() as d:
  <li><a href="/c/two">講義日程</a></li>
  <li><a href="/c/three">講演情報確認メール</a></li>
  </ul></section>
- <section id="grant"><button aria-expanded="true">ABC企画</button><ul>
+ <section id="grant"><button data-project-id="g-p-grant" aria-expanded="true">ABC企画</button><ul>
  <li><a href="/c/four">研究概要シート作成</a></li>
  <li><a href="/c/five">サンプルの手続き</a></li></ul></section>
  <h3>最近</h3><a href="/c/recent">最近のチャット</a></nav>"""
@@ -53,10 +53,11 @@ with sync_playwright() as w,tempfile.TemporaryDirectory() as d:
  pin('more')
  checkpos('[href="/c/more"]','[href="/c/one"]')
  page.evaluate("""document.querySelector('a[href="/c/more"]').parentElement.remove()""")
- page.locator('pd-extra').wait_for()
+ page.wait_for_timeout(200)
+ assert page.locator('pd-extra').count()==0
  page.evaluate("""document.querySelector('#lecture ul').insertAdjacentHTML('beforeend','<li><a href="/c/more">追加表示</a></li>')""")
  page.locator('pd-extra').wait_for(state='detached')
- page.evaluate("""document.querySelector('#grant').outerHTML='<section id="grant"><button aria-expanded="true">ABC企画</button><ul><li><a href="/c/four">研究概要シート作成</a></li><li><a href="/c/five">サンプルの手続き</a></li></ul></section>'""")
+ page.evaluate("""document.querySelector('#grant').outerHTML='<section id="grant"><button data-project-id="g-p-grant" aria-expanded="true">ABC企画</button><ul><li><a href="/c/four">研究概要シート作成</a></li><li><a href="/c/five">サンプルの手続き</a></li></ul></section>'""")
  pin('five')
  checkpos('[href="/c/five"]','[href="/c/four"]')
  page.evaluate("""history.pushState({},'', '/g/g-p-123/project');document.body.insertAdjacentHTML('beforeend','<main><h1>講義</h1><a href="/c/one">資料</a><a href="/c/two">予定</a></main>')""")
@@ -83,10 +84,10 @@ with sync_playwright() as w,tempfile.TemporaryDirectory() as d:
   assert page.locator('#lecture [data-pd-star]').get_attribute('aria-pressed')=='true'
  page.evaluate("""document.querySelector('nav').innerHTML=`<button aria-expanded="true" id="pet"><svg width="20" height="20"></svg>テストボット</button>
  <div>ピン留め</div><a href="/g/g-p-999/c/random">音声入力で日記を記録</a>
- <div id="closed" style="height:40px"><svg width="20" height="20"></svg>ABC企画</div>
+ <div id="closed" data-project-id="g-p-closed" style="height:40px"><svg width="20" height="20"></svg>ABC企画</div>
  <div>プロジェクト</div>
- <section><div id="job" style="height:40px" tabindex="0"><svg width="20" height="20"></svg>2027-企画会議</div><ul><li><a href="/c/random2">来年度イベント要約</a></li></ul></section>
- <section><div id="target" style="height:40px"><svg width="20" height="20"></svg><span>DEMOITEM</span><button style="float:right;width:25px" aria-haspopup="menu">…</button></div><ul><li><a href="/c/progress">テスト資料の書き出し</a></li><li><a href="/c/paper">資料作成の運用方針<button style="position:absolute;right:26px;width:24px" id="native">📌</button></a></li></ul></section>`""")
+ <section><div id="job" data-project-id="g-p-job" style="height:40px" tabindex="0"><svg width="20" height="20"></svg>2027-企画会議</div><ul><li><a href="/c/random2">来年度イベント要約</a></li></ul></section>
+ <section><div id="target" data-project-id="g-p-target" style="height:40px"><svg width="20" height="20"></svg><span>DEMOITEM</span><button style="float:right;width:25px" aria-haspopup="menu">…</button></div><ul><li><a href="/c/progress">テスト資料の書き出し</a></li><li><a href="/c/paper">資料作成の運用方針<button style="position:absolute;right:26px;width:24px" id="native">📌</button></a></li></ul></section>`""")
  page.locator('#target [data-pd-star]').wait_for()
  assert page.locator('#pet pd-control').count()==0 and row('random').locator('pd-control').count()==0
  assert page.locator('nav [data-pd-star]').count()==3

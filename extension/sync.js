@@ -253,7 +253,10 @@
     "\u5909\u66F4\u3092\u5143\u306B\u623B\u305B\u307E\u305B\u3093\u3067\u3057\u305F": ["Could not undo the change.", "\u65E0\u6CD5\u64A4\u9500\u66F4\u6539\u3002", "\u7121\u6CD5\u5FA9\u539F\u8B8A\u66F4\u3002", "\uBCC0\uACBD\uC744 \uCDE8\uC18C\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4."],
     "\u30D5\u30A9\u30EB\u30C0\u30FC\u306E\u300C\u22EF\u300D\u304B\u3089\u30B9\u30BF\u30FC\u4ED8\u304D\u306B\u3067\u304D\u307E\u3059\u3002\u53F3\u5074\u306E\u6570\u5B57\u306F\u767B\u9332\u6E08\u307F\u30D7\u30ED\u30B8\u30A7\u30AF\u30C8\u6570\u3067\u3059\uFF08\u975E\u8868\u793A\u3092\u9664\u304F\uFF09\u3002": ["Star a folder from its \u22EF menu. The number on the right counts saved projects, excluding hidden ones.", "\u901A\u8FC7\u6587\u4EF6\u5939\u7684\u201C\u22EF\u201D\u83DC\u5355\u6DFB\u52A0\u661F\u6807\u3002\u53F3\u4FA7\u6570\u5B57\u662F\u5DF2\u767B\u8BB0\u9879\u76EE\u6570\uFF08\u4E0D\u542B\u9690\u85CF\u9879\u76EE\uFF09\u3002", "\u900F\u904E\u8CC7\u6599\u593E\u7684\u300C\u22EF\u300D\u9078\u55AE\u52A0\u661F\u3002\u53F3\u5074\u6578\u5B57\u662F\u5DF2\u767B\u8A18\u5C08\u6848\u6578\uFF08\u4E0D\u542B\u96B1\u85CF\u5C08\u6848\uFF09\u3002", "\uD3F4\uB354\uC758 \u22EF \uBA54\uB274\uC5D0\uC11C \uBCC4\uD45C\uB97C \uC9C0\uC815\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4. \uC624\uB978\uCABD \uC22B\uC790\uB294 \uC228\uAE40 \uD56D\uBAA9\uC744 \uC81C\uC678\uD55C \uB4F1\uB85D \uD504\uB85C\uC81D\uD2B8 \uC218\uC785\uB2C8\uB2E4."],
     "Alt\uFF0BShift\uFF0BK\u3067\u691C\u7D22\u3057\u3001\u30B9\u30BF\u30FC\u4ED8\u304D\u3084\u975E\u8868\u793A\u306E\u9805\u76EE\u3092\u7D5E\u308A\u8FBC\u3081\u307E\u3059\u3002\u6574\u7406\u306E\u5909\u66F4\u76F4\u5F8C\u306F\u300C\u5143\u306B\u623B\u3059\u300D\u3092\u62BC\u305B\u307E\u3059\u3002": ["Press Alt+Shift+K to search and filter starred or hidden items. Use Undo immediately after an organization change.", "\u6309Alt+Shift+K\u641C\u7D22\u5E76\u7B5B\u9009\u661F\u6807\u6216\u9690\u85CF\u9879\u76EE\u3002\u6574\u7406\u540E\u53EF\u7ACB\u5373\u64A4\u9500\u3002", "\u6309Alt+Shift+K\u641C\u5C0B\u4E26\u7BE9\u9078\u661F\u865F\u6216\u96B1\u85CF\u5C08\u6848\u3002\u6574\u7406\u5F8C\u53EF\u7ACB\u5373\u5FA9\u539F\u3002", "Alt+Shift+K\uB85C \uAC80\uC0C9\uD558\uACE0 \uBCC4\uD45C \uB610\uB294 \uC228\uAE40 \uD56D\uBAA9\uC744 \uD544\uD130\uB9C1\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4. \uC815\uB9AC \uC9C1\uD6C4 \uC2E4\uD589 \uCDE8\uC18C\uB97C \uB204\uB974\uC138\uC694."],
-    "\u8A2D\u5B9A\u304C\u66F4\u65B0\u3055\u308C\u307E\u3057\u305F\u3002\u958B\u304D\u76F4\u3057\u3066\u304F\u3060\u3055\u3044\u3002": ["Settings changed. Reopen this dialog.", "\u8BBE\u7F6E\u5DF2\u66F4\u65B0\uFF0C\u8BF7\u91CD\u65B0\u6253\u5F00\u5BF9\u8BDD\u6846\u3002", "\u8A2D\u5B9A\u5DF2\u66F4\u65B0\uFF0C\u8ACB\u91CD\u65B0\u958B\u555F\u5C0D\u8A71\u6846\u3002", "\uC124\uC815\uC774 \uBCC0\uACBD\uB418\uC5C8\uC2B5\uB2C8\uB2E4. \uB300\uD654 \uC0C1\uC790\uB97C \uB2E4\uC2DC \uC5EC\uC138\uC694."]
+    "\u8A2D\u5B9A\u304C\u66F4\u65B0\u3055\u308C\u307E\u3057\u305F\u3002\u958B\u304D\u76F4\u3057\u3066\u304F\u3060\u3055\u3044\u3002": ["Settings changed. Reopen this dialog.", "\u8BBE\u7F6E\u5DF2\u66F4\u65B0\uFF0C\u8BF7\u91CD\u65B0\u6253\u5F00\u5BF9\u8BDD\u6846\u3002", "\u8A2D\u5B9A\u5DF2\u66F4\u65B0\uFF0C\u8ACB\u91CD\u65B0\u958B\u555F\u5C0D\u8A71\u6846\u3002", "\uC124\uC815\uC774 \uBCC0\uACBD\uB418\uC5C8\uC2B5\uB2C8\uB2E4. \uB300\uD654 \uC0C1\uC790\uB97C \uB2E4\uC2DC \uC5EC\uC138\uC694."],
+    "\u65E7\u7248\u306E\u8A2D\u5B9A\u3092\u5F15\u304D\u7D99\u3050": ["Recover legacy settings", "\u6062\u590D\u65E7\u7248\u8BBE\u7F6E", "\u5FA9\u539F\u820A\u7248\u8A2D\u5B9A", "\uC774\uC804 \uBC84\uC804 \uC124\uC815 \uBCF5\uAD6C"],
+    "\u540C\u540D\u306E\u65E7\u30D7\u30ED\u30B8\u30A7\u30AF\u30C8\u304C\u3053\u306E\u30D7\u30ED\u30B8\u30A7\u30AF\u30C8\u3068\u540C\u3058\u3082\u306E\u3067\u3042\u308B\u3053\u3068\u3092\u78BA\u8A8D\u3057\u307E\u3057\u305F\u304B\uFF1F\u65E7\u7248\u306E\u8A2D\u5B9A\u3092\u5F15\u304D\u7D99\u304E\u307E\u3059\u3002": ["Confirm that the old project with the same name is this very project before recovering its settings.", "\u8BF7\u786E\u8BA4\u65E7\u7248\u540C\u540D\u9879\u76EE\u786E\u5B9E\u662F\u5F53\u524D\u9879\u76EE\uFF0C\u7136\u540E\u6062\u590D\u8BBE\u7F6E\u3002", "\u8ACB\u78BA\u8A8D\u820A\u7248\u540C\u540D\u5C08\u6848\u78BA\u5BE6\u662F\u76EE\u524D\u5C08\u6848\uFF0C\u518D\u5FA9\u539F\u8A2D\u5B9A\u3002", "\uAC19\uC740 \uC774\uB984\uC758 \uC774\uC804 \uD504\uB85C\uC81D\uD2B8\uAC00 \uD604\uC7AC \uD504\uB85C\uC81D\uD2B8\uC640 \uB3D9\uC77C\uD55C\uC9C0 \uD655\uC778\uD55C \uD6C4 \uC124\uC815\uC744 \uBCF5\uAD6C\uD569\uB2C8\uB2E4."],
+    "\u30D7\u30ED\u30B8\u30A7\u30AF\u30C8\u306E\u6574\u7406\u30DC\u30BF\u30F3\u304C\u898B\u3064\u304B\u3089\u306A\u3044\u5834\u5408\u306F\u3001\u305D\u306E\u30D7\u30ED\u30B8\u30A7\u30AF\u30C8\u3092\u4E00\u5EA6\u958B\u3044\u3066\u304F\u3060\u3055\u3044\u3002\u8A2D\u5B9A\u306FChrome\u30D7\u30ED\u30D5\u30A3\u30FC\u30EB\u5358\u4F4D\u3067\u3059\u3002\u7570\u306A\u308BChatGPT\u30A2\u30AB\u30A6\u30F3\u30C8\u306B\u306F\u5225\u306EChrome\u30D7\u30ED\u30D5\u30A3\u30FC\u30EB\u3092\u4F7F\u7528\u3057\u3066\u304F\u3060\u3055\u3044\u3002": ["If organization controls are missing, open the project once. Settings belong to your Chrome profile. Use separate Chrome profiles for different ChatGPT accounts.", "\u5982\u679C\u672A\u663E\u793A\u6574\u7406\u6309\u94AE\uFF0C\u8BF7\u5148\u6253\u5F00\u8BE5\u9879\u76EE\u3002\u8BBE\u7F6E\u6309 Chrome \u4E2A\u4EBA\u8D44\u6599\u4FDD\u5B58\u3002\u4E0D\u540C ChatGPT \u8D26\u53F7\u8BF7\u4F7F\u7528\u4E0D\u540C\u7684 Chrome \u4E2A\u4EBA\u8D44\u6599\u3002", "\u5982\u679C\u672A\u986F\u793A\u6574\u7406\u6309\u9215\uFF0C\u8ACB\u5148\u958B\u555F\u8A72\u5C08\u6848\u3002\u8A2D\u5B9A\u4F9D Chrome \u500B\u4EBA\u8CC7\u6599\u5132\u5B58\u3002\u4E0D\u540C ChatGPT \u5E33\u865F\u8ACB\u4F7F\u7528\u4E0D\u540C\u7684 Chrome \u500B\u4EBA\u8CC7\u6599\u3002", "\uC815\uB9AC \uBC84\uD2BC\uC774 \uBCF4\uC774\uC9C0 \uC54A\uC73C\uBA74 \uD574\uB2F9 \uD504\uB85C\uC81D\uD2B8\uB97C \uD55C \uBC88 \uC5EC\uC138\uC694. \uC124\uC815\uC740 Chrome \uD504\uB85C\uD544 \uB2E8\uC704\uC785\uB2C8\uB2E4. \uB2E4\uB978 ChatGPT \uACC4\uC815\uC5D0\uB294 \uBCC4\uB3C4\uC758 Chrome \uD504\uB85C\uD544\uC744 \uC0AC\uC6A9\uD558\uC138\uC694."]
   };
   var messages_default = messages;
 
@@ -393,11 +396,14 @@
   async function publish(raw, value, k) {
     const payload = JSON.stringify(await seal(value, k, "sync"));
     const chunks = payload.match(/.{1,7600}/g);
+    if (chunks.length < 1 || chunks.length > 14) throw Error("Encrypted sync capacity");
     const data = { v110: { n: chunks.length, salt: k.salt } };
     chunks.forEach((part, i) => data["v110:" + i] = part);
     const latest = await chrome.storage.sync.get(null);
     if (JSON.stringify(latest.v110) !== JSON.stringify(raw.v110) || latest["v110:0"] !== raw["v110:0"])
       throw Error("Concurrent sync");
+    const size = (item) => Object.entries(item).reduce((n, [id, v]) => n + utf.encode(id + JSON.stringify(v)).length, 0);
+    if (Object.entries(data).some(([id, v]) => size({ [id]: v }) > (chrome.storage.sync.QUOTA_BYTES_PER_ITEM || 8192)) || size({ ...latest, ...data }) > (chrome.storage.sync.QUOTA_BYTES || 102400)) throw Error("Encrypted sync capacity");
     await chrome.storage.sync.set(data);
     const verified = await chrome.storage.sync.get(null);
     if (verified["v110:0"] !== data["v110:0"]) throw Error();
@@ -433,7 +439,7 @@
     links: {}
   });
   function project(path) {
-    const m = path.match(/^\/g\/([^/]+)\/project\/?$/);
+    const m = path.match(/^\/g\/(g-p-[\w-]+)\/project\/?$/);
     return m ? "p:" + m[1] : "";
   }
   var chatId = (url) => url.match(/\/c\/([\w-]+)\/?(?:[?#].*)?$/)?.[1];
@@ -758,6 +764,15 @@
     if (internal && op === "automatic") return !!(await open()).box.device;
     if (internal && (op === "protect" || op === "auto"))
       return changeMode(arg, op === "auto");
+    if (op === "saveState") {
+      if (!arg?.expected || !arg?.next) throw Error("Invalid save");
+      const current = (await disk.get("native3")).native3;
+      const canonical = (value) => JSON.stringify(value, (_, item) => item && typeof item === "object" && !Array.isArray(item) ? Object.fromEntries(Object.keys(item).sort().map((k) => [k, item[k]])) : item);
+      if (canonical(check(structuredClone(current))) !== canonical(check(structuredClone(arg.expected)))) return false;
+      const next = check(structuredClone(arg.next));
+      await disk.set({ native3: next });
+      return true;
+    }
     if (op === "undoState") {
       if (!arg || !arg.expected || !arg.previous) throw Error("Invalid undo");
       const current = (await disk.get("native3")).native3;
@@ -800,6 +815,7 @@
         if (Object.keys(arg).length !== visitKeys.length || visitKeys.some((k) => !/^visit:p:[\w-]+$/.test(k) || !Number.isSafeInteger(arg[k]) || arg[k] <= 0 || arg[k] > Date.now() + 1e3))
           throw Error("Invalid visit");
       }
+      if (!internal && Object.hasOwn(arg, "native3")) throw Error("Use compare-and-set");
       if (!internal && Object.hasOwn(arg, "pdPrefs")) throw Error("Preferences must be changed in extension settings");
       await disk.set(arg);
       return true;
@@ -1061,7 +1077,7 @@
         reply({ ok: true, value });
         if (op === "unlock" || op === "status" || op === "protect" || op === "auto")
           void badge(op === "status" ? value : "open");
-        if (op === "unlock" || op === "undoState" && value === true || op === "set" && (arg.native3 || "syncPins" in arg))
+        if (op === "unlock" || (op === "undoState" || op === "saveState") && value === true || op === "set" && (arg.native3 || "syncPins" in arg))
           void queue();
       },
       () => reply({ ok: false })

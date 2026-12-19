@@ -9,6 +9,7 @@ export type Row = {
   fallbackKey?: string;
   owner?: Row;
   nativeParent?: HTMLElement | null;
+  layoutOnly?: boolean;
 };
 export const rootSelector =
   '#stage-slideover-sidebar,#sidebar,[data-testid="sidebar"],[data-testid="sidebar-container"],nav,aside,[role=navigation],[aria-label*="サイドバー"],[aria-label*="sidebar" i],[aria-label*="侧边栏"],[aria-label*="側邊欄"],[aria-label*="사이드바"]';
@@ -30,11 +31,12 @@ export function readChat(el: HTMLElement): Entry | undefined {
       ? el.href
       : "https://chatgpt.com/c/" +
         (el.dataset.conversationId || el.dataset.threadId || "");
-  const u = new URL(url, location.origin);
+  let u: URL;
+  try { u = new URL(url, location.origin); } catch { return; }
   if (
     u.origin !== location.origin ||
     !chatId(u.href) ||
-    !/^\/(g\/[^/]+\/)?c\//.test(u.pathname)
+    !/^\/(g\/g-p-[\w-]+\/)?c\/[\w-]+\/?$/.test(u.pathname)
   )
     return;
   return { name: label(el) || "ChatGPT", url: u.origin + u.pathname };
@@ -86,7 +88,7 @@ function header(el: HTMLElement, kind: string) {
     if (el.origin !== location.origin) return "";
     return (
       project(el.pathname) ||
-      (/^\/g\/g-p-[^/]+\/?$/.test(el.pathname)
+      (/^\/g\/g-p-[\w-]+\/?$/.test(el.pathname)
         ? "p:" + el.pathname.split("/")[2]
         : "")
     );
@@ -106,7 +108,7 @@ function header(el: HTMLElement, kind: string) {
   )
     return "";
   const pid = el.closest<HTMLElement>("[data-project-id]")?.dataset.projectId;
-  if (pid && /^[\w-]+$/.test(pid)) return "p:" + pid;
+  if (pid && /^g-p-[\w-]+$/.test(pid)) return "p:" + pid;
   if (kind === "other" || kind === "before") return "";
   const parent = el.parentElement;
   const next = el.nextElementSibling || parent?.nextElementSibling;
@@ -215,7 +217,7 @@ export function findRows() {
         )
         .at(-1);
       const fromUrl = new URL(entry.url).pathname.match(
-        /^\/g\/(g-p-[^/]+)\/c\//,
+        /^\/g\/(g-p-[\w-]+)\/c\//,
       )?.[1];
       let key = "";
       if (prev && prev.section === sectionOf(c)) {
@@ -276,7 +278,7 @@ export function findRows() {
     }
   }
   const key = project(location.pathname);
-  if (key)
+  if (key && rows.some(r => !r.entry && r.key === key))
     for (const el of all(document, 'main a[href*="/c/"]')) {
       if (!local(el) || el.closest("aside,nav,article,[contenteditable]"))
         continue;
