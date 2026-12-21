@@ -1,5 +1,17 @@
 # Project Dock の不具合と更新前の確認項目
 
+## 2026年12月22日　Firefox v1.8.3
+
+### 21　権限確認とツールバーのメニューが重なる
+
+新規インストール時に guide.html をアクティブなタブに1回開く。更新時には開かない。ガイドから「サイトの権限を設定」を選ぶか、Dock メニューから設定用のタブを開く。メニューは閉じて、設定ページでユーザーが操作するまでサイト権限を要求しない。
+
+[テスト](../tests/firefox/permissions_page.py) は Firefox の一時プロファイルで、ガイドに権限設定へのリンクがあること、メニュー相当のページが閉じること、単体版と統合版で設定項目が異なることを確認する。統合版は許可の拒否を模擬。ブラウザ固有の吹き出しの位置はこの試験の対象外。
+
+```sh
+python tests/firefox/permissions_page.py Project-Dock-ChatGPT-1.8.3-Firefox-unsigned.zip Project-Dock-Multi-1.8.3-Firefox-unsigned.zip
+```
+
 ## 2026年12月22日　Firefox v1.8.2
 
 ### 20　カーソルを外すとタイトルが見えない
