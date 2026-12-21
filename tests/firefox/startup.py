@@ -118,6 +118,29 @@ with ThreadingHTTPServer(('127.0.0.1',0),Page) as site,tempfile.TemporaryDirecto
                     """,width)
                     assert info==['none',True,True],(info,d.execute_script("return [...document.querySelectorAll('nav,a,.truncate,pd-control')].map(n=>[n.localName,n.getBoundingClientRect().left,n.getBoundingClientRect().right,getComputedStyle(n).paddingRight,n.style.cssText])"))
                 print('chat label PASS')
+                from selenium.webdriver import ActionChains
+                d.execute_script("""
+                  const project=document.querySelector('nav a'),chat=document.querySelector('[aria-current]');
+                  project.style.display='flex';
+                  project.firstChild.remove();
+                  project.insertAdjacentHTML('afterbegin','<span class="truncate" dir="auto">Project name</span>');
+                  chat.querySelector('.truncate').remove();
+                  chat.insertAdjacentHTML('afterbegin','<div class="title-wrap"><span class="text">New title</span></div><svg width="16" height="16" aria-hidden="true"></svg>');
+                  document.head.insertAdjacentHTML('beforeend','<style>nav a {align-items:center} .title-wrap{flex:1;display:flex;overflow:hidden}.text{white-space:nowrap}nav a:not(:hover) .title-wrap,nav a:not(:hover) .truncate{mask-image:linear-gradient(to right,black calc(100% - 120px),transparent calc(100% - 80px))}</style>');
+                """)
+                for width in (230,260,300):
+                    d.execute_script("document.querySelector('nav').style.width=arguments[0]+'px'",width)
+                    for selector in ('nav h2','[aria-current]','nav h2'):
+                        ActionChains(d).move_to_element(d.find_element('css selector',selector)).perform()
+                        sleep(.25)
+                        info=d.execute_script("""
+                          return [...document.querySelectorAll('.title-wrap,.truncate')].map(t=>{
+                            const b=t.getBoundingClientRect(),c=t.closest('a').querySelector('pd-control');
+                            return [getComputedStyle(t).maskImage,b.width,b.right<=c.getBoundingClientRect().left+1,getComputedStyle(t).visibility];
+                          })
+                        """)
+                        assert len(info)==2 and all(m=='none' and w>35 and fit and vis=='visible' for m,w,fit,vis in info),(width,selector,info)
+                print('PASS nested title + clock, project label, before/during/after hover')
         print(case,'PASS',flush=True)
         d.uninstall_addon(addon)
     site.shutdown()
