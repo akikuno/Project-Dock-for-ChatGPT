@@ -1,0 +1,123 @@
+"""Firefox, disposable profile, synthetic sidebar only. Never visits ChatGPT."""
+import json, sys, tempfile, threading, zipfile, os
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from selenium import webdriver
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.firefox.service import Service
+from time import sleep
+
+root=Path(sys.argv.pop(1)).resolve()
+class Page(BaseHTTPRequestHandler):
+    def log_message(self,*a): pass
+    def do_GET(self):
+        self.send_response(200)
+        self.send_header("Content-Type","text/html")
+        self.end_headers()
+        self.wfile.write(b"""<!doctype html><style>nav{width:260px}a{display:block;height:40px}</style>
+        <nav id="sidebar"><h2>Projects</h2><a href="/g/g-p-abcdef12345678901234567890123456/project">Fixture</a></nav>
+        <script>if(location.search=='?late')document.querySelector('nav').style.display='none'</script>""")
+
+opts=webdriver.FirefoxOptions()
+opts.add_argument('-headless')
+opts.set_preference('extensions.update.enabled',False)
+opts.set_preference('toolkit.telemetry.enabled',False)
+driver=Service(os.environ['GECKODRIVER'])
+with ThreadingHTTPServer(('127.0.0.1',0),Page) as site,tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp,webdriver.Firefox(service=driver,options=opts) as d:
+    threading.Thread(target=site.serve_forever,daemon=True).start()
+    url='http://127.0.0.1:'+str(site.server_port)
+    def controls():
+        return d.execute_script("return document.querySelectorAll('pd-control').length")
+    print('Firefox',d.capabilities['browserVersion'],flush=True)
+    for case in sys.argv[1:] or ['normal','late','retry','locked','stars']:
+        target=Path(temp)/(case+'.xpi')
+        with zipfile.ZipFile(target,'w') as z:
+            for f in (root/'Firefox').rglob('*'):
+                if not f.is_file():continue
+                b=f.read_bytes()
+                if f.name=='manifest.json':
+                    m=json.loads(b)
+                    m['content_scripts'][0]['matches']=['http://127.0.0.1/*']
+                    m['host_permissions']=['http://127.0.0.1/*']
+                    m['browser_specific_settings']['gecko'].pop('update_url',None)
+                    b=json.dumps(m).encode()
+                if f.name=='main.js':
+                    b=b.replace(b'https://chatgpt.com',url.encode())
+                    if case=='stars':
+                        b=b.replace(b'return await load();',b"""
+                          const initial=await load();
+                          const nav=document.querySelector('nav');
+                          nav.querySelector('a').remove();
+                          const seeded=structuredClone(initial);
+                          const folder=initial.folders[0] || newFolder(seeded,'Test');
+                          for(let i=0;i<13;i++){
+                            const id='g-p-'+String(i).padStart(32,'0');
+                            const a=document.createElement('a');
+                            a.href='/g/'+id+'/project';a.textContent='Fixture '+i;nav.append(a);
+                            assign(seeded,'p:'+id,folder.id);
+                          }
+                          if(!initial.folders.length && !await request('saveState',{expected:initial,next:seeded}))throw Error();
+                          return seeded;
+                        """)
+                    if case in ('retry','locked'):
+                        b=b.replace(b'async function load() {',b'let failures=0; async function load() { if (++failures <= 2) throw Error("fixture");')
+                    if case=='locked':
+                        b=b.replace(b'async function request(op, arg) {',b'async function request(op, arg) { if(op==="status") return "locked";')
+                z.writestr(f.relative_to(root/'Firefox').as_posix(),b)
+        d.get(url)
+        addon=d.install_addon(str(target),temporary=True)
+        d.get(url+('/?late' if case=='late' else '/?refresh'))
+        d.refresh()
+        sleep(.3)
+        d.switch_to.window(d.current_window_handle)
+        WebDriverWait(d,5).until(lambda _:d.execute_script('return !document.hidden'))
+        if case=='late':
+            sleep(1)
+            d.execute_script("document.querySelector('nav').style.display='block'")
+        if case=='stars':
+            def count():
+                return len(d.find_elements('css selector','a [data-pd-star][aria-pressed=true]'))
+            WebDriverWait(d,6).until(lambda _:controls()==13)
+            for i in range(13):
+                if i==2:
+                    # ChatGPT replaces a project row during the third star click.
+                    d.execute_script("""
+                      window.addEventListener('click',e=>{
+                        const a=e.target.closest('a');
+                        const fresh=a.cloneNode(true);
+                        fresh.querySelector('pd-control').remove();
+                        a.replaceWith(fresh);
+                      },{once:true,capture:true});
+                    """)
+                d.find_element('css selector',f'a[href*="{i:032d}"] [data-pd-star]').click()
+                WebDriverWait(d,3).until(lambda _:count()==i+1)
+            sleep(.5)
+            d.refresh()
+            WebDriverWait(d,5).until(lambda _:count()==13)
+        elif case=='locked':
+            sleep(4)
+            assert not controls()
+        else:
+            WebDriverWait(d,8).until(lambda _:controls()>0)
+            sleep(.6)
+            assert controls()==1,controls()
+            if case=='normal':
+                d.execute_script("""
+                  const nav=document.querySelector('nav');
+                  nav.insertAdjacentHTML('beforeend','<div role="group"><a style="padding-left:42px;display:flex" aria-current="page" href="/g/g-p-abcdef12345678901234567890123456/c/01234567-89ab-cdef-0123-456789abcdef"><span class="truncate" dir="auto" style="flex:1;mask-image:linear-gradient(to right,black,transparent)">&#31563;&#12488;&#12524;</span></a></div>');
+                """)
+                WebDriverWait(d,5).until(lambda _:controls()==2)
+                for width in [230,300]:
+                    d.execute_script("document.querySelector('nav').style.width=arguments[0]+'px'",width)
+                    sleep(.25)
+                    info=d.execute_script("""
+                      const title=document.querySelector('.truncate');
+                      const pin=title.parentNode.querySelector('pd-control');
+                      return [getComputedStyle(title).maskImage,title.scrollWidth<=title.clientWidth,
+                              title.getBoundingClientRect().right<=pin.getBoundingClientRect().left+1];
+                    """,width)
+                    assert info==['none',True,True],(info,d.execute_script("return [...document.querySelectorAll('nav,a,.truncate,pd-control')].map(n=>[n.localName,n.getBoundingClientRect().left,n.getBoundingClientRect().right,getComputedStyle(n).paddingRight,n.style.cssText])"))
+                print('chat label PASS')
+        print(case,'PASS',flush=True)
+        d.uninstall_addon(addon)
+    site.shutdown()
