@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<title>Project Dock for ChatGPT</title>
+<style>
+:root{color-scheme:light dark;--line:light-dark(#e1e3e7,#414346);--soft:light-dark(#f4f5f8,#28292c);--muted:light-dark(#565b67,#b6b8c4)}
+body{width:314px;margin:16px;color:light-dark(#212327,#f1f2f4);background:light-dark(white,#1d1e20);font:13px/1.5 system-ui}
+header,label,nav{display:flex;align-items:center;gap:8px}header{font-size:16px;font-weight:640}small,aside,p{font-size:12px;color:var(--muted)}header small{margin-left:auto}label{justify-content:space-between;padding:4px 0}input{width:16px;height:16px;accent-color:#6651cc}
+section{border-top:1px solid var(--line);padding:6px 0}button{font:inherit;padding:7px 9px;color:inherit;cursor:pointer;border-radius:9px;border:1px solid var(--line);background:var(--soft)}button:hover{border-color:#8571df}
+nav button{flex:1}#search{background:#614bc8;color:white;flex:2}#export{background:#614bc8;color:white;width:100%;font-weight:650;margin:5px 0}#import{width:100%}#refresh{padding:0;border:0;background:transparent;text-decoration:underline}
+p{margin:5px 0}#info{color:inherit}#cloud{white-space:pre-line}#diag{width:100%;margin-top:7px}nav{margin-bottom:6px}
+</style>
+<header><img src="32.png" width="26" alt="">Project Dock<small id="version"></small></header><label style="margin-top:5px">言語<select id="locale" style="font:inherit;min-width:148px;padding:3px;border-radius:6px"><option value="auto">自動</option><option value="ja">日本語</option><option value="en">English</option><option value="zh-CN">简体中文</option><option value="zh-TW">繁體中文（台灣）</option><option value="ko">한국어</option></select></label><p id="changed" hidden role="status">変更後はChatGPTを再読み込みしてください。</p><p><a href="guide.html" target="_blank" style="color:inherit">使い方・PC間の同期ガイド</a></p>
+<div id="locked" hidden><p id="notice">ロック中のためサイドバーの追加機能を停止しています。</p><div id="pinForm" hidden><label>PIN<input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="32" style="width:150px;height:auto;padding:6px"></label><button id="pinGo">PINで解除</button><p id="pinMsg" role="status"></p></div><button id="openVault">マスターパスワードで解除</button></div>
+<div id="ready" hidden><p id="status">ChatGPTのタブで開いてください。</p>
+<nav><button id="search">検索　Alt + Shift + K</button><button id="undo">元に戻す</button></nav>
+<section>
+<label>コンパクト表示<input type="checkbox" id="compact"></label>
+<label>選択中のプロジェクトだけ展開<input type="checkbox" id="auto"></label>
+<details><summary>利用履歴（任意）</summary>
+<label>最近使ったプロジェクトを記録<input type="checkbox" id="trackVisits"></label>
+<aside>このPC内のみ暗号化して保存します。同期しません。</aside>
+<button id="clearVisits">利用履歴を削除</button><p id="visitStatus" role="status"></p>
+</details>
+</section>
+<section>
+<label>プロジェクト内のピンを同期<input type="checkbox" id="syncPins"></label>
+<aside>オンにしたPCでピンの照合用ハッシュだけを暗号化して同期します。チャット名・URL・本文は送信しません。</aside>
+<p id="cloud">同期を確認中…</p><button id="export">同期設定</button><button id="refresh">同期を確認</button>
+</section>
+<section>
+<button id="import">バックアップ・復元</button>
+<button id="lockNow" hidden style="width:100%;margin-top:7px">今すぐロック</button>
+<button id="diag">実機診断を開始（30秒）</button>
+<p id="info" role="status"></p>
+</section>
+</div>
+<script src="popup.js"></script>
+<script src="ai-popup.js"></script>
+<script src="site-access.js"></script>
+</html>
