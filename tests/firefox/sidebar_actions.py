@@ -82,6 +82,33 @@ with ThreadingHTTPServer(('127.0.0.1',0),Page) as server,tempfile.TemporaryDirec
  from selenium.webdriver import ActionChains
  from selenium.webdriver.common.keys import Keys
  def el(sel):return d.find_element('css selector',sel)
+ # Simulate a site reset that hides native checkmarks. Exercise both click targets.
+ for starred in (True,False):
+  js("""const style=document.createElement('style');
+  style.textContent='input[type=checkbox]{appearance:none;background:transparent}';
+  document.head.append(style)""")
+  el('pd-folder:has([aria-label="Talk"]) > button:last-child').click()
+  box=el('[data-pd-folder-star]')
+  assert box.is_selected()!=starred
+  before=box.screenshot_as_png
+  box.click()
+  assert box.is_selected()==starred
+  assert before!=box.screenshot_as_png,'Checkbox changed state but looks identical'
+  el('label:has([data-pd-folder-star])').click()
+  assert box.is_selected()!=starred
+  box.send_keys(Keys.SPACE)
+  assert box.is_selected()==starred
+  el('dialog[open] button[type=submit]').click()
+  def saved():
+   return js("""const first=[...document.querySelectorAll('.pd-open')].sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top)[0];
+   return first?.ariaLabel===arguments[0] &&
+    document.querySelector('pd-folder:has([aria-label="Talk"]) .pd-folder-star')?.getAttribute('aria-pressed')===arguments[1]""",
+    'Talk' if starred else 'Research',str(starred).lower())
+  wait.until(lambda _:saved())
+  time.sleep(.5)
+  d.refresh()
+  wait.until(lambda _:saved())
+ print('PASS folder star visibility, label, Space, order and reload',flush=True)
  click(0);click(1)
  time.sleep(.7)
  assert not js("return document.body.innerHTML.includes('SyntheticSecretAlias') || document.body.innerHTML.includes('SensitiveTestName')")
