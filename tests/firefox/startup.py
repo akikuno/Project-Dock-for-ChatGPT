@@ -29,7 +29,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),Page) as site,tempfile.TemporaryDirecto
     def controls():
         return d.execute_script("return document.querySelectorAll('pd-control').length")
     print('Firefox',d.capabilities['browserVersion'],flush=True)
-    for case in sys.argv[1:] or ['normal','late','retry','locked','stars']:
+    for case in sys.argv[1:] or ['heading','normal','late','retry','locked','stars']:
         target=Path(temp)/(case+'.xpi')
         with zipfile.ZipFile(target,'w') as z:
             for f in (root/'Firefox').rglob('*'):
@@ -43,6 +43,15 @@ with ThreadingHTTPServer(('127.0.0.1',0),Page) as site,tempfile.TemporaryDirecto
                     b=json.dumps(m).encode()
                 if f.name=='main.js':
                     b=b.replace(b'https://chatgpt.com',url.encode())
+                    if case=='heading':
+                        b=b.replace(b'return await load();',b"""
+                          const initial=await load();
+                          initial.projectAppearance={
+                            'p:g-p-abcdef12345678901234567890123456':{emoji:'\\u{1FAA1}',color:'#3388ff'},
+                            'p:g-p-11111111111111111111111111111111':{color:'#448822'}
+                          };
+                          return initial;
+                        """)
                     if case=='stars':
                         b=b.replace(b'return await load();',b"""
                           const initial=await load();
@@ -74,7 +83,47 @@ with ThreadingHTTPServer(('127.0.0.1',0),Page) as site,tempfile.TemporaryDirecto
         if case=='late':
             sleep(1)
             d.execute_script("document.querySelector('nav').style.display='block'")
-        if case=='stars':
+        if case=='heading':
+            wait=WebDriverWait(d,6)
+            js=d.execute_script
+            wait.until(lambda _:controls()==1)
+            path='/g/g-p-abcdef12345678901234567890123456/project'
+            js("""history.pushState({},'',arguments[0]);
+              document.body.insertAdjacentHTML('beforeend','<main><div style="display:flex;align-items:center;gap:12px"><button id="icon"><svg width="40" height="40" stroke="blue"><circle cx="20" cy="20" r="16"/></svg></button><h1>Fixture</h1><button><svg width="32" height="32"></svg></button></div></main>');
+              icon.setAttribute('onclick','this.dataset.clicked="yes"')""",path)
+            def visible():
+                return js("""const m=document.querySelector('main pd-appearance'),s=icon.querySelector('svg');
+                  if(!m||m.dataset.emoji!==document.querySelector('nav pd-appearance')?.dataset.emoji)return false;
+                  const a=m.getBoundingClientRect(),b=s.getBoundingClientRect();
+                  return Math.abs(a.left-b.left)<1 && Math.abs(a.top-b.top)<1 && a.width===40 &&
+                    getComputedStyle(s).opacity==='0' && getComputedStyle(m,'::before').content.includes('🪡') &&
+                    document.querySelectorAll('main [data-pd-glyph]').length===1""")
+            wait.until(lambda _:visible())
+            d.find_element('id','icon').click()
+            assert js('return icon.dataset.clicked')=='yes',js('return icon.outerHTML')
+            js("icon.innerHTML='<svg width=40 height=40 stroke=blue></svg>'")
+            wait.until(lambda _:visible())
+            def route(dest):
+                js("history.pushState({},'',arguments[0]);document.querySelector('main').append(document.createTextNode(''))",dest)
+            route(path.replace('abcdef12345678901234567890123456','1'*32))
+            wait.until(lambda _:js("""return !document.querySelector('main pd-appearance') &&
+                getComputedStyle(icon.querySelector('svg')).stroke==='rgb(68, 136, 34)'"""))
+            route(path)
+            wait.until(lambda _:visible())
+            for dest in [path.replace('/project','/c/123'),path.replace('abcdef','000000')]:
+                route(dest)
+                wait.until(lambda _:js("""return !document.querySelector('main pd-appearance,main [data-pd-glyph],[data-pd-heading-host]') &&
+                  getComputedStyle(icon.querySelector('svg')).opacity==='1'"""))
+            for tag,size,pair in [('h1',24,False),('h2',36,False),('h1',24,True)]:
+                js("""const other=arguments[2]?'<button><svg width="40" height="40"></svg></button>':'';
+                    document.querySelector('main').innerHTML='<div style="display:flex;align-items:center"><div style="display:flex">'+other+'<button><svg width="'+arguments[1]+'" height="'+arguments[1]+'"></svg></button></div><'+arguments[0]+'>Files</'+arguments[0]+'></div>'""",tag,size,pair)
+                route(path)
+                wait.until(lambda _:js('return !!document.querySelector("main pd-tabs")'))
+                assert js("return !document.querySelector('main pd-appearance,main [data-pd-glyph]')"),tag
+                route('/')
+                wait.until(lambda _:js('return !document.querySelector("main pd-tabs")'))
+            print('PASS heading emoji, click, redraw, same-name routes, color, cleanup and unrelated controls')
+        elif case=='stars':
             def count():
                 return len(d.find_elements('css selector','a [data-pd-star][aria-pressed=true]'))
             WebDriverWait(d,6).until(lambda _:controls()==13)
