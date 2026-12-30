@@ -1,0 +1,527 @@
+// Lazy parallel board. Runs in the same isolated content-script world as main.js.
+globalThis.openProjectBoard=function(folderRequest,projects,local){
+  if(window!==top||location.origin!=='https://chatgpt.com')return;
+  if(globalThis.__dockParallel?.isConnected){
+    const d=globalThis.__dockParallel;
+    if(folderRequest)return globalThis.__parallelPicker(folderRequest);
+    if(!d.open)d.showModal();
+    if(!d.querySelector('article'))globalThis.__parallelStart();
+    return;
+  }
+  const host = document.createElement('div');
+  const shadow = host.attachShadow({mode:'closed'});
+  const make = (parent, tag, text, cls) => {
+    const el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (text) el.textContent = text;
+    parent.append(el);
+    return el;
+  };
+  const button = (parent, label, action, cls) => {
+    const b = make(parent,'button',label,cls);
+    b.type = 'button';
+    b.onclick = action;
+    return b;
+  };
+  make(shadow,'style',`
+    :host{all:initial}
+    dialog{color-scheme:light;--bg:#f5f7fb;--card:#fff;--text:#202b40;--title:#264a96;--btn:#e3ebff;--btn-text:#234887;--accent:#315cc2;--on-accent:#fff;--hover:#edf2ff;--hover-filter:.94;--tile:#f3f6fc;--muted:#53637e;--line:#e8edf6;--dot:#c9d4ea;--plan:#f7f9fd;--shadow:#23396908;--backdrop:#13254e55;--ok:#1d6b3a;--warn:#9a3412}
+[data-theme=oat]{--bg:#f0eee6;--card:#faf9f5;--text:#2b2722;--title:#8f3a1b;--btn:#e8e4d7;--btn-text:#6b3418;--accent:#b54821;--hover:#efeadc;--tile:#f0eee6;--muted:#6b645a;--line:#e5e0d2;--dot:#d8d1c0;--plan:#f4f1e9;--shadow:#3a2a1a0d;--backdrop:#2b1d1255;--ok:#3d6b2a;--warn:#a1361a}
+[data-theme=matcha]{--bg:#e8f1e3;--card:#f6fbf4;--text:#22301f;--title:#3b6b33;--btn:#dbead1;--btn-text:#2f5a28;--accent:#b54821;--hover:#e3efdc;--tile:#edf5e9;--muted:#5a6b55;--line:#dbe8d3;--dot:#c3d6b8;--plan:#eff6eb;--shadow:#1f3a1a0d;--backdrop:#16291255;--ok:#2f6b2a;--warn:#a1361a}
+[data-theme=sakura]{--bg:#fee7eb;--card:#fff7f8;--text:#3a2228;--title:#a33a52;--btn:#ffd9e0;--btn-text:#8c2f45;--accent:#b4415b;--hover:#ffe9ed;--tile:#fdeef1;--muted:#7a5a62;--line:#f6d9df;--dot:#efc3cd;--plan:#fff0f3;--shadow:#5a1a2a0d;--backdrop:#3a121d55;--ok:#3d6b2a;--warn:#a1361a}
+[data-theme=charcoal],[data-theme=blueberry],[data-theme=harbor]{color-scheme:dark;--hover-filter:1.15;--shadow:#0005;--backdrop:#000a;--ok:#8fd27f;--warn:#f4a585}
+[data-theme=charcoal]{--bg:#1a1a1a;--card:#262626;--text:#ece8e1;--title:#e08a6a;--btn:#373737;--btn-text:#f0d4c8;--accent:#d77757;--on-accent:#1a1a1a;--hover:#323232;--tile:#303030;--muted:#a8a29a;--line:#3a3a3a;--dot:#555;--plan:#202020}
+[data-theme=blueberry]{--bg:#181a22;--card:#222532;--text:#e6e8f5;--title:#b1b9f9;--btn:#323647;--btn-text:#d4d8fb;--accent:#b1b9f9;--on-accent:#181a22;--hover:#2c3040;--tile:#2a2e3d;--muted:#a0a6c0;--line:#343849;--dot:#4a4f66;--plan:#1d2029}
+[data-theme=harbor]{--bg:#131b22;--card:#1b2833;--text:#e2edf3;--title:#5fd8e8;--btn:#273949;--btn-text:#c6eef4;--accent:#00c7df;--on-accent:#0b1a20;--hover:#223442;--tile:#223241;--muted:#93a9b6;--line:#2a3c4b;--dot:#3f5566;--plan:#16212a}
+
+    *{box-sizing:border-box}
+    dialog{position:fixed;inset:0;margin:0;width:100%;max-width:none;height:100%;max-height:none;
+      padding:0;border:0;color:var(--text);background:var(--bg);font:14px/1.45 system-ui,sans-serif}
+    dialog[open]{display:flex;flex-direction:column}
+    header,section,form,footer{display:flex;align-items:center;gap:8px}
+    header{padding:12px 16px;flex-wrap:wrap}
+    strong{font-size:18px;color:var(--title);margin-right:auto}
+    button,select,input{font:inherit;min-height:38px;border:0;border-radius:10px;
+      padding:0 12px;background:var(--btn);color:var(--btn-text);cursor:pointer}
+    input{cursor:text;background:var(--card);color:var(--text);border:1px solid var(--line);min-width:0;flex:1}
+    input::placeholder{color:var(--muted)}
+    button:hover,select:hover{filter:brightness(var(--hover-filter))}
+    :focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+    .add{background:var(--accent);color:var(--on-accent);font-weight:600}
+    button:disabled{opacity:.55;cursor:default}
+    form{padding:0 16px 12px;flex-wrap:wrap}
+    form input:first-child{max-width:190px}
+    small,footer{color:var(--muted);font-size:12px}
+    main{flex:1;min-height:0;display:grid;gap:10px;grid-template-columns:repeat(var(--cols),minmax(0,1fr));
+      grid-auto-rows:minmax(430px,1fr);padding:2px 12px 6px;overflow:auto;overscroll-behavior:contain}
+    article{background:var(--card);border-radius:16px;border:1px solid var(--line);min-width:0;overflow:hidden;display:flex;flex-direction:column}
+    article:focus-within{border-color:var(--accent)}
+    section{padding:6px 9px 6px 14px;border-bottom:1px solid var(--line)}
+    section b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+    section button{background:transparent;min-width:36px;padding:0 7px;font-size:16px}
+    section button:hover{background:var(--hover)}
+    iframe{border:none;width:100%;flex:1;min-height:0;background:var(--card)}
+    footer{justify-content:space-between;padding:4px 16px 10px}
+    [hidden]{display:none!important}
+    @media(max-width:740px){
+      header{gap:6px;padding:9px}strong{font-size:15px}button,select{padding:0 8px;min-height:42px}
+      main{display:flex;padding:0 8px 4px;scroll-snap-type:x mandatory;scroll-padding:8px}
+      article{flex:0 0 100%;scroll-snap-align:start}
+      form{padding:0 9px 8px}form input:first-child,form input{max-width:none;flex:1 1 100%;font-size:16px}
+      footer{padding:4px 10px 8px}header>select:first-of-type{display:none}
+    }
+    .tools{display:contents}
+    .draft{padding:6px 12px 10px;border-top:1px solid var(--line)}
+    .draft textarea{margin:0 0 6px;resize:vertical;max-height:140px}
+    .draft div{display:flex;align-items:center;gap:6px}
+    .draft small{flex:1}
+    .draft button{font-size:12px;min-height:30px}
+    section{gap:5px;padding:2px 6px}
+    section button{min-height:30px;min-width:28px}
+    section .badge.empty{color:var(--muted);background:transparent;padding:0;font-size:15px}
+    @media(min-width:741px){
+      header{padding:7px 12px;gap:6px}
+      header button,header select{min-height:32px;padding:0 8px;font-size:13px}
+      footer{padding:1px 14px 4px}
+      footer:has(span:empty){display:none}
+    }
+    .tools select{max-width:190px}
+    .grip{cursor:grab;color:var(--muted);font-size:20px}
+    .drag iframe{pointer-events:none}
+    .badge{order:-1;max-width:24%;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--btn)}
+    .grip{order:-2}
+    section small{white-space:nowrap}
+    section small:before{content:'● ';font-size:10px}
+    [data-state=回答中]{color:var(--warn)}
+    [data-state=完了]{color:var(--ok)}
+    .panel{margin:auto;width:min(490px,94vw);height:fit-content;max-height:86dvh;border-radius:18px;border:1px solid var(--line);background:var(--card)}
+    .panel::backdrop{background:#0008}
+    .body{padding:6px 18px 20px;overflow:auto;overflow-wrap:anywhere}
+    .body button,.body small{margin:6px 5px 4px 0;display:inline-block}
+    label{display:flex;align-items:center;gap:10px;padding:8px}
+    label:hover{background:var(--hover)}
+    .folder{font-weight:bold;color:var(--title);margin-top:8px}
+    input[type=checkbox]{flex:none;width:18px;height:18px;min-height:0;cursor:pointer;accent-color:var(--accent)}
+    textarea{display:block;width:100%;margin:12px 0;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);font:inherit;padding:12px}
+    @media(max-width:500px){section{gap:4px;padding:4px}section button{min-width:30px}.tools select{max-width:110px}}
+  `);
+  const view = make(shadow,'dialog');
+  view.dataset.theme='charcoal';
+  view.setAttribute('aria-label','Project Dock 並列チャット');
+  const bar = make(view,'header');
+  make(bar,'strong','▦  Project Dock');
+  const columns = make(bar,'select');
+  columns.setAttribute('aria-label','列数');
+  for(const n of [0,1,2,3,4]) columns.add(new Option(n?n+' 列':'自動',n));
+  const themes = make(bar,'select');
+  themes.setAttribute('aria-label','テーマ');
+  for(const [id,name] of Object.entries({standard:'標準',oat:'オーツ',matcha:'抹茶',sakura:'桜',charcoal:'チャコール',blueberry:'ブルーベリー',harbor:'ハーバー'}))
+    themes.add(new Option(name,id));
+  themes.value=view.dataset.theme;
+  themes.onchange=()=>view.dataset.theme=themes.value;
+  const add = button(bar,'＋ 追加',()=>{form.hidden=!form.hidden;if(!form.hidden) url.focus()},'add');
+  button(bar,'元の画面',()=>view.close());
+  const tips=make(view,'aside');
+  tips.hidden=true;
+  tips.style.cssText='padding:10px 16px;margin:0 12px 8px;background:var(--card);border-radius:12px;max-height:30vh;overflow:auto';
+  make(tips,'b','並列表示の使い方');
+  make(tips,'p','各カードの「ChatGPT に聞く」に質問を入力して、カードごとに送信します。練習用の文章は不要です。');
+  make(tips,'p','「＋ 追加」でカードを増やせます。「元の画面」に戻り、フォルダーの ☆ と ＋ の間にある「並べて開く」を押すと、最大6件まで選べます。');
+  let touched=false;
+  function showTips(on){
+    touched=true;
+    tips.hidden=!on;
+    if(!on)browser.storage.local.set({pdParallelTipsSeen:true}).catch(()=>{});
+  }
+  button(tips,'わかりました',()=>showTips(false),'add');
+  button(bar,'使い方',()=>showTips(tips.hidden));
+  browser.storage.local.get('pdParallelTipsSeen').then(p=>{
+    if(!touched&&!p.pdParallelTipsSeen)tips.hidden=false;
+  }).catch(()=>{});
+  const form=make(view,'form');
+  form.hidden=true;
+  form.autocomplete='off';
+  function input(hint){
+    const el=make(form,'input');
+    el.placeholder=hint;
+    el.setAttribute('aria-label',hint);
+    el.spellcheck=false;
+    return el;
+  }
+  const name=input('カード名（任意）');
+  name.maxLength=50;
+  const url=input('ChatGPT のプロジェクト・会話 URL（空欄で新規）');
+  url.oninput=()=>url.setCustomValidity('');
+  make(form,'button','開く','add').type='submit';
+  button(form,'キャンセル',()=>{form.reset();url.setCustomValidity('');form.hidden=true});
+  const grid=make(view,'main');
+  const footer=make(view,'footer');
+  const info=make(footer,'span');
+  const pager=make(footer,'div');
+  const narrow=matchMedia('(max-width:740px)');
+  const pages=()=>cards.filter(c=>!c.el.hidden).map(c=>c.el);
+  const pageIndex=()=>Math.max(0,pages().findIndex(c=>c.getBoundingClientRect().left>=-grid.clientWidth/2));
+  function go(i){pages()[i]?.scrollIntoView({inline:'start',block:'nearest'})}
+  button(pager,'‹',()=>go(pageIndex()-1)).setAttribute('aria-label','前のカード');
+  const number=make(pager,'span');
+  button(pager,'›',()=>go(pageIndex()+1)).setAttribute('aria-label','次のカード');
+  function count(){number.textContent=' '+(pageIndex()+1)+' / '+pages().length+' '}
+  grid.onscroll=count;
+  const cards=[];
+  let focus=null,serial=0,drag=null;
+  const tools=make(bar,'div',null,'tools');
+  bar.insertBefore(tools,columns);
+  const groups=make(tools,'select');
+  groups.setAttribute('aria-label','プロジェクト');
+  groups.onchange=()=>{focus=null;arrange()};
+  const storage={get:local.get,set:local.set,remove:()=>local.set({parallel:null})};
+  let snapshot;
+  const panel=make(view,'dialog');
+  panel.className='panel';
+  function popup(title){
+    panel.dataset.theme=view.dataset.theme;
+    panel.replaceChildren();
+    const head=make(panel,'header');
+    make(head,'strong',title);
+    button(head,'閉じる',()=>panel.close());
+    if(!panel.open)panel.showModal();
+    return make(panel,'div',null,'body');
+  }
+  function note(text){info.textContent=text}
+  function options(){
+    const current=groups.value;
+    const names=[...new Set(cards.map(c=>c.group))];
+    groups.replaceChildren(new Option('すべて ('+cards.length+')',''));
+    for(const g of names)groups.add(new Option(g||'未分類',':'+g));
+    groups.value=names.includes(current.slice(1))?current:'';
+  }
+  function arrange(){
+    options();
+    cards.forEach((c,i)=>{
+      c.el.style.order=i;
+      c.el.hidden=focus?focus!==c:!!groups.value&&groups.value!==':'+c.group;
+      c.expand.textContent=focus?'↙':'↗';
+      c.expand.title=focus?'一覧に戻る':'最大化';
+      c.expand.setAttribute('aria-label',c.expand.title);
+      c.remove.disabled=cards.length===1;
+      c.badge.textContent=c.group||'＋';
+      c.badge.classList.toggle('empty',!c.group);
+      c.badge.title=c.group?'グループを変更 · '+c.group:'未分類 · グループを設定';
+    });
+    const n=pages().length;
+    grid.style.setProperty('--cols',Math.max(1,Math.min(n,Number(columns.value)||Math.floor(innerWidth/385),Math.floor(innerWidth/320))));
+    add.disabled=cards.length>=6;
+    if(add.disabled)form.hidden=true;
+    pager.hidden=!narrow.matches||n<=1;
+    count();
+  }
+  columns.onchange=arrange;
+  window.addEventListener('resize',arrange);
+  function pathOf(raw){
+    const u=new URL(raw,location.origin);
+    if(/^\/g\/g-p-[\w-]+\/?$/.test(u.pathname))u.pathname=u.pathname.replace(/\/$/,'')+'/project';
+    if(u.origin!==location.origin||u.username||u.password)throw Error();
+    if(!/^\/(?:c\/[\w-]+|g\/g-p-[\w-]+\/(?:project|c\/[\w-]+))?\/?$/.test(u.pathname))throw Error();
+    return u.pathname.replace(/\/$/,'')||'/';
+  }
+  const project=p=>p.match(/^\/g\/(g-p-[\w-]+)/)?.[1];
+  function inspect(c){
+    try{
+      const d=c.frame.contentDocument;
+      if(!d||!d.body||(d.location.origin!==location.origin))return;
+      return {d,path:pathOf(d.location.href)};
+    }catch{}
+  }
+  const stop='[data-testid="stop-button"],button[aria-label="Stop streaming"],button[aria-label="応答を停止"],.result-streaming';
+  function busy(d){return [...d.querySelectorAll(stop)].some(e=>e.getClientRects().length)}
+  function update(c){
+    const ctx=inspect(c);
+    let state='未接続';
+    if(!c.finished&&!c.el.hidden&&view.open){
+      const ready=editor(c);
+      c.insert.disabled=!!c.transferred||!ready||!c.field.value;
+      if(ready&&!c.field.value&&shadow.activeElement!==c.field){
+        c.wrap.hidden=true;c.finished=true;
+      }
+    }
+    if(ctx){
+      const {d,path}=ctx;
+      if(c.path!==path||c.doc!==d){
+        c.running=c.done=false;
+        c.path=path;c.doc=d;
+        if(!c.manual&&project(path)!==c.pid){
+          c.pid=project(path);
+          c.group=c.pid?groupFor(c.pid):'';
+          arrange();
+        }
+      }
+      const title=d.title.replace(/^(ChatGPT\s*[-–—|]\s*)|(\s*[-–—|]\s*ChatGPT)$/gi,'').trim();
+      const label=title&&!/^ChatGPT$|^New chat$|^新しいチャット$/i.test(title)?title:c.caption;
+      if(c.label.textContent!==label)c.frame.title=c.label.title=c.label.textContent=label;
+      const active=busy(d);
+      if(c.running&&!active)c.done=true;
+      c.running=active;
+      state=active?'回答中':c.done?'完了':'待機中';
+    }
+    if(!c.finished&&c.insert.disabled&&!c.field.value&&(!ctx||ctx.path===c.startPath)&&!editor(c)&&!c.running)state='読込中';
+    if(c.status.textContent!==state)c.status.textContent=c.status.dataset.state=state;
+    return ctx;
+  }
+  function move(c,to){
+    if(to<0||to>=cards.length)return;
+    cards.splice(cards.indexOf(c),1);cards.splice(to,0,c);
+    arrange();c.el.scrollIntoView({block:'nearest',inline:'nearest'});
+  }
+  function create(path,caption,group,manual=false){
+    if(cards.length>=6)return;
+    focus=null;groups.value='';
+    const el=make(grid,'article'),head=make(el,'section');
+    const pid=project(path);
+    const c={el,path,pid,manual,group:group??(pid?groupFor(pid):''),caption:caption||'チャット '+(serial+1)};
+    cards.push(c);serial++;
+    const grip=make(head,'span','⠿','grip');
+    grip.style.cssText='touch-action:none;user-select:none;cursor:grab;padding:4px';
+    grip.tabIndex=0;
+    grip.title='ドラッグまたは左右キーで移動';
+    grip.setAttribute('aria-label',grip.title);
+    grip.onkeydown=e=>{
+      if(['ArrowLeft','ArrowRight'].includes(e.key)){
+        e.preventDefault();move(c,cards.indexOf(c)+(e.key==='ArrowLeft'?-1:1));
+      }
+    };
+    grip.onpointerdown=e=>{
+      if(e.button!==0||drag)return;
+      grip.setPointerCapture(e.pointerId);
+      drag=c;grid.classList.add('drag');
+    };
+    const under=e=>cards.find(x=>!x.el.hidden&&x.el.contains(shadow.elementFromPoint(e.clientX,e.clientY)));
+    grip.onpointermove=e=>{
+      if(!grip.hasPointerCapture(e.pointerId))return;
+      const dest=under(e);
+      for(const x of cards)x.el.style.outline=x===dest?'2px solid var(--accent)':'';
+    };
+    grip.onpointerup=e=>{
+      if(!grip.hasPointerCapture(e.pointerId))return;
+      const dest=under(e);
+      if(dest)move(c,cards.indexOf(dest));
+    };
+    grip.onlostpointercapture=()=>{
+      drag=null;grid.classList.remove('drag');
+      for(const x of cards)x.el.style.outline='';
+    };
+    c.label=make(head,'b',c.caption);
+    c.status=make(head,'small','接続中');
+    c.expand=button(head,'↗',()=>{focus=focus?null:c;arrange();el.scrollIntoView({block:'nearest'})});
+    c.badge=button(head,'未分類',()=>{
+      const body=popup('グループを変更');
+      const field=make(body,'input');field.value=c.group;field.maxLength=60;field.placeholder='空欄で未分類';
+      button(body,'保存',()=>{c.manual=true;c.group=field.value.trim();groups.value='';panel.close();arrange()},'add');
+      field.focus();
+    },'badge');
+    c.remove=button(head,'×',()=>{
+      if(cards.length===1)return;
+      if(c.remove.textContent==='×'){
+        c.remove.textContent='閉じる？';
+        setTimeout(()=>c.remove.textContent='×',3500);
+        return;
+      }
+      cards.splice(cards.indexOf(c),1);el.remove();focus=null;arrange();
+    });
+    c.remove.setAttribute('aria-label','カードを閉じる（再度押して確定）');
+    const frame=c.frame=make(el,'iframe');
+    frame.title=c.caption;frame.referrerPolicy='no-referrer';
+    draft(c);
+    frame.onload=()=>update(c);
+    frame.src=location.origin+path;
+    arrange();
+    if(narrow.matches)go(cards.length-1);
+  }
+  function groupFor(id){return projects().find(p=>project(p.path)===id)?.name||id}
+  function choice(parent,title){
+    const line=make(parent,'label'),box=make(line,'input');
+    box.type='checkbox';make(line,'span',title);
+    return box;
+  }
+  button(tools,'プロジェクトを開く',()=>picker());
+  function picker(target){
+    if(!view.open)view.showModal();
+    const body=popup(target?'並べて開く · '+(target.name||''):'Project Dock から追加');
+    const items=projects(target),selected=[];
+    if(target)make(body,'small','読み込み済みの項目を表示しています。足りない場合は左のフォルダーを展開してから再度お試しください。');
+    if(cards.length>=6){make(body,'p','カードは最大6枚です。追加するには不要なカードを閉じてください。');return}
+    if(!items.length){
+      make(body,'b','プロジェクトが見つかりません');
+      make(body,'p','① 元の画面で左のサイドバーを開き、使いたいプロジェクトを開きます。');
+      make(body,'p','② プロジェクト一覧の「並列表示」を押してもう一度お試しください。');
+      button(body,'元の画面に戻る',()=>{panel.close();view.close()},'add');
+      button(body,'再検索',()=>picker(target));
+    }else{
+      make(body,'small','開きたい項目にチェックを入れてください。フォルダー名で直下をまとめて選べます。');
+    }
+    if(!target)button(body,'URL から追加',()=>{panel.close();form.hidden=false;url.focus()});
+    if(!items.length)return;
+    for(const key of new Set(items.map(p=>p.folder))){
+      const all=choice(body,key||'フォルダー外');
+      all.parentNode.className='folder';
+      const boxes=[];
+      for(const p of items.filter(p=>p.folder===key)){
+        const opened=cards.some(c=>c.path===p.path);
+        const box=choice(body,p.name+(opened?'（表示中）':''));
+        box.disabled=opened;
+        boxes.push(box);selected.push({box,p});
+      }
+      const enabled=boxes.filter(b=>!b.disabled);
+      all.disabled=!enabled.length;
+      all.onchange=()=>{enabled.forEach(b=>b.checked=all.checked);refresh()};
+      if(target&&items.length<=6-cards.length){
+        enabled.forEach(b=>b.checked=true);
+        all.checked=enabled.length>0;
+      }
+      for(const b of enabled)b.onchange=()=>{
+        all.checked=enabled.every(x=>x.checked);
+        all.indeterminate=!all.checked&&enabled.some(x=>x.checked);refresh();
+      };
+    }
+    const msg=make(body,'small','追加可能 '+(6-cards.length)+' 枚');
+    const openSelected=button(body,'選択したプロジェクトを開く',()=>{
+      const chosen=selected.filter(x=>x.box.checked);
+      if(!chosen.length||chosen.length+cards.length>6){msg.textContent='選択数を確認してください（全体で最大6枚）';return}
+      for(const {p} of chosen)create(p.path,p.name,p.name);
+      panel.close();
+    },'add');
+    function refresh(){
+      const n=selected.filter(x=>x.box.checked).length;
+      msg.textContent=n+' 枚選択中 · 追加可能 '+(6-cards.length)+' 枚';
+      openSelected.disabled=n===0||n+cards.length>6;
+    }
+    refresh();
+  }
+
+  button(tools,'配置',async()=>{
+    const body=popup('配置の保存・復元');
+    make(body,'p','会話とプロジェクトのパス、カード名、グループ、順序、列数、テーマをこの端末に保存します。本文と下書きは保存しません。');
+    const msg=make(body,'small');
+    try{
+      if(storage)snapshot=(await storage.get('parallel')).parallel;
+    }catch{msg.textContent='保存データを読み込めません';return}
+    let invalid=false;
+    if(snapshot){
+      try{
+        const {items,cols,theme,filter}=snapshot;
+        if(!Array.isArray(items)||!items.length||items.length>6||typeof filter!=='string'||
+           ![...themes.options].some(o=>o.value===theme)||![...columns.options].some(o=>o.value===cols)||
+           !items.every(x=>typeof x.caption==='string'&&typeof x.group==='string'&&typeof x.manual==='boolean'&&
+             (pathOf(x.path)===x.path)))throw Error();
+      }catch{invalid=true;snapshot=null}
+    }
+    msg.textContent=invalid?'保存情報が不正です。現在の配置で上書きできます。':snapshot?'保存済み · '+snapshot.items.length+' 枚':'保存された配置はありません';
+    button(body,'現在の配置を保存',async()=>{
+      if(!cards.every(c=>update(c))){msg.textContent='接続できないカードがあります';return}
+      const data={theme:themes.value,cols:columns.value,filter:groups.value,
+        items:cards.map(({path,caption,group,manual})=>({path,caption,group,manual}))};
+      try{
+        if(storage)await storage.set({parallel:data});
+        snapshot=data;panel.close();note('この端末に配置を保存しました');
+      }catch{msg.textContent='保存できませんでした'}
+    },'add');
+    if(!snapshot)return;
+    make(body,'p','復元すると現在のカードを閉じます。未送信の下書きは失われます。');
+    button(body,'配置を復元',e=>{
+      if(e.target.textContent==='配置を復元'){e.target.textContent='現在のカードを閉じて復元';return}
+      const items=snapshot.items.map(x=>({...x,path:pathOf(x.path)}));
+      grid.replaceChildren();cards.length=0;
+      themes.value=view.dataset.theme=snapshot.theme;columns.value=snapshot.cols;
+      for(const x of items)create(x.path,x.caption,x.group,x.manual);
+      groups.value=snapshot.filter;arrange();go(0);panel.close();note('配置を復元しました');
+    });
+    button(body,'保存を消去',async()=>{
+      try{if(storage)await storage.remove('parallel');snapshot=null;panel.close();note('保存を消去しました')}
+      catch{msg.textContent='消去できませんでした'}
+    });
+  });
+  function editor(c){
+    const ctx=inspect(c);
+    if(!ctx||ctx.path!==c.startPath)return;
+    const el=ctx.d.querySelector('#prompt-textarea');
+    if(el&&!el.disabled&&!el.readOnly&&(el.isContentEditable||el.matches('textarea'))&&el.getClientRects().length)return el;
+  }
+  function draft(c){
+    c.startPath=c.path;
+    const wrap=c.wrap=make(c.el,'div',null,'draft');
+    const field=c.field=make(wrap,'textarea');
+    field.placeholder='読み込み中に下書きを書けます';
+    field.setAttribute('aria-label',c.caption+' の下書き');
+    field.rows=2;
+    const line=make(wrap,'div');
+    const hint=make(line,'small','このカードだけの下書きです');
+    const insert=c.insert=button(line,'入力欄に移す',()=>{
+      const target=editor(c);
+      if(c.transferred||!target||!field.value)return;
+      const value=()=>target.value??target.innerText;
+      if(value().trim()||busy(target.ownerDocument)){
+        hint.textContent='回答中または入力済みです。手動でコピーしてください。';return;
+      }
+      try{
+        c.transferred=true;
+        insert.disabled=true;
+        target.focus();
+        if(value().trim()||editor(c)!==target)throw Error();
+        if(target.isContentEditable)target.ownerDocument.execCommand('insertText',false,field.value);
+        else{
+          Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(target,field.value);
+          target.dispatchEvent(new Event('input',{bubbles:true}));
+        }
+        const norm=v=>v.trim().replace(/\r/g,'').replace(/\u00a0/g,' ');
+        if(norm(value())!==norm(field.value))throw Error();
+        wrap.hidden=true;c.finished=true;field.value='';
+      }catch{hint.textContent='入力内容を確認し、必要なら手動でコピーしてください。'}
+    },'add');
+    insert.disabled=true;
+    button(line,'閉じる',e=>{
+      if(field.value&&e.target.textContent==='閉じる'){e.target.textContent='破棄する';return}
+      wrap.hidden=true;c.finished=true;field.value='';
+    });
+    field.oninput=()=>{insert.disabled=!!c.transferred||!field.value||!editor(c)};
+  }
+  const poll=setInterval(()=>{
+    if(!host.isConnected){clearInterval(poll);window.removeEventListener('resize',arrange);return}
+    if(view.open&&!document.hidden)for(const c of cards)update(c);
+  },550);
+  note('');
+  form.onsubmit=e=>{
+    e.preventDefault();
+    let path='/';
+    if(url.value.trim()){
+      try{path=pathOf(url.value.trim())}
+      catch{url.setCustomValidity('chatgpt.com のプロジェクトまたは会話のリンクを指定してください。');url.reportValidity();return}
+    }
+    create(path,name.value.trim());
+    form.reset();form.hidden=true;
+  };
+  view.onclose=()=>{panel.close();form.reset();url.setCustomValidity('');form.hidden=true};
+  document.documentElement.append(host);
+  globalThis.closeProjectBoard=()=>{
+    clearInterval(poll);
+    window.removeEventListener('resize',arrange);
+    panel.close();view.close();
+    grid.replaceChildren();cards.length=0;snapshot=null;
+    host.remove();
+    delete globalThis.__dockParallel;
+    delete globalThis.__parallelPicker;
+    delete globalThis.__parallelStart;
+    delete globalThis.closeProjectBoard;
+  };
+  globalThis.__dockParallel=view;
+  globalThis.__parallelPicker=picker;
+  panel.onclose=()=>{if(!cards.length)view.close()};
+  globalThis.__parallelStart=()=>{
+    let initial='/';
+    try{initial=pathOf(location.href)}catch{}
+    create(initial,initial==='/'?'チャット 1':'元の会話・プロジェクト');
+    create('/','新しいチャット');
+  };
+  if(folderRequest){picker(folderRequest);return}
+  view.showModal();
+  globalThis.__parallelStart();
+  go(0);
+};
